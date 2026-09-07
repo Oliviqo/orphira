@@ -352,19 +352,63 @@ class QueuePanelManager {
       const info = document.createElement('div');
       info.className = 'queue-item-info';
 
-      const title = document.createElement('div');
-      title.className = 'queue-item-title';
-      title.textContent = track.title || 'Unknown Title';
+ const title =
+ document.createElement(
+ 'div'
+ );
+ title.className =
+ 'queue-item-title';
+ title.textContent =
+ track.title ||
+ 'Unknown Title';
 
-      const artistAlbum = document.createElement('div');
-      artistAlbum.className = 'queue-item-artist-album';
-      const albumStr = track.album && track.album !== 'Unknown Album' ? ` • ${track.album}` : '';
-      artistAlbum.textContent = `${track.artist || 'Unknown Artist'}${albumStr}`;
+ const artistAlbum =
+ document.createElement(
+ 'div'
+ );
+ artistAlbum.className =
+ 'queue-item-artist-album';
 
-      info.appendChild(title);
-      info.appendChild(artistAlbum);
-      item.appendChild(cover);
-      item.appendChild(info);
+ if (window.EntityNavigation) {
+ window.EntityNavigation
+ .bindAlbumTarget(
+ title,
+ track
+ );
+
+ window.EntityNavigation
+ .renderArtistAlbumLine(
+ artistAlbum,
+ track,
+ {
+ albumSeparator:
+ ' • '
+ }
+ );
+ } else {
+ const albumStr =
+ track.album &&
+ track.album !==
+ 'Unknown Album'
+ ? ` • ${track.album}`
+ : '';
+
+ artistAlbum.textContent =
+ `${track.artist || 'Unknown Artist'}${albumStr}`;
+ }
+
+ info.appendChild(
+ title
+ );
+ info.appendChild(
+ artistAlbum
+ );
+ item.appendChild(
+ cover
+ );
+ item.appendChild(
+ info
+ );
 
       item.addEventListener('click', () => {
         if (window.State) {

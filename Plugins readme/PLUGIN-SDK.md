@@ -2,7 +2,7 @@
 
 Manifest Version: 1
 Plugin API Version: 2
-Reference Orphira Version: 1.2.6
+Reference Orphira Version: 1.2.7
 
 ## Core rule
 
@@ -45,7 +45,7 @@ Format:
     "license": "MIT",
     "orphira": {
       "apiVersion": 2,
-      "minimumVersion": "1.2.6"
+      "minimumVersion": "1.2.7"
     },
     "entry": "plugin.js",
     "permissions": [],

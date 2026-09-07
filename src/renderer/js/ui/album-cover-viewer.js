@@ -15,29 +15,25 @@
  * - Escape сначала сбрасывает zoom, затем закрывает viewer.
  */
 class AlbumCoverViewerManager {
- constructor() {
+constructor() {
  this.isOpen = false;
  this.viewerEl = null;
  this.imageEl = null;
  this.closeBtn = null;
-
  this.toolbarEl = null;
  this.resolutionEl = null;
  this.hdButtonEl = null;
  this.zoomValueEl = null;
-
  this.currentCoverPath = null;
  this.currentAlbumInfo = null;
-
+ this.contentType = 'album';
  this.naturalWidth = 0;
  this.naturalHeight = 0;
  this.isSmallArtwork = false;
-
  this.zoom = 1;
  this.minZoom = 1;
  this.maxZoom = 4;
  this.zoomStep = 0.25;
-
  this.panX = 0;
  this.panY = 0;
  this.isPanning = false;
@@ -45,16 +41,13 @@ class AlbumCoverViewerManager {
  this.panStartY = 0;
  this.panOriginX = 0;
  this.panOriginY = 0;
-
  this.closeTimer = null;
  this.controlsHideTimer = null;
  this.controlsHideDelay = 4000;
-
  this.loadToken = 0;
  this.paletteToken = 0;
-
  this.initialized = false;
- }
+}
 
  init() {
  if (this.initialized) return;
@@ -384,11 +377,10 @@ class AlbumCoverViewerManager {
  );
  }
 
- async open(coverPath, albumInfo = null) {
+ async open(coverPath, albumInfo = null, options = {}) {
  if (!this.initialized) {
  this.init();
  }
-
  if (
  !this.viewerEl ||
  !this.imageEl ||
@@ -396,32 +388,35 @@ class AlbumCoverViewerManager {
  ) {
  return;
  }
-
  if (this.closeTimer) {
  clearTimeout(this.closeTimer);
  this.closeTimer = null;
  }
-
+ this.contentType =
+ options?.type === 'artist'
+ ? 'artist'
+ : 'album';
  this.currentCoverPath = coverPath;
  this.currentAlbumInfo =
+ this.contentType === 'album'
+ ? (
  albumInfo ||
  window.AlbumView?.currentAlbumInfo ||
- null;
-
+ null
+ )
+ : null;
  this.isOpen = true;
-
+ this._updateContentTypeState();
+ this.syncSurfaceContext();
  this.resetTransform();
  this._resetPalette();
-
  this.viewerEl.classList.remove('viewer-open');
  this.viewerEl.classList.remove('viewer-closing');
  this.viewerEl.classList.add('viewer-opening');
  this.viewerEl.classList.remove('hidden');
  this.viewerEl.classList.add('is-loading');
  this.viewerEl.classList.remove('small-artwork');
-
  this._setArtworkSource(coverPath);
-
  requestAnimationFrame(() => {
  requestAnimationFrame(() => {
  if (
@@ -430,14 +425,11 @@ class AlbumCoverViewerManager {
  ) {
  return;
  }
-
  this.viewerEl.classList.remove('viewer-opening');
  this.viewerEl.classList.add('viewer-open');
  });
  });
-
  this._showControlsTemporarily();
-
  await Promise.allSettled([
  this._loadArtworkMetadata(coverPath),
  this._applyAmbientPalette(coverPath)
@@ -490,6 +482,9 @@ class AlbumCoverViewerManager {
 
  this.currentCoverPath = null;
  this.currentAlbumInfo = null;
+ this.viewerEl.style.removeProperty(
+ 'z-index'
+ );
  this.naturalWidth = 0;
  this.naturalHeight = 0;
  this.isSmallArtwork = false;
@@ -956,6 +951,24 @@ class AlbumCoverViewerManager {
  }
  }
 
+ _updateContentTypeState() {
+ if (!this.viewerEl) {
+ return;
+ }
+ const isArtist =
+ this.contentType === 'artist';
+ this.viewerEl.classList.toggle(
+ 'artist-artwork-mode',
+ isArtist
+ );
+ if (this.hdButtonEl) {
+ this.hdButtonEl.classList.toggle(
+ 'hidden',
+ isArtist
+ );
+ }
+ }
+
  _updateHdActionState() {
  if (!this.hdButtonEl) return;
 
@@ -965,6 +978,23 @@ class AlbumCoverViewerManager {
  );
  }
 
+syncSurfaceContext() {
+ if (!this.viewerEl) {
+ this.viewerEl =
+ document.getElementById(
+ 'album-cover-viewer'
+ );
+ }
+
+ if (!this.viewerEl) {
+ return;
+ }
+
+ this.viewerEl.style.removeProperty(
+ 'z-index'
+ );
+}
+ 
  _showControls() {
  if (!this.viewerEl) return;
 

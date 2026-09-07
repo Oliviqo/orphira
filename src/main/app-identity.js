@@ -14,7 +14,7 @@ const CONTACT_EMAIL = 'orphiraplayer@gmail.com';
 const COPYRIGHT = 'Copyright (c) 2026 Olivia Løvgreen';
 
 function getVersion() {
-  return app ? app.getVersion() : '1.2.6';
+  return app ? app.getVersion() : '1.2.7';
 }
 
 function getUserAgent() {

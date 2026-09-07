@@ -128,7 +128,18 @@ class ModalsManager {
         window.state.config.mainDirectory = null;
       }
 
-      if (options.library || options.folders) {
+ if (options.library || options.folders) {
+ if (
+ window.EntitySurfaceManager
+ ) {
+ window.EntitySurfaceManager
+ .reset();
+ }
+
+ if (window.NavigationHistory) {
+ window.NavigationHistory
+ .clear();
+ }
 
  if (window.PlaybackContext) {
  window.PlaybackContext.reset();

@@ -1,7 +1,13 @@
 /**
- * COSMIC PLAYER - OVERLAY NAVIGATION HISTORY
- * Централизованная история вложенных экранов Album / Artist / Folder.
- * Queue является независимой панелью и намеренно не входит в Back Stack.
+ * ORPHIRA - BASE NAVIGATION HISTORY
+ *
+ * История исключительно базовой навигации Workspace.
+ *
+ * Artist / Album НЕ являются history entries.
+ * Их singleton lifecycle и MRU полностью принадлежат
+ * EntitySurfaceManager.
+ *
+ * Queue также не входит в history.
  */
 class NavigationHistoryManager {
  constructor() {
@@ -10,50 +16,129 @@ class NavigationHistoryManager {
  }
 
  captureSearchState() {
- const search = window.Search;
- const input = search?.inputEl || document.getElementById('search-input');
+ const search =
+ window.Search;
+ const input =
+ search?.inputEl ||
+ document.getElementById(
+ 'search-input'
+ );
 
  return {
-  query: input?.value || '',
-  placeholder:
-   input?.getAttribute('placeholder') ||
-   window.i18n?.t('search') ||
-   'Search track, artist, album...'
+ query:
+ input?.value ||
+ '',
+ placeholder:
+ input?.getAttribute(
+ 'placeholder'
+ ) ||
+ window.i18n?.t(
+ 'search'
+ ) ||
+ 'Search track, artist, album...'
  };
+ }
+
+ _isAllowedEntry(entry) {
+ if (
+ !entry ||
+ !entry.type
+ ) {
+ return false;
+ }
+
+ return (
+ entry.type === 'library' ||
+ entry.type === 'folder'
+ );
  }
 
  push(entry) {
- if (!entry || !entry.type) return;
+ if (
+ !this._isAllowedEntry(
+ entry
+ )
+ ) {
+ return false;
+ }
 
- this.stack.push({
-  ...entry,
-  searchState: entry.searchState || this.captureSearchState()
- });
+ const normalized = {
+ ...entry,
+ searchState:
+ entry.searchState ||
+ this.captureSearchState()
+ };
+
+ const previous =
+ this.peek();
+
+ if (
+ previous &&
+ previous.type ===
+ normalized.type &&
+ previous.libraryView ===
+ normalized.libraryView &&
+ previous.folderId ===
+ normalized.folderId &&
+ previous.searchState?.query ===
+ normalized.searchState?.query
+ ) {
+ return false;
+ }
+
+ this.stack.push(
+ normalized
+ );
+
+ return true;
  }
 
  replaceTop(entry) {
- if (!entry || !entry.type) return;
+ if (
+ !this._isAllowedEntry(
+ entry
+ )
+ ) {
+ return false;
+ }
 
  const normalized = {
-  ...entry,
-  searchState: entry.searchState || this.captureSearchState()
+ ...entry,
+ searchState:
+ entry.searchState ||
+ this.captureSearchState()
  };
 
- if (this.stack.length === 0) {
-  this.stack.push(normalized);
+ if (
+ this.stack.length === 0
+ ) {
+ this.stack.push(
+ normalized
+ );
  } else {
-  this.stack[this.stack.length - 1] = normalized;
+ this.stack[
+ this.stack.length - 1
+ ] = normalized;
  }
+
+ return true;
  }
 
  pop() {
- return this.stack.pop() || null;
+ return (
+ this.stack.pop() ||
+ null
+ );
  }
 
  peek() {
- return this.stack.length > 0
-  ? this.stack[this.stack.length - 1]
-  : null;
+ return (
+ this.stack.length > 0
+ ? this.stack[
+ this.stack.length - 1
+ ]
+ : null
+ );
  }
 
  clear() {
@@ -61,38 +146,70 @@ class NavigationHistoryManager {
  }
 
  canGoBack() {
- return this.stack.length > 0;
+ return (
+ this.stack.length > 0
+ );
  }
 
- restoreSearchState(searchState, reapply = true) {
- const search = window.Search;
- const input = search?.inputEl || document.getElementById('search-input');
- if (!input) return;
+ restoreSearchState(
+ searchState,
+ reapply = true
+ ) {
+ const search =
+ window.Search;
+ const input =
+ search?.inputEl ||
+ document.getElementById(
+ 'search-input'
+ );
 
- const query = searchState?.query || '';
- const placeholder =
-  searchState?.placeholder ||
-  window.i18n?.t('search') ||
-  'Search track, artist, album...';
-
- input.placeholder = placeholder;
- input.value = query;
-
- if (search?._toggleClearButton) {
-  search._toggleClearButton(query.length > 0);
+ if (!input) {
+ return;
  }
 
- if (search?.hideHistoryDropdown) {
-  search.hideHistoryDropdown();
+ const query =
+ searchState?.query ||
+ '';
+
+ input.value =
+ query;
+
+ if (
+ search?._toggleClearButton
+ ) {
+ search._toggleClearButton(
+ query.length > 0
+ );
  }
 
- if (reapply && search?.executeSearch) {
-  search.executeSearch(query);
+ if (
+ search?.syncContext
+ ) {
+ search.syncContext();
+ }
+
+ if (
+ search?.hideHistoryDropdown
+ ) {
+ search.hideHistoryDropdown();
+ }
+
+ if (
+ reapply &&
+ search?.executeSearch
+ ) {
+ search.executeSearch(
+ query
+ );
  }
  }
 
  async back() {
- if (this.restoring) {
+ if (
+ this.restoring ||
+ window.EntitySurfaceManager
+ ?.hasOpenSurfaces()
+ ) {
  return false;
  }
 
@@ -107,60 +224,15 @@ class NavigationHistoryManager {
 
  try {
  if (
- window.AlbumCoverViewer?.isOpen
- ) {
- window.AlbumCoverViewer.close();
- }
-
- if (
- window.AlbumView?.isOpen
- ) {
- window.AlbumView.close({
- restoreSearch: false,
- fromNavigation: true
- });
- }
-
- if (
- destination.type ===
- 'artist'
- ) {
- if (
- window.ArtistView
- ?.restoreNavigationState
- ) {
- await window.ArtistView
- .restoreNavigationState(
- destination
- );
- }
-
- this.restoreSearchState(
- destination.searchState,
- false
- );
-
- return true;
- }
-
- if (
  destination.type ===
  'library'
  ) {
  if (
- window.ArtistView?.isOpen
- ) {
- window.ArtistView.close({
- restoreSearch: false,
- fromNavigation: true
- });
- }
-
- if (
  destination.libraryView &&
  window.LibraryViews
  ) {
- window.LibraryViews.switchView(
+ window.LibraryViews
+ .switchView(
  destination.libraryView
  );
  }
@@ -215,16 +287,12 @@ class NavigationHistoryManager {
  return true;
  }
 
- this.restoreSearchState(
- destination.searchState,
- true
- );
-
- return true;
+ return false;
  } finally {
  this.restoring = false;
  }
  }
 }
 
-window.NavigationHistory = new NavigationHistoryManager();
+window.NavigationHistory =
+ new NavigationHistoryManager();

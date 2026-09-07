@@ -75,6 +75,14 @@ contextBridge.exposeInMainWorld('api', {
  },
   media: {
     syncState: (isPlaying) => ipcRenderer.send('sync-play-state', isPlaying),
+    
+     syncTaskbarProgress: (progress, enabled) =>
+  ipcRenderer.send(
+   'taskbar:set-progress',
+   progress,
+   enabled
+  ),
+
     syncTrayState: (state) => ipcRenderer.send('tray:sync-state', state),
     syncTrayTrack: (track) => ipcRenderer.send('tray:sync-track', track),
     syncTrayLang: (lang) => ipcRenderer.send('tray:sync-lang', lang),
@@ -133,7 +141,9 @@ contextBridge.exposeInMainWorld('api', {
 
  app: {
  getVersion: () => ipcRenderer.invoke('app:get-version'),
- getIdentity: () => ipcRenderer.invoke('app:get-identity')
+ getIdentity: () => ipcRenderer.invoke('app:get-identity'),
+ getUserDataPath: () => ipcRenderer.invoke('app:get-user-data-path'),
+ openUserDataFolder: () => ipcRenderer.invoke('app:open-user-data-folder')
  },
  update: {
  getState: () =>

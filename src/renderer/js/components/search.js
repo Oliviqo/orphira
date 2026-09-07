@@ -12,7 +12,8 @@ class SearchManager {
     this.spinnerEl = null;
     this.iconBoxEl = null;
 
-    this.maxHistoryItems = 7;
+    this.maxHistoryItems = 15;
+    this.searchGeneration = 0;
     this.savedLibraryQuery = ''; // Запомненный запрос Музыки при уходе в Настройки
     this.searchCache = new Map(); // Кэш найденных результатов: Map<queryKey, track[]>
     this.fuzzyTimer = null;
@@ -58,6 +59,18 @@ class SearchManager {
         }
       }
     });
+
+     this.inputEl.addEventListener('change', () => {
+ const query =
+ this.inputEl.value.trim();
+
+ if (
+ query &&
+ !this.isSettingsActive()
+ ) {
+ this.saveToHistory(query);
+ }
+ });
 
     // 3. Каскадный ESC
     document.addEventListener('keydown', (e) => {
@@ -205,39 +218,22 @@ class SearchManager {
  return;
  }
 
- // 2. Вложенные экраны используют NavigationHistory.
+ // 2. Entity surfaces маршрутизируются отдельным координатором.
+ if (
+ window.EntitySurfaceManager
+ ?.hasOpenSurfaces()
+ ) {
+ return;
+ }
+
+ // 3. NavigationHistory обслуживает только базовые Workspace views.
  if (
  window.NavigationHistory &&
  window.NavigationHistory.canGoBack()
  ) {
  e.preventDefault();
  e.stopPropagation();
-
  window.NavigationHistory.back();
-
- return;
- }
-
- // 3. Fallback для Album View без записи в NavigationHistory.
- if (
- window.AlbumView &&
- window.AlbumView.isOpen
- ) {
- e.preventDefault();
- e.stopPropagation();
-
- window.AlbumView.close();
-
- return;
- }
-
-  if (
- window.ArtistView &&
- window.ArtistView.isOpen
- ) {
- e.preventDefault();
- e.stopPropagation();
- window.ArtistView.requestClose();
  return;
  }
 
@@ -375,184 +371,607 @@ class SearchManager {
  clearTimeout(this.fuzzyTimer);
  this.fuzzyTimer = null;
  }
- const q = rawQuery ? rawQuery.trim().toLowerCase() : '';
+
+ const generation =
+ ++this.searchGeneration;
+ const q =
+ rawQuery
+ ? rawQuery.trim().toLowerCase()
+ : '';
+
  if (this.isSettingsActive()) {
  this._showSpinner(false);
  this.hideHistoryDropdown();
+
  if (window.SettingsView) {
- window.SettingsView.filterSettings(rawQuery);
+ window.SettingsView.filterSettings(
+ rawQuery
+ );
  }
+
  return;
  }
- if (window.AlbumView && window.AlbumView.isOpen) {
-      this._showSpinner(false);
-      window.AlbumView.filterTracks(q);
-      return;
-    }
-    const activeNav = window.state?.activeNav || 'library';
-    const baseList = this.getBaseListForActiveNav();
-    if (!q) {
-      this._showSpinner(false);
-      window.state.currentList = [...baseList];
-      this._updateActiveView();
-      return;
-    }
-    // Проверка кэша результатов поиска (0ms)
-    const cacheKey = `${activeNav}|||${q}`;
-    if (this.searchCache.has(cacheKey)) {
-      this._showSpinner(false);
-      window.state.currentList = [...this.searchCache.get(cacheKey)];
-      this._updateActiveView();
-      return;
-    }
-    // Подготовка гипотез
-    const autoLayoutEnabled = window.state?.config?.autoLayoutFix ?? true;
-    const convertedQ = (autoLayoutEnabled && window.convertKeyboardLayout)
-      ? window.convertKeyboardLayout(q).toLowerCase()
-      : '';
-    const phoneticQ = window.phoneticTranslit ? window.phoneticTranslit(q) : '';
-    const queryWordCount = q.split(/\s+/).length;
-    const semanticWords = (queryWordCount <= 2 && window.getSemanticVariants)
-      ? window.getSemanticVariants(q)
-      : [];
 
-    const labelDidYouMean = (window.i18n && window.i18n.t('search_did_you_mean') !== 'search_did_you_mean')
-      ? window.i18n.t('search_did_you_mean')
-      : 'Возможно вы имели в виду:';
-    const labelFoundInLyrics = (window.i18n && window.i18n.t('search_found_in_lyrics') !== 'search_found_in_lyrics')
-      ? window.i18n.t('search_found_in_lyrics')
-      : 'Распознано по тексту:';
+ if (
+ window.AlbumView &&
+ window.AlbumView.isOpen
+ ) {
+ this._showSpinner(false);
+ window.AlbumView.filterTracks(q);
+ return;
+ }
 
-    // TIER 1: МГНОВЕННЫЙ ПОИСК С ОЦЕНКОЙ РЕЛЕВАНТНОСТИ (0ms)
-    const directMatches = [];
-    const didYouMeanMatches = [];
-    const processedIds = new Set();
+ const activeNav =
+ window.state?.activeNav ||
+ 'library';
+ const baseList =
+ this.getBaseListForActiveNav();
 
-    for (const track of baseList) {
-      if (!track) continue;
-      const title = (track.title || '').toLowerCase();
-      const artist = (track.artist || '').toLowerCase();
-      const album = (track.album || '').toLowerCase();
-      const pathStr = (track.path || '').toLowerCase();
+ if (!q) {
+ this._showSpinner(false);
+ window.state.currentList = [
+ ...baseList
+ ];
+ this._updateActiveView();
+ return;
+ }
 
-      let directScore = 0;
-      if (artist === q || title === q) directScore = 2000;
-      else if (artist.startsWith(q) || title.startsWith(q)) directScore = 1500;
-      else if (artist.includes(q) || title.includes(q)) directScore = 1000;
-      else if (album.includes(q) || pathStr.includes(q)) directScore = 600;
+ const cacheKey =
+ `${activeNav}|||${q}`;
+ const labelDidYouMean =
+ window.i18n?.t(
+ 'search_did_you_mean'
+ ) ||
+ 'Did you mean:';
+ const labelFoundInLyrics =
+ window.i18n?.t(
+ 'search_found_in_lyrics'
+ ) ||
+ 'Found in lyrics:';
 
-      if (directScore > 0) {
-        directMatches.push({ ...track, _score: directScore });
-        processedIds.add(track.id);
-        continue;
-      }
+ if (
+ this.searchCache.has(
+ cacheKey
+ )
+ ) {
+ const cached =
+ this.searchCache.get(
+ cacheKey
+ );
 
-      const matchConverted = convertedQ && convertedQ !== q && (
-        title.includes(convertedQ) || artist.includes(convertedQ) || album.includes(convertedQ) || pathStr.includes(convertedQ)
-      );
-      const matchPhonetic = phoneticQ && phoneticQ !== q && (
-        title.includes(phoneticQ) || artist.includes(phoneticQ) || album.includes(phoneticQ)
-      );
-      const matchSemantic = semanticWords.length > 0 && semanticWords.some(w => title.includes(w) || artist.includes(w) || album.includes(w));
-      const isAcronymMatch = window.matchAcronym ? (
-        window.matchAcronym(artist, q) || window.matchAcronym(title, q) || window.matchAcronym(`${artist} ${title}`, q)
-      ) : false;
+ if (
+ cached &&
+ typeof cached === 'object' &&
+ !Array.isArray(cached)
+ ) {
+ const cachedList = [
+ ...(
+ cached.directMatches ||
+ []
+ )
+ ];
 
-      if (matchConverted || matchPhonetic || matchSemantic || isAcronymMatch) {
-        let altScore = 500;
-        if (isAcronymMatch) altScore = 800;
-        didYouMeanMatches.push({ ...track, _score: altScore });
-        processedIds.add(track.id);
-      }
-    }
+ if (
+ Array.isArray(
+ cached.didYouMeanMatches
+ ) &&
+ cached.didYouMeanMatches.length >
+ 0
+ ) {
+ cachedList.push({
+ isSectionHeader: true,
+ text: labelDidYouMean
+ });
+ cachedList.push(
+ ...cached.didYouMeanMatches
+ );
+ }
 
-    directMatches.sort((a, b) => (b._score || 0) - (a._score || 0));
-    didYouMeanMatches.sort((a, b) => (b._score || 0) - (a._score || 0));
+ if (
+ Array.isArray(
+ cached.lyricsMatches
+ ) &&
+ cached.lyricsMatches.length >
+ 0
+ ) {
+ const lyricsHeader =
+ cached.matchedLyricLine
+ ? `${labelFoundInLyrics} "${cached.matchedLyricLine}"`
+ : labelFoundInLyrics;
 
-    const initialList = [...directMatches];
-    if (didYouMeanMatches.length > 0) {
-      initialList.push({ isSectionHeader: true, text: labelDidYouMean });
-      initialList.push(...didYouMeanMatches);
-    }
-    if (initialList.length > 0) {
-      window.state.currentList = initialList;
-      this._updateActiveView();
-    }
+ cachedList.push({
+ isSectionHeader: true,
+ text: lyricsHeader
+ });
+ cachedList.push(
+ ...cached.lyricsMatches
+ );
+ }
 
-    // TIER 2: ФОНОВЫЙ ПОИСК И FUZZY
-    this._showSpinner(true);
-    this.fuzzyTimer = setTimeout(async () => {
-      const remainingTracks = baseList.filter(t => t && !processedIds.has(t.id));
-      const fuzzyDidYouMean = [];
+ this._showSpinner(false);
+ window.state.currentList =
+ cachedList;
+ this._updateActiveView();
+ return;
+ }
+ }
 
-      for (const track of remainingTracks) {
-        const scoreTitle = window.fuzzyMatch(track.title, q).score;
-        const scoreArtist = window.fuzzyMatch(track.artist, q).score;
-        let scoreConvTitle = 0, scoreConvArtist = 0;
-        if (convertedQ && convertedQ !== q) {
-          scoreConvTitle = window.fuzzyMatch(track.title, convertedQ).score;
-          scoreConvArtist = window.fuzzyMatch(track.artist, convertedQ).score;
-        }
-        let scorePhoneticTitle = 0, scorePhoneticArtist = 0;
-        if (phoneticQ && phoneticQ !== q) {
-          scorePhoneticTitle = window.fuzzyMatch(track.title, phoneticQ).score;
-          scorePhoneticArtist = window.fuzzyMatch(track.artist, phoneticQ).score;
-        }
-        const maxFuzzy = Math.max(scoreTitle, scoreArtist, scoreConvTitle, scoreConvArtist, scorePhoneticTitle, scorePhoneticArtist);
-        if (maxFuzzy >= 55) {
-          fuzzyDidYouMean.push({ track: { ...track, _score: maxFuzzy * 3 }, score: maxFuzzy });
-          processedIds.add(track.id);
-        }
-      }
+ const autoLayoutEnabled =
+ window.state?.config
+ ?.autoLayoutFix ?? true;
+ const convertedQ =
+ autoLayoutEnabled &&
+ window.convertKeyboardLayout
+ ? window
+ .convertKeyboardLayout(q)
+ .toLowerCase()
+ : '';
+ const phoneticQ =
+ window.phoneticTranslit
+ ? window.phoneticTranslit(q)
+ .toLowerCase()
+ : '';
+ const queryWordCount =
+ q.split(/\s+/).length;
+ const semanticWords =
+ queryWordCount <= 2 &&
+ window.getSemanticVariants
+ ? window.getSemanticVariants(q)
+ : [];
 
-      fuzzyDidYouMean.sort((a, b) => b.score - a.score);
-      const fuzzyTracks = fuzzyDidYouMean.map(r => r.track);
+ const directMatches = [];
+ const didYouMeanMatches = [];
+ const processedIds =
+ new Set();
 
-      const directSet = new Set(directMatches.map(m => m.id));
-      const tracksToSearchLyrics = baseList.filter(t => t && !directSet.has(t.id));
-      let lyricsGroupedMatches = [];
-      let realMatchedLine = '';
+ for (const track of baseList) {
+ if (!track) {
+ continue;
+ }
 
-      if (tracksToSearchLyrics.length > 0 && window.api?.os?.searchInLyrics) {
-        const matchedResults = await window.api.os.searchInLyrics({
-          query: q,
-          convertedQuery: convertedQ,
-          phoneticQuery: phoneticQ,
-          tracks: tracksToSearchLyrics
-        });
-        if (Array.isArray(matchedResults) && matchedResults.length > 0) {
-          const matchedMap = new Map(matchedResults.map(r => [r.id, { line: r.matchedLine, score: r.score || 0 }]));
-          
-          lyricsGroupedMatches = tracksToSearchLyrics
-            .filter(t => matchedMap.has(t.id))
-            .map(t => ({ ...t, _lrcScore: matchedMap.get(t.id).score }))
-            .sort((a, b) => (b._lrcScore || 0) - (a._lrcScore || 0));
+ const title =
+ String(
+ track.title || ''
+ ).toLowerCase();
+ const artist =
+ String(
+ track.artist || ''
+ ).toLowerCase();
+ const album =
+ String(
+ track.album || ''
+ ).toLowerCase();
+ const pathStr =
+ String(
+ track.path || ''
+ ).toLowerCase();
 
-          if (lyricsGroupedMatches.length > 0) {
-            const topId = lyricsGroupedMatches[0].id;
-            realMatchedLine = matchedMap.get(topId)?.line || '';
-          }
-        }
-      }
+ let directScore = 0;
 
-      const finalList = [...directMatches];
-      const allDidYouMean = [...didYouMeanMatches, ...fuzzyTracks];
-      if (allDidYouMean.length > 0) {
-        finalList.push({ isSectionHeader: true, text: labelDidYouMean });
-        finalList.push(...allDidYouMean);
-      }
-      if (lyricsGroupedMatches.length > 0) {
-        const lyricsHeader = realMatchedLine ? `${labelFoundInLyrics} "${realMatchedLine}"` : labelFoundInLyrics;
-        finalList.push({ isSectionHeader: true, text: lyricsHeader });
-        finalList.push(...lyricsGroupedMatches);
-      }
+ if (
+ artist === q ||
+ title === q
+ ) {
+ directScore = 2000;
+ } else if (
+ artist.startsWith(q) ||
+ title.startsWith(q)
+ ) {
+ directScore = 1500;
+ } else if (
+ artist.includes(q) ||
+ title.includes(q)
+ ) {
+ directScore = 1000;
+ } else if (
+ album.includes(q) ||
+ pathStr.includes(q)
+ ) {
+ directScore = 600;
+ }
 
-      this.searchCache.set(cacheKey, finalList);
-      window.state.currentList = finalList;
-      this._showSpinner(false);
-      this._updateActiveView();
-    }, 150);
-  }
+ if (directScore > 0) {
+ directMatches.push({
+ ...track,
+ _score: directScore
+ });
+ processedIds.add(track.id);
+ continue;
+ }
+
+ const matchConverted =
+ convertedQ &&
+ convertedQ !== q &&
+ (
+ title.includes(convertedQ) ||
+ artist.includes(convertedQ) ||
+ album.includes(convertedQ) ||
+ pathStr.includes(convertedQ)
+ );
+
+ const matchPhonetic =
+ phoneticQ &&
+ phoneticQ !== q &&
+ (
+ title.includes(phoneticQ) ||
+ artist.includes(phoneticQ) ||
+ album.includes(phoneticQ)
+ );
+
+ const matchSemantic =
+ semanticWords.length > 0 &&
+ semanticWords.some(
+ word =>
+ title.includes(word) ||
+ artist.includes(word) ||
+ album.includes(word)
+ );
+
+ const isAcronymMatch =
+ window.matchAcronym
+ ? (
+ window.matchAcronym(
+ artist,
+ q
+ ) ||
+ window.matchAcronym(
+ title,
+ q
+ ) ||
+ window.matchAcronym(
+ `${artist} ${title}`,
+ q
+ )
+ )
+ : false;
+
+ if (
+ matchConverted ||
+ matchPhonetic ||
+ matchSemantic ||
+ isAcronymMatch
+ ) {
+ let altScore = 500;
+
+ if (isAcronymMatch) {
+ altScore = 800;
+ }
+
+ didYouMeanMatches.push({
+ ...track,
+ _score: altScore
+ });
+ processedIds.add(track.id);
+ }
+ }
+
+ directMatches.sort(
+ (a, b) =>
+ (b._score || 0) -
+ (a._score || 0)
+ );
+ didYouMeanMatches.sort(
+ (a, b) =>
+ (b._score || 0) -
+ (a._score || 0)
+ );
+
+ const initialList = [
+ ...directMatches
+ ];
+
+ if (
+ didYouMeanMatches.length > 0
+ ) {
+ initialList.push({
+ isSectionHeader: true,
+ text: labelDidYouMean
+ });
+ initialList.push(
+ ...didYouMeanMatches
+ );
+ }
+
+ window.state.currentList =
+ initialList;
+ this._updateActiveView();
+ this._showSpinner(true);
+
+ this.fuzzyTimer =
+ setTimeout(
+ async () => {
+ this.fuzzyTimer = null;
+
+ if (
+ generation !==
+ this.searchGeneration
+ ) {
+ return;
+ }
+
+ const remainingTracks =
+ baseList.filter(
+ track =>
+ track &&
+ !processedIds.has(
+ track.id
+ )
+ );
+
+ const fuzzyDidYouMean = [];
+
+ for (
+ const track of
+ remainingTracks
+ ) {
+ if (
+ generation !==
+ this.searchGeneration
+ ) {
+ return;
+ }
+
+ const scoreTitle =
+ window.fuzzyMatch
+ ? window.fuzzyMatch(
+ track.title,
+ q
+ ).score
+ : 0;
+ const scoreArtist =
+ window.fuzzyMatch
+ ? window.fuzzyMatch(
+ track.artist,
+ q
+ ).score
+ : 0;
+
+ let scoreConvTitle = 0;
+ let scoreConvArtist = 0;
+
+ if (
+ convertedQ &&
+ convertedQ !== q &&
+ window.fuzzyMatch
+ ) {
+ scoreConvTitle =
+ window.fuzzyMatch(
+ track.title,
+ convertedQ
+ ).score;
+ scoreConvArtist =
+ window.fuzzyMatch(
+ track.artist,
+ convertedQ
+ ).score;
+ }
+
+ let scorePhoneticTitle = 0;
+ let scorePhoneticArtist = 0;
+
+ if (
+ phoneticQ &&
+ phoneticQ !== q &&
+ window.fuzzyMatch
+ ) {
+ scorePhoneticTitle =
+ window.fuzzyMatch(
+ track.title,
+ phoneticQ
+ ).score;
+ scorePhoneticArtist =
+ window.fuzzyMatch(
+ track.artist,
+ phoneticQ
+ ).score;
+ }
+
+ const maxFuzzy =
+ Math.max(
+ scoreTitle,
+ scoreArtist,
+ scoreConvTitle,
+ scoreConvArtist,
+ scorePhoneticTitle,
+ scorePhoneticArtist
+ );
+
+ if (maxFuzzy >= 55) {
+ fuzzyDidYouMean.push({
+ track: {
+ ...track,
+ _score:
+ maxFuzzy * 3
+ },
+ score:
+ maxFuzzy
+ });
+ }
+ }
+
+ fuzzyDidYouMean.sort(
+ (a, b) =>
+ b.score - a.score
+ );
+
+ const fuzzyTracks =
+ fuzzyDidYouMean.map(
+ result =>
+ result.track
+ );
+
+ const directSet =
+ new Set(
+ directMatches.map(
+ match =>
+ match.id
+ )
+ );
+
+ const tracksToSearchLyrics =
+ baseList.filter(
+ track =>
+ track &&
+ !directSet.has(track.id)
+ );
+
+ let lyricsGroupedMatches = [];
+ let realMatchedLine = '';
+
+ if (
+ tracksToSearchLyrics.length >
+ 0 &&
+ window.api?.os?.searchInLyrics
+ ) {
+ const matchedResults =
+ await window.api.os
+ .searchInLyrics({
+ query: q,
+ convertedQuery:
+ convertedQ,
+ phoneticQuery:
+ phoneticQ,
+ tracks:
+ tracksToSearchLyrics
+ });
+
+ if (
+ generation !==
+ this.searchGeneration
+ ) {
+ return;
+ }
+
+ if (
+ Array.isArray(
+ matchedResults
+ ) &&
+ matchedResults.length > 0
+ ) {
+ const matchedMap =
+ new Map(
+ matchedResults.map(
+ result => [
+ result.id,
+ {
+ line:
+ result.matchedLine,
+ score:
+ result.score || 0
+ }
+ ]
+ )
+ );
+
+ lyricsGroupedMatches =
+ tracksToSearchLyrics
+ .filter(
+ track =>
+ matchedMap.has(
+ track.id
+ )
+ )
+ .map(
+ track => ({
+ ...track,
+ _lrcScore:
+ matchedMap.get(
+ track.id
+ )?.score || 0
+ })
+ )
+ .sort(
+ (a, b) =>
+ (b._lrcScore || 0) -
+ (a._lrcScore || 0)
+ );
+
+ if (
+ lyricsGroupedMatches.length >
+ 0
+ ) {
+ const topId =
+ lyricsGroupedMatches[0].id;
+ realMatchedLine =
+ matchedMap.get(
+ topId
+ )?.line || '';
+ }
+ }
+ }
+
+ if (
+ generation !==
+ this.searchGeneration
+ ) {
+ return;
+ }
+
+ const allDidYouMean = [
+ ...didYouMeanMatches,
+ ...fuzzyTracks
+ ];
+
+ const finalList = [
+ ...directMatches
+ ];
+
+ if (
+ allDidYouMean.length > 0
+ ) {
+ finalList.push({
+ isSectionHeader: true,
+ text:
+ labelDidYouMean
+ });
+ finalList.push(
+ ...allDidYouMean
+ );
+ }
+
+ if (
+ lyricsGroupedMatches.length >
+ 0
+ ) {
+ const lyricsHeader =
+ realMatchedLine
+ ? `${labelFoundInLyrics} "${realMatchedLine}"`
+ : labelFoundInLyrics;
+
+ finalList.push({
+ isSectionHeader: true,
+ text: lyricsHeader
+ });
+ finalList.push(
+ ...lyricsGroupedMatches
+ );
+ }
+
+ this.searchCache.set(
+ cacheKey,
+ {
+ directMatches: [
+ ...directMatches
+ ],
+ didYouMeanMatches: [
+ ...allDidYouMean
+ ],
+ lyricsMatches: [
+ ...lyricsGroupedMatches
+ ],
+ matchedLyricLine:
+ realMatchedLine
+ }
+ );
+
+ window.state.currentList =
+ finalList;
+ this._showSpinner(false);
+ this._updateActiveView();
+ },
+ 150
+ );
+ }
 
   _updateActiveView() {
     const currentView = window.LibraryViews?.currentView || 'tracks';
@@ -570,19 +989,57 @@ class SearchManager {
     return window.state.config.lastState?.searchHistory || [];
   }
 
-  saveToHistory(query) {
-    if (!query || !window.state?.config) return;
-    let history = this.getHistory();
-    history = history.filter(item => item.toLowerCase() !== query.toLowerCase());
-    history.unshift(query);
-    if (history.length > this.maxHistoryItems) {
-      history = history.slice(0, this.maxHistoryItems);
-    }
+ saveToHistory(query) {
+ if (
+ !query ||
+ !window.state?.config
+ ) {
+ return;
+ }
 
-    window.state.config.lastState = window.state.config.lastState || {};
-    window.state.config.lastState.searchHistory = history;
-    window.api.db.saveConfig(window.state.config);
-  }
+ const normalizedQuery =
+ String(query)
+ .replace(/\s+/g, ' ')
+ .trim();
+
+ if (!normalizedQuery) {
+ return;
+ }
+
+ let history =
+ this.getHistory()
+ .filter(
+ item =>
+ String(item)
+ .replace(/\s+/g, ' ')
+ .trim()
+ .toLowerCase() !==
+ normalizedQuery.toLowerCase()
+ );
+
+ history.unshift(
+ normalizedQuery
+ );
+
+ history =
+ history.slice(
+ 0,
+ this.maxHistoryItems
+ );
+
+ window.state.config.lastState =
+ window.state.config.lastState ||
+ {};
+
+ window.state.config
+ .lastState
+ .searchHistory =
+ history;
+
+ window.api?.db?.saveConfig?.(
+ window.state.config
+ );
+ }
 
   removeFromHistory(query) {
     if (!window.state?.config) return;
@@ -612,10 +1069,21 @@ class SearchManager {
 
     const header = document.createElement('div');
     header.className = 'search-history-header';
-    header.innerHTML = `
-      <span>RECENT SEARCHES</span>
-      <button class="search-history-clear-all" id="btn-clear-search-history">Clear</button>
-    `;
+ const recentSearchesText =
+ window.i18n?.t(
+ 'search_recent'
+ ) ||
+ 'Recent searches';
+ const clearHistoryText =
+ window.i18n?.t(
+ 'search_clear_history'
+ ) ||
+ 'Clear';
+
+ header.innerHTML = `
+ <span>${window.escapeHTML(recentSearchesText)}</span>
+ <button class="search-history-clear-all" id="btn-clear-search-history">${window.escapeHTML(clearHistoryText)}</button>
+ `;
     this.dropdownEl.appendChild(header);
 
     header.querySelector('#btn-clear-search-history')?.addEventListener('click', (e) => {
@@ -636,6 +1104,9 @@ class SearchManager {
         if (this.inputEl) {
           this.inputEl.value = itemText;
           this._toggleClearButton(true);
+           this.saveToHistory(
+            itemText
+            );
           this.executeSearch(itemText);
           this.hideHistoryDropdown();
         }

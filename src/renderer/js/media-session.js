@@ -221,16 +221,79 @@ class CosmicMediaSessionManager {
     } catch (e) {}
   }
 
-  setPosition(duration = 0, currentTime = 0, rate = 1.0) {
-    if (!this.isSupported || !duration || isNaN(duration) || duration <= 0) return;
-    try {
-      navigator.mediaSession.setPositionState({
-        duration: Math.max(0, duration),
-        playbackRate: Math.max(0.2, Math.min(2.0, rate)),
-        position: Math.min(Math.max(0, currentTime), duration)
-      });
-    } catch (e) {}
+ setPosition(duration = 0, currentTime = 0, rate = 1.0) {
+  const validDuration =
+   Number(duration);
+
+  const validCurrentTime =
+   Number(currentTime);
+
+  const taskbarEnabled =
+   window.state?.config
+    ?.taskbarTrackProgress ??
+   true;
+
+  if (
+   window.api?.media
+    ?.syncTaskbarProgress
+  ) {
+   const progress =
+    Number.isFinite(validDuration) &&
+    validDuration > 0 &&
+    Number.isFinite(validCurrentTime)
+     ? Math.min(
+        1,
+        Math.max(
+         0,
+         validCurrentTime /
+          validDuration
+        )
+       )
+     : 0;
+
+   window.api.media
+    .syncTaskbarProgress(
+     progress,
+     taskbarEnabled
+    );
   }
+
+  if (
+   !this.isSupported ||
+   !validDuration ||
+   !Number.isFinite(validDuration) ||
+   validDuration <= 0
+  ) {
+   return;
+  }
+
+  try {
+   navigator.mediaSession
+    .setPositionState({
+     duration:
+      Math.max(
+       0,
+       validDuration
+      ),
+     playbackRate:
+      Math.max(
+       0.2,
+       Math.min(
+        2.0,
+        rate
+       )
+      ),
+     position:
+      Math.min(
+       Math.max(
+        0,
+        validCurrentTime || 0
+       ),
+       validDuration
+      )
+    });
+  } catch (e) {}
+ }
 
   _bindHandlers() {
     const safe = (fn) => { try { fn(); } catch (e) {} };

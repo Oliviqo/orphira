@@ -467,3 +467,59 @@
 .fullscreen-overlay.hide-cursor * {
   cursor: none !important;
 }
+
+
+
+/* ==========================================================================
+ ORPHIRA - DYNAMIC SINGLETON SURFACE STACK
+ Фактический z-index Fullscreen / Artist / Album назначает EntitySurfaceManager.
+ ========================================================================== */
+.fullscreen-overlay.active:not(.hidden) {
+ visibility: visible !important;
+ opacity: 1 !important;
+ transform: translateY(0) !important;
+ pointer-events: auto !important;
+}
+
+body.entity-surface-elevated
+ .fullscreen-overlay
+ .fullscreen-window-controls,
+body.entity-surface-elevated
+ .fullscreen-overlay
+ .fullscreen-close-btn,
+body.entity-surface-elevated
+ .fullscreen-overlay
+ .fullscreen-drag-bar {
+ pointer-events: none !important;
+}
+
+/* ==========================================================================
+ ORPHIRA - FULLSCREEN INPUT SUSPENSION UNDER ENTITY SURFACE
+ Fullscreen остаётся открытым и продолжает воспроизведение,
+ но не перехватывает мышь, когда Artist / Album расположен выше него.
+ ========================================================================== */
+body.entity-surface-elevated
+ .fullscreen-overlay.active:not(.hidden) {
+ pointer-events: none !important;
+}
+
+body.entity-surface-elevated
+ .fullscreen-overlay.active:not(.hidden)
+ .fullscreen-content,
+body.entity-surface-elevated
+ .fullscreen-overlay.active:not(.hidden)
+ .fullscreen-player-box,
+body.entity-surface-elevated
+ .fullscreen-overlay.active:not(.hidden)
+ .fullscreen-lyrics-panel {
+ pointer-events: none !important;
+}
+
+/* ==========================================================================
+ ORPHIRA - FULLSCREEN EQUALIZER LAYER
+ Equalizer remains a modal surface above the fullscreen player.
+ ========================================================================== */
+body:has(.fullscreen-overlay.active:not(.hidden)) #eq-modal:not(.hidden) {
+ z-index: 2000100 !important;
+}
+

@@ -12,7 +12,7 @@
  --artist-ambient-rgb: 129, 140, 248;
  position: absolute;
  inset: 0;
- z-index: 390;
+ z-index: var(--z-normal-entity);
  padding:
  clamp(24px, 4.5vh, 58px)
  clamp(28px, 4.5vw, 82px)
@@ -795,3 +795,53 @@
  58px;
  }
 }
+
+/* ==========================================================================
+ ORPHIRA - ARTIST SINGLETON SURFACE LIFECYCLE
+ Фактический z-index назначается EntitySurfaceManager.
+ ========================================================================== */
+#artist-overlay.entity-surface-visible {
+ visibility: visible;
+}
+
+#artist-overlay.entity-surface-visible:not(.entity-surface-top) {
+ pointer-events: none;
+}
+
+#artist-overlay.entity-surface-visible.entity-surface-top {
+ pointer-events: auto;
+}
+
+/* ==========================================================================
+ ORPHIRA - ARTIST ABOVE ACTIVE FULLSCREEN
+ EntitySurfaceManager назначает этот режим только для поверхности,
+ открытой или поднятой после Fullscreen Player.
+ ========================================================================== */
+body.entity-surface-elevated
+ #artist-overlay.entity-surface-visible.entity-over-fullscreen {
+ display: flex !important;
+ pointer-events: auto !important;
+}
+
+/* ==========================================================================
+ ORPHIRA - ARTIST ARTWORK VIEWER INTERACTION
+ Artwork с реальным изображением открывает единый Artwork Viewer.
+ ========================================================================== */
+#artist-overlay .artist-artwork:not(.default-artwork) {
+ cursor: pointer;
+ transition:
+ filter 0.2s ease,
+ transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+ box-shadow 0.2s ease;
+}
+
+#artist-overlay .artist-artwork:not(.default-artwork):hover {
+ filter: brightness(0.88);
+ transform: scale(0.995);
+}
+
+#artist-overlay .artist-artwork:not(.default-artwork):active {
+ filter: brightness(0.78);
+ transform: scale(0.985);
+}
+

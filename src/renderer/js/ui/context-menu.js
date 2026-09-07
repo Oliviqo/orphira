@@ -31,6 +31,18 @@ class ContextMenuManager {
       this.plMenu.addEventListener('mouseleave', () => this._startCloseTimer());
     }
 
+     const playlistSubmenuTrigger = document.querySelector(
+ '#custom-context-menu .has-submenu'
+ );
+
+ if (playlistSubmenuTrigger) {
+ playlistSubmenuTrigger.addEventListener('mouseenter', () => {
+ requestAnimationFrame(() => {
+ this._positionPlaylistSubmenu();
+ });
+ });
+ }
+
     document.getElementById('ctx-play-next')?.addEventListener('click', () => {
       const targets = (window.state.contextTracks && window.state.contextTracks.length > 0)
         ? window.state.contextTracks
@@ -251,6 +263,63 @@ class ContextMenuManager {
     });
   }
 
+   _positionRootMenu(menu, clientX, clientY) {
+ if (!menu) return;
+
+ const viewportPadding = 10;
+
+ const previousDisplay = menu.style.display;
+ const previousVisibility = menu.style.visibility;
+ const previousOpacity = menu.style.opacity;
+ const previousPointerEvents = menu.style.pointerEvents;
+
+ menu.style.left = '0px';
+ menu.style.top = '0px';
+ menu.style.display = 'block';
+ menu.style.visibility = 'hidden';
+ menu.style.opacity = '0';
+ menu.style.pointerEvents = 'none';
+
+ const rect = menu.getBoundingClientRect();
+ const menuWidth = rect.width;
+ const menuHeight = rect.height;
+
+ let left = clientX;
+ let top = clientY;
+
+ if (left + menuWidth > window.innerWidth - viewportPadding) {
+ left = clientX - menuWidth;
+ }
+
+ if (left < viewportPadding) {
+ left = viewportPadding;
+ }
+
+ if (top + menuHeight > window.innerHeight - viewportPadding) {
+ top = clientY - menuHeight;
+ }
+
+ if (top < viewportPadding) {
+ top = viewportPadding;
+ }
+
+ if (menuWidth > window.innerWidth - (viewportPadding * 2)) {
+ left = viewportPadding;
+ }
+
+ if (menuHeight > window.innerHeight - (viewportPadding * 2)) {
+ top = viewportPadding;
+ }
+
+ menu.style.left = `${left}px`;
+ menu.style.top = `${top}px`;
+
+ menu.style.display = previousDisplay;
+ menu.style.visibility = previousVisibility;
+ menu.style.opacity = previousOpacity;
+ menu.style.pointerEvents = previousPointerEvents;
+ }
+
   showTrackMenu(e, track, tracksArray = null) {
     this._cancelCloseTimer();
     window.state.contextTrack = track;
@@ -259,18 +328,6 @@ class ContextMenuManager {
       : (track ? [track] : []);
     this._highlightTrackRow(e.target.closest('.track-row'));
     if (!this.trackMenu) return;
-
-    let left = e.pageX;
-    let top = e.pageY;
-    const menuWidth = 190;
-    const menuHeight = 180;
-
-    // ИСПРАВЛЕНИЕ: Проверка границ экрана
-    if (left + menuWidth > window.innerWidth) left = window.innerWidth - menuWidth - 10;
-    if (top + menuHeight > window.innerHeight) top = window.innerHeight - menuHeight - 10;
-
-    this.trackMenu.style.left = `${left}px`;
-    this.trackMenu.style.top = `${top}px`;
 
     const removeBtn = document.getElementById('ctx-remove-playlist');
     const isInsidePlaylist = window.state.activeNav !== 'library' && window.state.activeNav !== 'queue';
@@ -347,14 +404,118 @@ class ContextMenuManager {
       this.plMenu.classList.remove('visible');
       this.plMenu.classList.add('hidden');
     }
-    this.trackMenu.classList.remove('hidden');
-    this.trackMenu.classList.add('visible');
-  
+ this.trackMenu.classList.remove('hidden');
+ this.trackMenu.classList.add('visible');
 
-    
-  }
+ this._positionRootMenu(
+ this.trackMenu,
+ e.clientX,
+ e.clientY
+ );
+ }
 
+ _positionPlaylistSubmenu() {
+ const subMenu = document.getElementById('ctx-playlist-submenu');
+ if (!subMenu) return;
 
+ const parentItem = subMenu.closest('.has-submenu');
+ if (!parentItem) return;
+
+ const viewportPadding = 10;
+
+ subMenu.style.top = '-6px';
+ subMenu.style.bottom = 'auto';
+ subMenu.style.left = '100%';
+ subMenu.style.right = 'auto';
+ subMenu.style.maxHeight = '';
+ subMenu.style.overflowY = '';
+
+ const parentRect = parentItem.getBoundingClientRect();
+
+ const previousDisplay = subMenu.style.display;
+ const previousVisibility = subMenu.style.visibility;
+ const previousOpacity = subMenu.style.opacity;
+ const previousPointerEvents = subMenu.style.pointerEvents;
+
+ subMenu.style.display = 'block';
+ subMenu.style.visibility = 'hidden';
+ subMenu.style.opacity = '0';
+ subMenu.style.pointerEvents = 'none';
+
+ const naturalHeight = subMenu.scrollHeight;
+ const subMenuWidth = subMenu.getBoundingClientRect().width;
+
+ const maxAvailableHeight = Math.max(
+ 120,
+ window.innerHeight - (viewportPadding * 2)
+ );
+
+ const renderedHeight = Math.min(
+ naturalHeight,
+ maxAvailableHeight
+ );
+
+ if (naturalHeight > maxAvailableHeight) {
+ subMenu.style.maxHeight = `${maxAvailableHeight}px`;
+ subMenu.style.overflowY = 'auto';
+ }
+
+ let viewportTop = parentRect.top - 6;
+
+ if (
+ viewportTop + renderedHeight >
+ window.innerHeight - viewportPadding
+ ) {
+ viewportTop =
+ window.innerHeight -
+ viewportPadding -
+ renderedHeight;
+ }
+
+ if (viewportTop < viewportPadding) {
+ viewportTop = viewportPadding;
+ }
+
+ subMenu.style.top =
+ `${viewportTop - parentRect.top}px`;
+
+ const availableRight =
+ window.innerWidth -
+ parentRect.right -
+ viewportPadding;
+
+ const availableLeft =
+ parentRect.left -
+ viewportPadding;
+
+ if (availableRight >= subMenuWidth) {
+ subMenu.style.left = '100%';
+ subMenu.style.right = 'auto';
+ } else if (availableLeft >= subMenuWidth) {
+ subMenu.style.left = 'auto';
+ subMenu.style.right = '100%';
+ } else {
+ const desiredViewportLeft = Math.max(
+ viewportPadding,
+ Math.min(
+ parentRect.right,
+ window.innerWidth -
+ viewportPadding -
+ subMenuWidth
+ )
+ );
+
+ subMenu.style.left =
+ `${desiredViewportLeft - parentRect.left}px`;
+
+ subMenu.style.right = 'auto';
+ }
+
+ subMenu.style.display = previousDisplay;
+ subMenu.style.visibility = previousVisibility;
+ subMenu.style.opacity = previousOpacity;
+ subMenu.style.pointerEvents = previousPointerEvents;
+ }
 
   showPlaylistMenu(e, plId) {
     this._cancelCloseTimer();
@@ -371,17 +532,19 @@ class ContextMenuManager {
     }
 
     if (!this.plMenu) return;
-    let left = e.pageX;
-    let top = e.pageY;
-    this.plMenu.style.left = `${left}px`;
-    this.plMenu.style.top = `${top}px`;
 
     if (this.trackMenu) {
       this.trackMenu.classList.remove('visible');
       this.trackMenu.classList.add('hidden');
     }
-    this.plMenu.classList.remove('hidden');
-    this.plMenu.classList.add('visible');
+ this.plMenu.classList.remove('hidden');
+ this.plMenu.classList.add('visible');
+
+ this._positionRootMenu(
+ this.plMenu,
+ e.clientX,
+ e.clientY
+ );
   }
 
   hideAll() {

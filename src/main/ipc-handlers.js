@@ -83,6 +83,43 @@ function setupIpcHandlers(getMainWindow, initFolderWatcherFn, setupThumbarFn) {
     });
 ipcMain.handle('db-get-config', () => storage.getConfig());
 ipcMain.handle('app:get-version', () => app.getVersion());
+
+
+
+ ipcMain.handle('app:get-user-data-path', () => {
+  return app.getPath('userData');
+ });
+
+ ipcMain.handle('app:open-user-data-folder', async () => {
+  const userDataPath = app.getPath('userData');
+
+  try {
+   if (!fs.existsSync(userDataPath)) {
+    fs.mkdirSync(userDataPath, {
+     recursive: true
+    });
+   }
+
+   const errorMessage =
+    await shell.openPath(userDataPath);
+
+   if (errorMessage) {
+    log.error(
+     `[IPC] Не удалось открыть папку данных Orphira: ${errorMessage}`
+    );
+    return false;
+   }
+
+   return true;
+  } catch (error) {
+   log.error(
+    '[IPC] Не удалось открыть папку данных Orphira:',
+    error
+   );
+   return false;
+  }
+ });
+
 ipcMain.handle('app:get-identity', () => getPublicIdentity()); ipcMain.handle('batch:get-stats', (event, trackIds) => {
  const storageControl = require('./storage-control');
  return storageControl.getStorageStats(trackIds);
@@ -868,6 +905,42 @@ if (
  ipcMain.handle('plugins:network-fetch', async (event, pluginId, request) => {
  return await pluginManager.networkFetch(pluginId, request);
  });
+
+  ipcMain.on(
+  'taskbar:set-progress',
+  (event, progress, enabled) => {
+   const mainWindow =
+    getMainWindow();
+
+   if (
+    !mainWindow ||
+    mainWindow.isDestroyed()
+   ) {
+    return;
+   }
+
+   if (
+    process.platform !== 'win32' ||
+    enabled !== true
+   ) {
+    mainWindow.setProgressBar(-1);
+    return;
+   }
+
+   const normalized =
+    Math.max(
+     0,
+     Math.min(
+      1,
+      Number(progress) || 0
+     )
+    );
+
+   mainWindow.setProgressBar(
+    normalized
+   );
+  }
+ );
 
   ipcMain.on('sync-play-state', (event, isPlaying) => setupThumbarFn(isPlaying));
   ipcMain.on('tray:sync-state', (event, state) => {

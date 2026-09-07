@@ -27,7 +27,7 @@ function getMimeType(filePath) {
  */
 function registerMediaProtocol() {
   protocol.registerSchemesAsPrivileged([
-    { scheme: 'media', privileges: { secure: true, supportFetchAPI: true, stream: true, bypassCSP: true } }
+     { scheme: 'media', privileges: { secure: true, supportFetchAPI: true, corsEnabled: true, stream: true, bypassCSP: true } }
   ]);
 }
 

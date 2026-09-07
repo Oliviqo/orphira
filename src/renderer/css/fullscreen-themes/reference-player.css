@@ -844,3 +844,26 @@ body .fullscreen-overlay.fullscreen-theme-reference #fs-btn-repeat:active {
 .fullscreen-overlay.fullscreen-theme-reference > .fullscreen-close-btn * {
     -webkit-app-region: no-drag !important;
 }
+
+/* ==========================================================================
+ ORPHIRA - REFERENCE FULLSCREEN ENTITY ORIGIN GUARD
+ ========================================================================== */
+body.entity-surface-elevated
+ .fullscreen-overlay.fullscreen-theme-reference
+ .fullscreen-window-controls,
+body.entity-surface-elevated
+ .fullscreen-overlay.fullscreen-theme-reference
+ .fullscreen-window-controls *,
+body.entity-surface-elevated
+ .fullscreen-overlay.fullscreen-theme-reference
+ .fullscreen-close-btn,
+body.entity-surface-elevated
+ .fullscreen-overlay.fullscreen-theme-reference
+ .fullscreen-close-btn * {
+ visibility: hidden !important;
+ opacity: 0 !important;
+ pointer-events: none !important;
+ -webkit-app-region: no-drag !important;
+}
+
+

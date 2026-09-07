@@ -257,55 +257,184 @@ class LibraryViewsManager {
 
  switchView(view = 'tracks', customList = null) {
  this.currentView = view;
+
  if (window.Search) {
  window.Search.syncContext();
  }
-    const tracklistView = document.getElementById('tracklist-view');
-    const gridView = document.getElementById('library-grid-view');
-    if (!tracklistView || !gridView) return;
 
-    document.querySelectorAll('.library-tab').forEach(t => {
-      t.classList.toggle('active', t.dataset.view === (customList ? 'tracks' : view));
-    });
+ const tracklistView =
+ document.getElementById(
+ 'tracklist-view'
+ );
+ const gridView =
+ document.getElementById(
+ 'library-grid-view'
+ );
 
-    if (view === 'tracks') {
-      gridView.classList.add('hidden');
-      tracklistView.classList.remove('hidden');
-      if (customList && Array.isArray(customList)) {
-        window.state.currentList = [...customList];
-      } else {
-        let baseList = window.state.library;
-        if (window.state.activeNav === 'queue') {
-          baseList = window.state.queue;
-        } else if (window.state.activeNav !== 'library' && window.Playlists) {
-          baseList = window.Playlists.getPlaylistTracks(window.state.activeNav) || [];
-        }
-        window.state.currentList = [...baseList];
-      }
+ if (!tracklistView || !gridView) {
+ return;
+ }
 
-      const cfg = this.sortConfig.tracks;
-      if (cfg && cfg.field) {
-        window.state.currentList.sort((a, b) => {
-          let valA = a[cfg.field] ?? '';
-          let valB = b[cfg.field] ?? '';
-          if (typeof valA === 'string') valA = valA.toLowerCase();
-          if (typeof valB === 'string') valB = valB.toLowerCase();
-          if (valA < valB) return cfg.order === 'asc' ? -1 : 1;
-          if (valA > valB) return cfg.order === 'asc' ? 1 : -1;
-          return 0;
-        });
-      }
+ document
+ .querySelectorAll(
+ '.library-tab'
+ )
+ .forEach(tab => {
+ tab.classList.toggle(
+ 'active',
+ tab.dataset.view ===
+ (customList ? 'tracks' : view)
+ );
+ });
 
-      const body = document.getElementById('tracklist-body');
-      if (body) body.scrollTop = 0;
-      if (window.Tracklist) window.Tracklist.render();
-      this.updateHeaderInfo(window.state.currentList.filter(t => !t.isSectionHeader).length);
-    } else {
-      tracklistView.classList.add('hidden');
-      gridView.classList.remove('hidden');
-      this.renderGrid(view);
-    }
-  }
+ const activeQuery =
+ window.Search?.inputEl?.value || '';
+ const hasActiveQuery =
+ activeQuery.trim().length > 0;
+
+ if (view === 'tracks') {
+ gridView.classList.add(
+ 'hidden'
+ );
+ tracklistView.classList.remove(
+ 'hidden'
+ );
+
+ if (
+ customList &&
+ Array.isArray(customList)
+ ) {
+ window.state.currentList = [
+ ...customList
+ ];
+ } else if (
+ hasActiveQuery &&
+ window.Search
+ ) {
+ window.Search.executeSearch(
+ activeQuery
+ );
+ return;
+ } else {
+ let baseList =
+ window.state.library;
+
+ if (
+ window.state.activeNav ===
+ 'queue'
+ ) {
+ baseList =
+ window.state.queue;
+ } else if (
+ window.state.activeNav !==
+ 'library' &&
+ window.Playlists
+ ) {
+ baseList =
+ window.Playlists
+ .getPlaylistTracks(
+ window.state.activeNav
+ ) || [];
+ }
+
+ window.state.currentList = [
+ ...baseList
+ ];
+ }
+
+ const cfg =
+ this.sortConfig.tracks;
+
+ if (
+ cfg &&
+ cfg.field
+ ) {
+ window.state.currentList.sort(
+ (a, b) => {
+ let valA =
+ a[cfg.field] ?? '';
+ let valB =
+ b[cfg.field] ?? '';
+
+ if (
+ typeof valA ===
+ 'string'
+ ) {
+ valA =
+ valA.toLowerCase();
+ }
+
+ if (
+ typeof valB ===
+ 'string'
+ ) {
+ valB =
+ valB.toLowerCase();
+ }
+
+ if (valA < valB) {
+ return cfg.order === 'asc'
+ ? -1
+ : 1;
+ }
+
+ if (valA > valB) {
+ return cfg.order === 'asc'
+ ? 1
+ : -1;
+ }
+
+ return 0;
+ }
+ );
+ }
+
+ const body =
+ document.getElementById(
+ 'tracklist-body'
+ );
+
+ if (body) {
+ body.scrollTop = 0;
+ }
+
+ if (window.Tracklist) {
+ window.Tracklist.render();
+ }
+
+ this.updateHeaderInfo(
+ window.state.currentList
+ .filter(
+ track =>
+ !track.isSectionHeader
+ )
+ .length
+ );
+
+ return;
+ }
+
+ tracklistView.classList.add(
+ 'hidden'
+ );
+ gridView.classList.remove(
+ 'hidden'
+ );
+
+ if (
+ hasActiveQuery &&
+ window.Search
+ ) {
+ window.Search.executeSearch(
+ activeQuery
+ );
+ return;
+ }
+
+ this.renderGrid(
+ view
+ );
+ }
 
   renderGrid(view) {
     const gridView = document.getElementById('library-grid-view');
@@ -499,13 +628,28 @@ class LibraryViewsManager {
  albumPlaybackList
  );
  });
-      card.addEventListener('click', () => {
-        if (window.AlbumView) {
-          window.AlbumView.openAlbum(album);
-        } else {
-          this.switchView('tracks', album.tracks);
-        }
-      });
+ card.addEventListener('click', () => {
+ if (
+ window.EntitySurfaceManager
+ ) {
+ window.EntitySurfaceManager
+ .openAlbum(
+ album
+ );
+ return;
+ }
+
+ if (window.AlbumView) {
+ window.AlbumView.openAlbum(
+ album
+ );
+ } else {
+ this.switchView(
+ 'tracks',
+ album.tracks
+ );
+ }
+ });
       card.addEventListener('contextmenu', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -775,6 +919,48 @@ class LibraryViewsManager {
  </div>
  `;
 
+  if (
+ artist.coverPath &&
+ window.CoverColor
+ ) {
+ const paletteCoverUrl =
+ `media://${encodeURIComponent(artist.coverPath)}`;
+
+ window.CoverColor
+ .extractPalette(
+ paletteCoverUrl
+ )
+ .then(
+ palette => {
+ if (
+ !palette ||
+ !card.isConnected
+ ) {
+ return;
+ }
+
+ card.style.setProperty(
+ '--artist-card-accent',
+ palette.accent
+ );
+
+ card.style.setProperty(
+ '--artist-card-accent-rgb',
+ palette.accentRgb
+ );
+
+ card.style.setProperty(
+ '--artist-card-accent-text',
+ palette.accentText
+ );
+
+ card.classList.add(
+ 'artist-card-has-accent'
+ );
+ }
+ );
+ }
+
  card
  .querySelector('.grid-card-play-btn')
  ?.addEventListener('click', (e) => {
@@ -798,26 +984,28 @@ class LibraryViewsManager {
  );
  });
 
- card.addEventListener('click', () => {
+ card.addEventListener(
+ 'click',
+ () => {
+ if (
+ window.EntitySurfaceManager
+ ) {
+ window.EntitySurfaceManager
+ .openArtist(
+ artist
+ );
+ return;
+ }
+
  if (
  window.ArtistView &&
- typeof window.ArtistView.openArtist === 'function'
+ typeof window.ArtistView
+ .openArtist ===
+ 'function'
  ) {
  window.ArtistView.openArtist(
- artist,
- {
- type: 'library',
- searchState:
- window.NavigationHistory
- ?.captureSearchState(),
- libraryView:
- window.LibraryViews?.currentView ||
- 'artists',
- libraryScrollTop:
- container.scrollTop || 0
- }
+ artist
  );
-
  return;
  }
 
@@ -825,7 +1013,8 @@ class LibraryViewsManager {
  'tracks',
  artist.tracks
  );
- });
+ }
+ );
 
  card.addEventListener(
  'contextmenu',

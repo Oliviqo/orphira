@@ -60,7 +60,10 @@
 /* 18. Отдельный оверлей окна просмотра обложки альбома */
 @import url('./album-cover-viewer.css');
 
-/* 19. Новый изолированный CSS Plugin */
+/* 19. Единый слой интерактивной навигации по музыкальным сущностям */
+@import url('./entity-navigation.css');
+
+/* 20. Изолированный CSS Plugin */
 @import url('./plugins.css');
 
 

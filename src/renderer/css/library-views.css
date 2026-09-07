@@ -356,3 +356,48 @@
  0 0 24px rgba(var(--album-card-accent-rgb), 0.28);
 }
 
+/* ==========================================================================
+ ORPHIRA - ARTIST CARD COVER-AWARE PLAY ACCENT
+ Использует существующую CoverColor palette для Play-кнопки артиста.
+ ========================================================================== */
+.grid-card.artist-card.artist-card-has-accent .grid-card-play-btn {
+ background: var(--artist-card-accent);
+ color: var(--artist-card-accent-text);
+ box-shadow:
+ 0 6px 20px rgba(0, 0, 0, 0.38),
+ 0 0 18px rgba(var(--artist-card-accent-rgb), 0.18);
+}
+
+.grid-card.artist-card.artist-card-has-accent .grid-card-play-btn:hover {
+ background: var(--artist-card-accent);
+ color: var(--artist-card-accent-text);
+ box-shadow:
+ 0 8px 24px rgba(0, 0, 0, 0.42),
+ 0 0 24px rgba(var(--artist-card-accent-rgb), 0.28);
+}
+
+.artist-card .grid-card-play-btn {
+ z-index: 3;
+}
+
+/* ==========================================================================
+ ORPHIRA - ARTIST CARD CIRCULAR ARTWORK CLIPPING
+ Круглая artwork остаётся маской изображения, но больше не обрезает Play.
+ ========================================================================== */
+.artist-card .grid-card-cover {
+ overflow: visible;
+ background-color: transparent;
+ background-clip: padding-box;
+ box-shadow: none;
+ border: 0;
+ isolation: isolate;
+}
+
+.artist-card .grid-card-cover::before {
+ border-radius: 50%;
+}
+
+.artist-card .grid-card-play-btn {
+ z-index: 5;
+}
+

@@ -42,15 +42,18 @@
   /* Цвет модалок */
   --modal-bg: rgba(2, 3, 6, 0.85);
 
-   /* Централизованная шкала слоёв интерфейса */
+ /* Централизованная шкала слоёв интерфейса */
  --z-content-overlay: 400;
  --z-side-panel: 450;
- --z-modal: 1000;
+ --z-modal: 1000040;
  --z-floating-ui: 10000;
  --z-tooltip: 100000;
- --z-fullscreen: 200000;
- --z-fullscreen-modal: 210000;
- --z-window-controls: 220000;
+ --z-fullscreen: 999990;
+ --z-normal-entity: 400;
+ --z-elevated-entity: 1000002;
+ --z-elevated-cover-viewer: 1000200;
+ --z-fullscreen-modal: 1000040;
+ --z-window-controls: 1000001;
  
 }
 

@@ -1227,3 +1227,29 @@
  transform: scale(0.985);
 }
 
+/* ==========================================================================
+ ORPHIRA - ALBUM SINGLETON SURFACE LIFECYCLE
+ Фактический z-index назначается EntitySurfaceManager.
+ ========================================================================== */
+#album-overlay.entity-surface-visible {
+ visibility: visible;
+}
+
+#album-overlay.entity-surface-visible:not(.entity-surface-top) {
+ pointer-events: none;
+}
+
+#album-overlay.entity-surface-visible.entity-surface-top {
+ pointer-events: auto;
+}
+
+/* ==========================================================================
+ ORPHIRA - ALBUM ABOVE ACTIVE FULLSCREEN
+ EntitySurfaceManager назначает этот режим только для поверхности,
+ открытой или поднятой после Fullscreen Player.
+ ========================================================================== */
+body.entity-surface-elevated
+ #album-overlay.entity-surface-visible.entity-over-fullscreen {
+ display: flex !important;
+ pointer-events: auto !important;
+}

@@ -19,22 +19,62 @@ class TracklistManager {
     this.container.addEventListener('scroll', () => this.render());
 
     // ПРАВИЛО 6: Воспроизведение запускает полные списки плейлиста/папки/альбома, сохраняя порядок и очередь
-    this.container.addEventListener('click', (e) => {
-      const row = e.target.closest('.track-row');
-      if (!row) return;
-      const index = parseInt(row.dataset.index, 10);
-      if (!isNaN(index)) {
-        const track = window.state.currentList[index];
-        if (track) {
-          row.classList.remove('row-activated');
-          void row.offsetWidth; // Анимация подсветки
-          row.classList.add('row-activated');
-          setTimeout(() => row.classList.remove('row-activated'), 400);
-          const currentTracksList = window.state.currentList || window.state.library;
-          window.State.playTrack(track, false, window.state.activeNav, currentTracksList);
-        }
-      }
-    });
+ this.container.addEventListener('click', (e) => {
+ const row =
+ e.target.closest(
+ '.track-row'
+ );
+
+ if (!row) {
+ return;
+ }
+
+ const index =
+ parseInt(
+ row.dataset.index,
+ 10
+ );
+
+ if (Number.isNaN(index)) {
+ return;
+ }
+
+ const track =
+ window.state.currentList[
+ index
+ ];
+
+ if (
+ !track ||
+ track.isSectionHeader ||
+ !window.State
+ ) {
+ return;
+ }
+
+ row.classList.remove(
+ 'row-activated'
+ );
+
+ void row.offsetWidth;
+
+ row.classList.add(
+ 'row-activated'
+ );
+
+ setTimeout(
+ () => {
+ row.classList.remove(
+ 'row-activated'
+ );
+ },
+ 400
+ );
+
+ window.State.playTrackFromBaseContext(
+ track
+ );
+ });
 
     this.container.addEventListener('contextmenu', (e) => {
       const row = e.target.closest('.track-row');
@@ -74,29 +114,6 @@ class TracklistManager {
         const pl = window.state.playlists.find(p => p.id === window.state.activeNav);
         if (pl) titleEl.textContent = pl.name;
       }
-    }
-    if (subtitleEl) {
-      const count = (window.state.currentList || []).filter(t => !t.isSectionHeader).length;
-      const sortField = window.sortConfig?.field;
-      const lang = window.i18n?.currentLang || 'en';
-      let sortText = window.i18n?.t('sort_date') || 'добавлению';
-      if (sortField === 'title') sortText = window.i18n?.t('sort_title') || 'названию';
-      else if (sortField === 'artist') sortText = window.i18n?.t('sort_artist') || 'артисту';
-      else if (sortField === 'album') sortText = window.i18n?.t('sort_album') || 'альбому';
-      else if (sortField === 'duration') sortText = window.i18n?.t('sort_duration') || 'длительности';
-      
-      let countStr = `${count} items`;
-      if (lang === 'ru') {
-        let word = 'треков';
-        if (count % 10 === 1 && count % 100 !== 11) word = 'трек';
-        else if ([2, 3, 4].includes(count % 10) && ![12, 13, 14].includes(count % 100)) word = 'трека';
-        countStr = `${count} ${word}`;
-      } else {
-        const itemWord = count === 1 ? (window.i18n?.t('col_track') || 'track') : (window.i18n?.t('tab_tracks') || 'tracks');
-        countStr = `${count} ${itemWord}`;
-      }
-      const sortedByStr = window.i18n?.t('sorted_by') || 'Отсортировано по';
-      subtitleEl.textContent = `${countStr} • ${sortedByStr} ${sortText.toLowerCase()}`;
     }
 
     if (window.state.currentList.length === 0) {
@@ -186,15 +203,56 @@ class TracklistManager {
       const imgHtml = track.coverPath
         ? `<div class="row-cover" style="background-image: url('${coverUrl}')"></div>`
         : `<div class="row-cover"><svg class="icon icon-sm" style="margin:8px; opacity:0.5" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg></div>`;
-      row.innerHTML = `
-        <div class="col-index">${isPlaying ? svgPlaySmall : (i + 1)}</div>
-        <div class="col-img">${imgHtml}</div>
-        <div class="col-title">${window.escapeHTML(track.title)}</div>
-        <div class="col-artist">${window.escapeHTML(track.artist)}</div>
-        <div class="col-album">${window.escapeHTML(track.album)}</div>
-        <div class="col-time">${window.formatTime(track.duration)}</div>
-      `;
-      fragment.appendChild(row);
+ row.innerHTML = `
+ <div class="col-index">${isPlaying ? svgPlaySmall : (i + 1)}</div>
+ <div class="col-img">${imgHtml}</div>
+ <div class="col-title">${window.escapeHTML(track.title)}</div>
+ <div class="col-artist">${window.escapeHTML(track.artist)}</div>
+ <div class="col-album">${window.escapeHTML(track.album)}</div>
+ <div class="col-time">${window.formatTime(track.duration)}</div>
+ `;
+
+ if (window.EntityNavigation) {
+ const titleCell =
+ row.querySelector(
+ '.col-title'
+ );
+
+ const artistCell =
+ row.querySelector(
+ '.col-artist'
+ );
+
+ const albumCell =
+ row.querySelector(
+ '.col-album'
+ );
+
+ window.EntityNavigation
+ .bindAlbumTarget(
+ titleCell,
+ track
+ );
+
+ window.EntityNavigation
+ .renderArtistCredits(
+ artistCell,
+ track,
+ {
+ fallback:
+ track.artist ||
+ 'Unknown Artist'
+ }
+ );
+
+ window.EntityNavigation
+ .bindAlbumTarget(
+ albumCell,
+ track
+ );
+ }
+
+ fragment.appendChild(row);
     }
     container.appendChild(fragment);
   }

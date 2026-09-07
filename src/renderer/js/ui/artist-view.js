@@ -51,7 +51,16 @@ class ArtistViewManager {
  ?.addEventListener(
  'click',
  () => {
- this.requestClose();
+ if (
+ window.EntitySurfaceManager
+ ?.hasOpenSurfaces()
+ ) {
+ window.EntitySurfaceManager
+ .popSurface();
+ return;
+ }
+
+ this.closeToBase();
  }
  );
 
@@ -125,6 +134,37 @@ class ArtistViewManager {
  }
  );
  });
+
+ const artwork =
+ document.getElementById(
+ 'artist-artwork'
+ );
+
+ artwork?.addEventListener(
+ 'click',
+ e => {
+ e.preventDefault();
+ e.stopPropagation();
+
+ const coverPath =
+ this.currentArtist?.coverPath;
+
+ if (
+ !coverPath ||
+ !window.AlbumCoverViewer
+ ) {
+ return;
+ }
+
+ window.AlbumCoverViewer.open(
+ coverPath,
+ null,
+ {
+ type: 'artist'
+ }
+ );
+ }
+ );
 
  this._bindSortControls();
  }
@@ -578,17 +618,6 @@ class ArtistViewManager {
  artistInput,
  navigationSource = null
  ) {
- if (!this.initialized) {
- this.init();
- }
-
- if (
- !this.overlayEl ||
- !artistInput
- ) {
- return;
- }
-
  const artist =
  typeof artistInput === 'string'
  ? this._getArtistById(
@@ -597,49 +626,49 @@ class ArtistViewManager {
  : artistInput;
 
  if (!artist) {
- return;
+ return false;
  }
 
- const previousSearchState =
- window.NavigationHistory
- ?.captureSearchState() || {
- query:
- window.Search?.inputEl?.value ||
- '',
- placeholder:
- window.Search?.inputEl
- ?.getAttribute(
- 'placeholder'
- ) ||
- window.i18n?.t('search') ||
- 'Search track, artist, album...'
- };
-
  if (
- window.NavigationHistory &&
- !window.NavigationHistory.restoring
+ window.EntitySurfaceManager &&
+ !window.EntitySurfaceManager.isRouting()
  ) {
- window.NavigationHistory.push(
- navigationSource || {
- type: 'library',
- searchState:
- previousSearchState,
- libraryView:
- window.LibraryViews
- ?.currentView ||
- 'artists',
- libraryScrollTop:
- document.getElementById(
- 'library-grid-view'
- )?.scrollTop ||
- 0
+ return await window.EntitySurfaceManager
+ .openArtist(
+ artist,
+ {
+ source:
+ navigationSource
  }
  );
  }
 
+ return await this.replaceEntity(
+ artist,
+ {
+ source:
+ navigationSource
+ }
+ );
+ }
+
+ async replaceEntity(
+ artist,
+ options = {}
+ ) {
+ if (!this.initialized) {
+ this.init();
+ }
+
+ if (
+ !this.overlayEl ||
+ !artist
+ ) {
+ return false;
+ }
+
  this.currentArtist =
  artist;
-
  this.activePage =
  'albums';
 
@@ -648,58 +677,70 @@ class ArtistViewManager {
  order: 'asc'
  };
 
- this.savedSearchQuery =
- previousSearchState.query ||
- '';
-
- this.savedLibraryScrollTop =
+ const albumsPage =
  document.getElementById(
- 'library-grid-view'
- )?.scrollTop ||
- 0;
+ 'artist-albums-grid'
+ )?.parentElement;
 
- if (
- window.Search?.inputEl
- ) {
- window.Search.inputEl.value =
- '';
+ const tracksPage =
+ document.getElementById(
+ 'artist-tracklist-body'
+ );
 
- window.Search
- ._toggleClearButton(false);
+ if (albumsPage) {
+ albumsPage.scrollTop = 0;
+ }
 
- window.Search
- .hideHistoryDropdown();
+ if (tracksPage) {
+ tracksPage.scrollTop = 0;
+ }
+
+ this.show();
+ this.render();
+
+ await this._applyArtistPalette(
+ artist
+ );
+
+ return true;
+ }
+
+ show() {
+ if (!this.initialized) {
+ this.init();
+ }
+
+ if (!this.overlayEl) {
+ return false;
  }
 
  if (this.closeTimer) {
  clearTimeout(
  this.closeTimer
  );
-
  this.closeTimer = null;
  }
 
  this.isOpen = true;
 
  this.overlayEl.classList.remove(
- 'artist-open',
  'artist-closing'
  );
-
- this.overlayEl.classList.add(
- 'artist-opening'
- );
-
  this.overlayEl.classList.remove(
  'hidden'
  );
 
- this.render();
+ if (
+ !this.overlayEl.classList.contains(
+ 'artist-open'
+ )
+ ) {
+ this.overlayEl.classList.add(
+ 'artist-opening'
+ );
 
- requestAnimationFrame(
- () => {
- requestAnimationFrame(
- () => {
+ requestAnimationFrame(() => {
+ requestAnimationFrame(() => {
  if (
  !this.isOpen ||
  !this.overlayEl
@@ -710,18 +751,105 @@ class ArtistViewManager {
  this.overlayEl.classList.remove(
  'artist-opening'
  );
-
  this.overlayEl.classList.add(
  'artist-open'
  );
+ });
+ });
  }
+
+ window.Search?.syncContext?.();
+
+ return true;
+ }
+
+ bringToFront() {
+ if (
+ window.EntitySurfaceManager &&
+ !window.EntitySurfaceManager.isRouting()
+ ) {
+ return window.EntitySurfaceManager
+ .bringToFront(
+ 'artist'
  );
  }
+
+ return this.show();
+ }
+
+ hide(options = {}) {
+ if (!this.overlayEl) {
+ return;
+ }
+
+ this.isOpen = false;
+ this.paletteRequestToken++;
+
+ if (this.closeTimer) {
+ clearTimeout(
+ this.closeTimer
+ );
+ this.closeTimer = null;
+ }
+
+ const immediate =
+ options.immediate === true;
+
+ this.overlayEl.classList.remove(
+ 'artist-opening',
+ 'artist-open'
  );
 
- await this._applyArtistPalette(
- artist
+ if (immediate) {
+ this.overlayEl.classList.remove(
+ 'artist-closing'
  );
+ this.overlayEl.classList.add(
+ 'hidden'
+ );
+ return;
+ }
+
+ this.overlayEl.classList.add(
+ 'artist-closing'
+ );
+
+ this.closeTimer =
+ setTimeout(
+ () => {
+ if (
+ this.isOpen ||
+ !this.overlayEl
+ ) {
+ this.closeTimer = null;
+ return;
+ }
+
+ this.overlayEl.classList.add(
+ 'hidden'
+ );
+ this.overlayEl.classList.remove(
+ 'artist-closing'
+ );
+ this.closeTimer = null;
+ },
+ 180
+ );
+ }
+
+ closeToBase() {
+ if (
+ window.EntitySurfaceManager
+ ?.hasOpenSurfaces() &&
+ !window.EntitySurfaceManager
+ .isRouting()
+ ) {
+ window.EntitySurfaceManager
+ .closeToBase();
+ return;
+ }
+
+ this.hide();
  }
 
  async restoreNavigationState(
@@ -736,16 +864,22 @@ class ArtistViewManager {
  return false;
  }
 
- if (!this.initialized) {
- this.init();
+ if (
+ window.EntitySurfaceManager &&
+ !window.EntitySurfaceManager.isRouting()
+ ) {
+ return await window.EntitySurfaceManager
+ .openArtist(
+ artist
+ );
  }
 
- this.currentArtist =
- artist;
+ await this.replaceEntity(
+ artist
+ );
 
  this.activePage =
- state?.activePage ===
- 'tracks'
+ state?.activePage === 'tracks'
  ? 'tracks'
  : 'albums';
 
@@ -760,148 +894,38 @@ class ArtistViewManager {
  : 'asc'
  };
 
- if (this.closeTimer) {
- clearTimeout(
- this.closeTimer
- );
-
- this.closeTimer = null;
- }
-
- this.isOpen = true;
-
- this.overlayEl.classList.remove(
- 'hidden',
- 'artist-opening',
- 'artist-closing'
- );
-
- this.overlayEl.classList.add(
- 'artist-open'
- );
-
  this.render();
-
- await this._applyArtistPalette(
- artist
- );
 
  return true;
  }
 
  requestClose() {
  if (
- window.NavigationHistory
- ?.canGoBack()
+ window.EntitySurfaceManager
+ ?.hasOpenSurfaces()
  ) {
- window.NavigationHistory.back();
+ window.EntitySurfaceManager
+ .popSurface();
  return;
  }
 
- this.close();
+ this.closeToBase();
  }
 
  close(options = {}) {
- if (!this.isOpen) {
+ if (
+ window.EntitySurfaceManager
+ ?.hasOpenSurfaces() &&
+ !window.EntitySurfaceManager
+ .isRouting()
+ ) {
+ window.EntitySurfaceManager
+ .popSurface();
  return;
  }
 
- const restoreSearch =
- options.restoreSearch !== false;
-
- const fromNavigation =
- options.fromNavigation === true;
-
- this.isOpen = false;
- this.paletteRequestToken++;
-
- if (
- !fromNavigation &&
- window.NavigationHistory
- ?.canGoBack()
- ) {
- window.NavigationHistory.pop();
- }
-
- if (
- restoreSearch &&
- window.Search?.inputEl
- ) {
- const query =
- this.savedSearchQuery || '';
-
- window.Search.inputEl.value =
- query;
-
- window.Search
- ._toggleClearButton(
- query.length > 0
- );
-
- window.Search.syncContext();
-
- if (
- window.Search.executeSearch
- ) {
- window.Search.executeSearch(
- query
- );
- }
- }
-
- if (!this.overlayEl) {
- return;
- }
-
- this.overlayEl.classList.remove(
- 'artist-opening',
- 'artist-open'
- );
-
- this.overlayEl.classList.add(
- 'artist-closing'
- );
-
- if (this.closeTimer) {
- clearTimeout(
- this.closeTimer
- );
- }
-
- this.closeTimer =
- setTimeout(
- () => {
- if (
- this.isOpen ||
- !this.overlayEl
- ) {
- return;
- }
-
- this.overlayEl.classList.add(
- 'hidden'
- );
-
- this.overlayEl.classList.remove(
- 'artist-closing'
- );
-
- this._resetArtistPalette();
-
- const grid =
- document.getElementById(
- 'library-grid-view'
- );
-
- if (grid) {
- grid.scrollTop =
- this.savedLibraryScrollTop;
- }
-
- this.currentArtist = null;
- this.closeTimer = null;
- },
- 180
+ this.hide(
+ options
  );
  }
 
@@ -962,46 +986,41 @@ class ArtistViewManager {
  renderLeftPanel() {
  const artist =
  this.currentArtist;
-
  const artwork =
  document.getElementById(
  'artist-artwork'
  );
-
  const name =
  document.getElementById(
  'artist-name'
  );
-
  const stats =
  document.getElementById(
  'artist-stats'
  );
-
  if (name) {
  name.textContent =
  artist.name ||
  'Unknown Artist';
  }
-
  if (artwork) {
+ artwork.style.cursor = '';
+
  if (artist.coverPath) {
  artwork.style.backgroundImage =
  `url("media://${encodeURIComponent(artist.coverPath)}")`;
-
  artwork.classList.remove(
  'default-artwork'
  );
-
  artwork.innerHTML = '';
+ artwork.style.cursor =
+ 'pointer';
  } else {
  artwork.style.backgroundImage =
  'none';
-
  artwork.classList.add(
  'default-artwork'
  );
-
  artwork.innerHTML = `
  <svg viewBox="0 0 24 24">
  <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
@@ -1009,28 +1028,23 @@ class ArtistViewManager {
  `;
  }
  }
-
  if (stats) {
  const albumsCount =
  this._getAlbums().length;
-
  const tracksCount =
  Array.isArray(artist.tracks)
  ? artist.tracks.length
  : 0;
-
  const albumTemplate =
  window.i18n?.t(
  'artist_albums_count'
  ) ||
  '{count} albums';
-
  const trackTemplate =
  window.i18n?.t(
  'artist_tracks_count'
  ) ||
  '{count} tracks';
-
  stats.textContent =
  `${albumTemplate.replace(
  '{count}',
@@ -1224,13 +1238,23 @@ class ArtistViewManager {
  card.addEventListener(
  'click',
  () => {
+ if (
+ window.EntitySurfaceManager
+ ) {
+ window.EntitySurfaceManager
+ .openAlbum(
+ album
+ );
+ return;
+ }
+
  if (!window.AlbumView) {
  return;
  }
 
- window.AlbumView.openAlbum(
- album,
- this._createNavigationState()
+ window.AlbumView
+ .openAlbum(
+ album
  );
  }
  );
@@ -1377,6 +1401,20 @@ class ArtistViewManager {
  albumCell.textContent =
  album.title ||
  this._getTrackAlbum(track);
+
+  if (window.EntityNavigation) {
+ window.EntityNavigation
+ .bindAlbumTarget(
+ title,
+ track
+ );
+
+ window.EntityNavigation
+ .bindAlbumTarget(
+ albumCell,
+ track
+ );
+ }
 
  const duration =
  document.createElement('div');

@@ -360,11 +360,22 @@ btnSettings?.addEventListener('click', () => {
  window.Search.syncContext();
 }
 
-  document.querySelectorAll('#sidebar-settings-view .nav-item').forEach(el => el.classList.remove('active'));
-  document.querySelector('#sidebar-settings-view .nav-item[data-settings-cat="app"]')?.classList.add('active');
-  if (window.SettingsView) {
-    window.SettingsView.renderCategory('app');
-  }
+ document.querySelectorAll(
+ '#sidebar-settings-view .nav-item[data-settings-cat]'
+ ).forEach(
+ el =>
+ el.classList.remove('active')
+ );
+
+ document.querySelector(
+ '#sidebar-settings-view .nav-item[data-settings-cat="all"]'
+ )?.classList.add('active');
+
+ if (window.SettingsView) {
+ window.SettingsView.renderCategory(
+ 'all'
+ );
+ }
 });
 
  document.getElementById('btn-close-settings')?.addEventListener('click', exitSettings);

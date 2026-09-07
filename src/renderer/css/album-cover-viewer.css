@@ -12,7 +12,7 @@
 
  position: absolute;
  inset: 0;
- z-index: 500;
+ z-index: var(--z-elevated-cover-viewer);
  display: flex;
  align-items: center;
  justify-content: center;
@@ -587,3 +587,5 @@
  bottom: 12px;
  }
 }
+
+/* ==========================================================================

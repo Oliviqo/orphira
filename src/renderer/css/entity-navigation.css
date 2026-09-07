@@ -1,0 +1,90 @@
+/* ==========================================================================
+ ORPHIRA - MUSIC ENTITY NAVIGATION
+ Интерактивные Artist / Album entities без изменения геометрии текста
+ ========================================================================== */
+
+.entity-link {
+ cursor: pointer;
+ pointer-events: auto;
+ transition:
+ color 0.16s ease,
+ opacity 0.16s ease,
+ filter 0.16s ease;
+}
+
+.entity-link:hover {
+ color: var(--accent-pink) !important;
+ opacity: 1;
+}
+
+.entity-link:active {
+ opacity: 0.72;
+}
+
+.entity-credit,
+.entity-album,
+.entity-credit-separator {
+ font: inherit;
+ line-height: inherit;
+ letter-spacing: inherit;
+ text-transform: inherit;
+}
+
+.entity-credit-separator {
+ color: inherit;
+ pointer-events: none;
+}
+
+#album-overlay .entity-link:hover {
+ color: var(--album-accent) !important;
+}
+
+#artist-overlay .entity-link:hover {
+ color: var(--artist-accent) !important;
+}
+
+.fullscreen-overlay.fullscreen-theme-reference
+ .entity-link:hover {
+ color: var(--reference-accent) !important;
+ filter:
+ drop-shadow(
+ 0 0 7px
+ rgba(
+ var(--reference-accent-rgb),
+ 0.32
+ )
+ );
+}
+
+.fullscreen-overlay
+ .fullscreen-meta
+ .entity-link {
+ pointer-events: auto;
+}
+
+.queue-item-artist-album
+ .entity-link,
+.track-row
+ .entity-link,
+.album-track-row
+ .entity-link,
+.artist-track-row
+ .entity-link {
+ position: relative;
+ z-index: 2;
+}
+
+/* ==========================================================================
+ ORPHIRA - ENTITY LINK PRECISE TEXT HIT AREA
+ В строках треков Entity navigation реагирует только на область текста.
+ ========================================================================== */
+.track-row .col-title.entity-link,
+.track-row .col-album.entity-link,
+.album-track-row .col-title.entity-link,
+.artist-track-row .artist-track-title.entity-link,
+.artist-track-row .artist-track-album.entity-link {
+ width: fit-content;
+ max-width: 100%;
+ justify-self: start;
+}
+

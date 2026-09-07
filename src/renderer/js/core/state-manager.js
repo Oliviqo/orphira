@@ -529,6 +529,161 @@ class StateManager {
     this.playTrack(nextIdx);
   }
 
+   playTrackFromBaseContext(track) {
+ if (
+ !track ||
+ !window.state
+ ) {
+ return;
+ }
+
+ const activeNav =
+ window.state.activeNav ||
+ 'library';
+
+ if (activeNav === 'queue') {
+ const queueTrack =
+ Array.isArray(window.state.queue)
+ ? window.state.queue.find(
+ item =>
+ item?.queueId &&
+ track?.queueId &&
+ item.queueId === track.queueId
+ ) ||
+ window.state.queue.find(
+ item =>
+ item?.id === track.id
+ )
+ : null;
+
+ if (!queueTrack) {
+ return;
+ }
+
+ return this.playTrack(
+ queueTrack,
+ true
+ );
+ }
+
+ let sourceList = [];
+
+ if (activeNav === 'library') {
+ sourceList =
+ Array.isArray(window.state.library)
+ ? [...window.state.library]
+ : [];
+ } else if (
+ window.Playlists &&
+ typeof window.Playlists.getPlaylistTracks ===
+ 'function'
+ ) {
+ sourceList =
+ window.Playlists.getPlaylistTracks(
+ activeNav
+ ) || [];
+ }
+
+ if (
+ sourceList.length === 0
+ ) {
+ return;
+ }
+
+ const sourceTrack =
+ sourceList.find(
+ item =>
+ item?.id === track.id
+ );
+
+ if (!sourceTrack) {
+ return;
+ }
+
+ const sameSource =
+ String(
+ window.state.playbackSource ||
+ ''
+ ) === String(activeNav);
+
+ const samePlaybackSet =
+ sameSource &&
+ Array.isArray(
+ window.state.playbackList
+ ) &&
+ window.state.playbackList.length ===
+ sourceList.length &&
+ sourceList.every(
+ sourceItem =>
+ window.state.playbackList.some(
+ playbackItem =>
+ playbackItem?.id ===
+ sourceItem?.id
+ )
+ );
+
+ if (samePlaybackSet) {
+ window.state.playbackList =
+ [...sourceList];
+
+ if (window.state.shuffle) {
+ const shuffledList =
+ Array.isArray(
+ window.state.playbackShuffledList
+ )
+ ? window.state.playbackShuffledList
+ : [];
+
+ const selectedShuffleIndex =
+ shuffledList.findIndex(
+ item =>
+ item?.id === sourceTrack.id
+ );
+
+ if (selectedShuffleIndex !== -1) {
+ window.state.playbackShuffledIndex =
+ selectedShuffleIndex;
+ } else {
+ const insertIndex =
+ Math.max(
+ 0,
+ Math.min(
+ shuffledList.length,
+ (
+ Number.isInteger(
+ window.state.playbackShuffledIndex
+ )
+ ? window.state.playbackShuffledIndex + 1
+ : 0
+ )
+ )
+ );
+
+ shuffledList.splice(
+ insertIndex,
+ 0,
+ sourceTrack
+ );
+
+ window.state.playbackShuffledIndex =
+ insertIndex;
+ }
+ }
+
+ return this.playTrack(
+ sourceTrack,
+ false
+ );
+ }
+
+ return this.playTrack(
+ sourceTrack,
+ false,
+ activeNav,
+ sourceList
+ );
+ }
+
   async playTrack(target, fromQueue = false, newSourceId = null, newSourceList = null) {
 
   const normalizedSourceId =
@@ -732,50 +887,115 @@ class StateManager {
  const titleEl = document.getElementById('ui-title');
  const artistEl = document.getElementById('ui-artist');
  const coverEl = document.getElementById('ui-cover');
+
  if (track) {
- if (titleEl) titleEl.textContent = track.title;
- if (artistEl) artistEl.textContent = track.artist;
- if (window.Timeline) window.Timeline.setDuration(track.duration);
+ if (titleEl) {
+ titleEl.textContent = track.title;
+ }
+
+ if (artistEl) {
+ artistEl.textContent = track.artist;
+ }
+
+ if (window.Timeline) {
+ window.Timeline.setDuration(
+ track.duration
+ );
+ }
+
  if (coverEl) {
- coverEl.style.backgroundImage = track.coverPath
+ coverEl.style.backgroundImage =
+ track.coverPath
  ? `url("media://${encodeURIComponent(track.coverPath)}")`
  : `var(--bg-gradient)`;
  }
- // Передача данных на экран блокировки Windows
- if (window.MediaSession) {
- window.MediaSession.update(track);
+
+ if (window.EntityNavigation) {
+ window.EntityNavigation
+ .bindAlbumTarget(
+ titleEl,
+ track
+ );
+
+ window.EntityNavigation
+ .renderArtistCredits(
+ artistEl,
+ track,
+ {
+ fallback:
+ track.artist ||
+ 'Unknown Artist'
  }
- // Синхронизация данных полноэкранного оверлея
+ );
+ }
+
+ if (window.MediaSession) {
+ window.MediaSession.update(
+ track
+ );
+ }
+
  if (window.FullscreenPlayer) {
- window.FullscreenPlayer.syncAllUI(track);
+ window.FullscreenPlayer
+ .syncAllUI(
+ track
+ );
 
  if (
  window.ReferenceFullscreenPlayerTheme
  ) {
  window.ReferenceFullscreenPlayerTheme
- .sync(track);
+ .sync(
+ track
+ );
+ }
  }
 
- }
- const rawTitle = track.artist ? `${track.title} - ${track.artist}` : track.title;
+ const rawTitle =
+ track.artist
+ ? `${track.title} - ${track.artist}`
+ : track.title;
+
  const MAX_LEN = 45;
- const formattedTitle = rawTitle.length > MAX_LEN
- ? rawTitle.substring(0, MAX_LEN - 3).trim() + '...'
+
+ const formattedTitle =
+ rawTitle.length > MAX_LEN
+ ? rawTitle
+ .substring(
+ 0,
+ MAX_LEN - 3
+ )
+ .trim() + '...'
  : rawTitle;
- if (window.api?.window?.setTitle) {
- window.api.window.setTitle(formattedTitle);
+
+ if (
+ window.api?.window?.setTitle
+ ) {
+ window.api.window.setTitle(
+ formattedTitle
+ );
  }
  } else {
  const appName =
- window.state?.appIdentity?.name ||
+ window.state
+ ?.appIdentity
+ ?.name ||
  'Orphira';
 
  if (titleEl) {
+ window.EntityNavigation
+ ?.clearTarget(
+ titleEl
+ );
  titleEl.textContent =
  appName;
  }
 
  if (artistEl) {
+ window.EntityNavigation
+ ?.clearTarget(
+ artistEl
+ );
  artistEl.textContent =
  '...';
  }
@@ -788,8 +1008,15 @@ class StateManager {
  );
  }
  }
- if (updateLyrics && window.Lyrics && track) {
- window.Lyrics.parseAndRender(track);
+
+ if (
+ updateLyrics &&
+ window.Lyrics &&
+ track
+ ) {
+ window.Lyrics.parseAndRender(
+ track
+ );
  }
  }
  

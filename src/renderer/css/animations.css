@@ -274,3 +274,11 @@ body.no-transitions *::after {
   border-color: var(--accent-pink);
 }
 
+#ctx-playlist-submenu {
+ overscroll-behavior: contain;
+ scrollbar-gutter: stable;
+ max-height: calc(100vh - 20px);
+ overflow-x: hidden;
+ overflow-y: auto;
+}
+

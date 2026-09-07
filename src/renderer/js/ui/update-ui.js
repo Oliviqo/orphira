@@ -151,44 +151,54 @@ class OrphiraUpdateUI {
  'settings-view-container'
  );
 
+ const currentCategory =
+ window.SettingsView?.currentCat;
+
  if (
  !container ||
- window.SettingsView?.currentCat !==
- 'about'
+ (
+ currentCategory !== 'about' &&
+ currentCategory !== 'all'
+ )
  ) {
  return;
  }
 
- let card =
+ const aboutGroup =
  container.querySelector(
+ '.settings-group-block[data-settings-category="about"]'
+ ) ||
+ (
+ currentCategory === 'about'
+ ? container.querySelector(
+ '.settings-group-block'
+ )
+ : null
+ );
+
+ if (!aboutGroup) {
+ return;
+ }
+
+ let card =
+ aboutGroup.querySelector(
  '#orphira-update-card'
  );
 
  if (!card) {
  card =
- document.createElement('div');
-
+ document.createElement(
+ 'div'
+ );
  card.id =
  'orphira-update-card';
-
  card.className =
  'settings-card orphira-update-card';
 
- const firstGroup =
- container.querySelector(
- '.settings-group-block'
- );
-
- if (firstGroup) {
- firstGroup.insertBefore(
+ aboutGroup.insertBefore(
  card,
- firstGroup.firstChild
+ aboutGroup.firstChild
  );
- } else {
- container.appendChild(
- card
- );
- }
  }
 
  this._renderCardContent(

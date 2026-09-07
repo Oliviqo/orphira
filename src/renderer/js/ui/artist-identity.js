@@ -644,3 +644,5 @@ class ArtistIdentityResolver {
 
 window.ArtistIdentity =
  new ArtistIdentityResolver();
+
+ 

@@ -460,22 +460,71 @@ class ReferenceFullscreenPlayerTheme {
       this.overlay.insertBefore(this.ambientContainer, this.overlay.firstChild);
     }
 
-    const layer = document.createElement('div');
-    layer.className = 'reference-bg-layer';
+ const layer =
+ document.createElement('div');
 
-    const crossfadeEnabled = window.state?.config?.crossfadeEnabled ?? false;
-    const crossfadeSec = window.state?.config?.crossfadeDuration ?? 2;
-    const isPlaying = window.AudioEngine?.isPlaying || false;
-    const fadeMs = (crossfadeEnabled && isPlaying) ? (crossfadeSec * 1000) : 400;
+ layer.className =
+ 'reference-bg-layer';
 
-    layer.style.transition = `opacity ${fadeMs}ms ease-in-out`;
-    layer.style.setProperty('--reference-artwork-image', `url("${mediaUrl}")`);
-    layer.style.setProperty('--reference-cover-rgb', palette.dominantRgb);
-    layer.style.setProperty('--reference-accent', palette.accent);
-    layer.style.setProperty('--reference-accent-rgb', palette.accentRgb);
-    layer.style.setProperty('--reference-ambient-rgb', palette.ambientRgb);
-    
-    this.ambientContainer.appendChild(layer);
+ const crossfadeEnabled =
+ window.state?.config
+ ?.crossfadeEnabled ?? false;
+
+ const crossfadeSec =
+ window.state?.config
+ ?.crossfadeDuration ?? 2;
+
+ const isPlaying =
+ window.AudioEngine?.isPlaying ||
+ false;
+
+ const fadeMs =
+ crossfadeEnabled &&
+ isPlaying
+ ? crossfadeSec * 1000
+ : 400;
+
+ layer.style.transition =
+ `opacity ${fadeMs}ms ease-in-out`;
+
+ layer.style.setProperty(
+ '--reference-artwork-image',
+ `url("${mediaUrl}")`
+ );
+
+ layer.style.setProperty(
+ '--reference-cover-rgb',
+ palette.dominantRgb
+ );
+
+ layer.style.setProperty(
+ '--reference-accent',
+ palette.accent
+ );
+
+ layer.style.setProperty(
+ '--reference-accent-rgb',
+ palette.accentRgb
+ );
+
+ layer.style.setProperty(
+ '--reference-ambient-rgb',
+ palette.ambientRgb
+ );
+
+ const grainLayer =
+ document.createElement('div');
+
+ grainLayer.className =
+ 'reference-grain-layer';
+
+ layer.appendChild(
+ grainLayer
+ );
+
+ this.ambientContainer.appendChild(
+ layer
+ );
     
     void layer.offsetWidth;
     layer.classList.add('active');
@@ -512,14 +561,18 @@ class ReferenceFullscreenPlayerTheme {
 
  if (!track) {
  if (this.referenceMetaRow) {
- this.referenceMetaRow.innerHTML = '';
+ this.referenceMetaRow.innerHTML =
+ '';
  }
+
  if (this.technicalMetaRow) {
- this.technicalMetaRow.innerHTML = '';
+ this.technicalMetaRow.innerHTML =
+ '';
  this.technicalMetaRow.classList.add(
  'is-empty'
  );
  }
+
  this._resetDynamicArtwork();
  return;
  }
@@ -530,7 +583,8 @@ class ReferenceFullscreenPlayerTheme {
  );
 
  if (originalArtistElement) {
- originalArtistElement.textContent = '';
+ originalArtistElement.textContent =
+ '';
  }
 
  this._appendMetadataItems(
@@ -542,19 +596,83 @@ class ReferenceFullscreenPlayerTheme {
  ]
  );
 
- this._appendMetadataItems(
- this.technicalMetaRow,
- this._getTechnicalMetadata(track)
+ if (
+ this.referenceMetaRow &&
+ window.EntityNavigation
+ ) {
+ const metadataItems =
+ this.referenceMetaRow
+ .querySelectorAll(
+ '.reference-meta-item'
  );
 
- if (this.technicalMetaRow) {
- this.technicalMetaRow.classList.toggle(
- 'is-empty',
- this.technicalMetaRow.children.length === 0
+ const artistValue =
+ this._getArtist(track);
+
+ const albumValue =
+ this._getAlbum(track);
+
+ let metadataIndex = 0;
+
+ if (artistValue) {
+ const artistItem =
+ metadataItems[
+ metadataIndex
+ ];
+
+ if (artistItem) {
+ window.EntityNavigation
+ .renderArtistCredits(
+ artistItem,
+ track,
+ {
+ fallback:
+ artistValue
+ }
  );
  }
 
- this._applyDynamicArtwork(track);
+ metadataIndex++;
+ }
+
+ if (albumValue) {
+ const albumItem =
+ metadataItems[
+ metadataIndex
+ ];
+
+ if (albumItem) {
+ window.EntityNavigation
+ .bindAlbumTarget(
+ albumItem,
+ track
+ );
+ }
+
+ metadataIndex++;
+ }
+ }
+
+ this._appendMetadataItems(
+ this.technicalMetaRow,
+ this._getTechnicalMetadata(
+ track
+ )
+ );
+
+ if (this.technicalMetaRow) {
+ this.technicalMetaRow
+ .classList.toggle(
+ 'is-empty',
+ this.technicalMetaRow
+ .children
+ .length === 0
+ );
+ }
+
+ this._applyDynamicArtwork(
+ track
+ );
  }
 }
 window.ReferenceFullscreenPlayerTheme =

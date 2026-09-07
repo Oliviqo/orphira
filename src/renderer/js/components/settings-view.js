@@ -3,97 +3,289 @@
  * Полный менеджер встроенных настроек с четко изолированными категориями
  */
 class SettingsViewManager {
-  constructor() {
-    this.currentCat = 'app';
-  }
+ constructor() {
+ this.currentCat = 'all';
 
-  init() {
-    const container = document.getElementById('settings-view-container');
-    if (!container) return;
-    const settingsItems = document.querySelectorAll('#sidebar-settings-view .nav-item');
-    settingsItems.forEach(item => {
-      item.addEventListener('click', () => {
-        settingsItems.forEach(el => el.classList.remove('active'));
-        item.classList.add('active');
-        const cat = item.dataset.settingsCat || 'app';
-        this.renderCategory(cat);
-      });
-    });
-  }
+ this.categoryRegistry = [
+ {
+ id: 'app',
+ build: config => this._buildAppGroup(config)
+ },
+ {
+ id: 'appearance',
+ build: config => this._buildAppearanceGroup(config)
+ },
+ {
+ id: 'animations',
+ build: config => this._buildAnimationsGroup(config)
+ },
+ {
+ id: 'queue',
+ build: config => this._buildQueueGroup(config)
+ },
+ {
+ id: 'karaoke',
+ build: config => this._buildKaraokeGroup(config)
+ },
+ {
+ id: 'library',
+ build: config => this._buildLibraryGroup(config)
+ },
+ {
+ id: 'search',
+ build: config => this._buildSearchGroup(config)
+ },
+ {
+ id: 'tools',
+ build: config => this._buildToolsGroup(config)
+ },
+ {
+ id: 'stats',
+ build: () => this._buildStatsGroup()
+ },
+ {
+ id: 'plugins',
+ build: async () => {
+ if (!window.PluginSettings) {
+ return null;
+ }
 
-  renderCategory(cat = 'app') {
-    this.currentCat = cat;
-    const container = document.getElementById('settings-view-container');
-    if (!container) return;
-    container.innerHTML = '';
+ return await window.PluginSettings.build();
+ }
+ },
+ {
+ id: 'about',
+ build: () => this._buildAboutGroup()
+ }
+ ];
+ }
 
-    const closeBtn = document.createElement('button');
-    closeBtn.className = 'settings-close-btn';
-    closeBtn.id = 'btn-close-settings';
-    closeBtn.setAttribute('data-i18n-tooltip', 'btn_close');
-    closeBtn.innerHTML = `
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <line x1="18" y1="6" x2="6" y2="18"/>
-        <line x1="6" y1="6" x2="18" y2="18"/>
-      </svg>
-    `;
-    closeBtn.addEventListener('click', () => {
-      if (typeof window.exitSettings === 'function') window.exitSettings();
-    });
-    container.appendChild(closeBtn);
+ init() {
+ const container =
+ document.getElementById(
+ 'settings-view-container'
+ );
 
-    const config = window.state?.config || {};
+ if (!container) {
+ return;
+ }
 
-    if (cat === 'app' || cat === 'all') {
-      container.appendChild(this._buildAppGroup(config));
-    }
-    if (cat === 'search' || cat === 'all') {
-      container.appendChild(this._buildSearchGroup(config));
-    }
-    if (cat === 'appearance' || cat === 'all') {
-      container.appendChild(this._buildAppearanceGroup(config));
-    }
-    if (cat === 'animations' || cat === 'all') {
-      container.appendChild(this._buildAnimationsGroup(config));
-    }
-    if (cat === 'queue' || cat === 'all') {
-      container.appendChild(this._buildQueueGroup(config));
-    }
-    if (cat === 'library' || cat === 'all') {
-      container.appendChild(this._buildLibraryGroup(config));
-    }
-    if (cat === 'tools' || cat === 'all') {
-      container.appendChild(this._buildToolsGroup(config));
-    }
-    if (cat === 'karaoke' || cat === 'all') {
-      container.appendChild(this._buildKaraokeGroup(config));
-    }
-    if (cat === 'stats' || cat === 'all') {
-      container.appendChild(this._buildStatsGroup());
-    }
-    if (cat === 'about' || cat === 'all') {
-      container.appendChild(this._buildAboutGroup());
-    }
-    if (cat === 'plugins' || cat === 'all') {
-      if (window.PluginSettings) {
-        window.PluginSettings.build().then(node => {
-          container.appendChild(node);
-          if (window.i18n) window.i18n.updateDOM();
-        });
-      }
-    }
+ this.syncSidebarOrder();
 
-     if (
- (cat === 'about' || cat === 'all') &&
+ const settingsItems =
+ document.querySelectorAll(
+ '#sidebar-settings-view .nav-item[data-settings-cat]'
+ );
+
+ settingsItems.forEach(item => {
+ item.addEventListener('click', () => {
+ settingsItems.forEach(el => {
+ el.classList.remove('active');
+ });
+
+ item.classList.add('active');
+
+ const cat =
+ item.dataset.settingsCat ||
+ 'all';
+
+ this.renderCategory(cat);
+ });
+ });
+ }
+
+ syncSidebarOrder() {
+ const nav =
+ document.querySelector(
+ '#sidebar-settings-view .settings-nav'
+ );
+
+ if (!nav) {
+ return;
+ }
+
+ const allItem =
+ nav.querySelector(
+ '.nav-item[data-settings-cat="all"]'
+ );
+
+ const divider =
+ nav.querySelector(
+ '.settings-all-divider'
+ );
+
+ if (allItem) {
+ nav.insertBefore(
+ allItem,
+ nav.firstElementChild
+ );
+
+ if (divider) {
+ allItem.insertAdjacentElement(
+ 'afterend',
+ divider
+ );
+ }
+ }
+
+ let insertReference =
+ divider
+ ? divider.nextSibling
+ : allItem
+ ? allItem.nextSibling
+ : nav.firstChild;
+
+ for (const category of this.categoryRegistry) {
+ const item =
+ nav.querySelector(
+ `.nav-item[data-settings-cat="${category.id}"]`
+ );
+
+ if (!item) {
+ continue;
+ }
+
+ nav.insertBefore(
+ item,
+ insertReference
+ );
+
+ insertReference =
+ item.nextSibling;
+ }
+ }
+
+ async renderCategory(cat = 'all') {
+ const normalizedCat =
+ cat === 'all' ||
+ this.categoryRegistry.some(
+ category =>
+ category.id === cat
+ )
+ ? cat
+ : 'all';
+
+ this.currentCat =
+ normalizedCat;
+
+ const container =
+ document.getElementById(
+ 'settings-view-container'
+ );
+
+ if (!container) {
+ return;
+ }
+
+ container.innerHTML = '';
+
+ const closeBtn =
+ document.createElement(
+ 'button'
+ );
+
+ closeBtn.className =
+ 'settings-close-btn';
+
+ closeBtn.id =
+ 'btn-close-settings';
+
+ closeBtn.setAttribute(
+ 'data-i18n-tooltip',
+ 'btn_close'
+ );
+
+ closeBtn.innerHTML = `
+ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+ <line x1="18" y1="6" x2="6" y2="18"/>
+ <line x1="6" y1="6" x2="18" y2="18"/>
+ </svg>
+ `;
+
+ closeBtn.addEventListener(
+ 'click',
+ () => {
+ if (
+ typeof window.exitSettings ===
+ 'function'
+ ) {
+ window.exitSettings();
+ }
+ }
+ );
+
+ container.appendChild(
+ closeBtn
+ );
+
+ const config =
+ window.state?.config ||
+ {};
+
+ const categories =
+ normalizedCat === 'all'
+ ? this.categoryRegistry
+ : this.categoryRegistry.filter(
+ category =>
+ category.id ===
+ normalizedCat
+ );
+
+ for (const category of categories) {
+ try {
+ const node =
+ await category.build(
+ config
+ );
+
+ if (
+ this.currentCat !==
+ normalizedCat
+ ) {
+ return;
+ }
+
+ if (!node) {
+ continue;
+ }
+
+ node.dataset.settingsCategory =
+ category.id;
+
+ container.appendChild(
+ node
+ );
+ } catch (error) {
+ console.warn(
+ `[SettingsView] Unable to build category "${category.id}":`,
+ error
+ );
+ }
+ }
+
+ if (
+ this.currentCat !==
+ normalizedCat
+ ) {
+ return;
+ }
+
+ if (
+ (
+ normalizedCat === 'about' ||
+ normalizedCat === 'all'
+ ) &&
  window.UpdateUI
  ) {
  window.UpdateUI.renderAboutCard();
  }
 
-    if (window.i18n) {
-      window.i18n.updateDOM();
-    }
-  }
+ if (window.i18n) {
+ window.i18n.updateDOM();
+ }
+ }
+
+  
   _bindCustomDropdown(group, dropdownId, onSelect) {
     const dropdown = group.querySelector(`#${dropdownId}`);
     if (!dropdown) return;
@@ -298,6 +490,10 @@ class SettingsViewManager {
     const rememberQueue = config.rememberQueue ?? true;
     const crossfadeVal = config.crossfadeDuration || 2;
 
+     const taskbarTrackProgress =
+  config.taskbarTrackProgress ??
+  true;
+
     group.innerHTML = `
       <div class="settings-group-header">
         <span class="settings-group-title">
@@ -340,6 +536,20 @@ class SettingsViewManager {
             <span class="settings-slider-val" id="val-crossfade">${crossfadeVal}s</span>
           </div>
         </div>
+
+ <div class="settings-row">
+ <div class="settings-info">
+ <span class="settings-label" data-i18n="set_taskbar_progress">Track Progress on Windows Taskbar</span>
+ <span class="settings-desc" data-i18n="set_taskbar_progress_desc">Show current track progress on the Orphira icon in the Windows taskbar</span>
+ </div>
+ <div class="settings-control">
+ <label class="toggle-switch">
+ <input type="checkbox" id="set-check-taskbar-progress" ${taskbarTrackProgress ? 'checked' : ''}>
+ <span class="toggle-slider"></span>
+ </label>
+ </div>
+ </div>
+
       </div>
     `;
 
@@ -349,6 +559,56 @@ class SettingsViewManager {
         window.api.db.saveConfig(window.state.config);
         if (window.QueuePanel) window.QueuePanel.update();
       });
+
+ group.querySelector(
+  '#set-check-taskbar-progress'
+ )?.addEventListener(
+  'change',
+  e => {
+   const enabled =
+    e.target.checked;
+
+   window.state.config
+    .taskbarTrackProgress =
+    enabled;
+
+   window.api.db.saveConfig(
+    window.state.config
+   );
+
+   if (
+    window.api?.media
+     ?.syncTaskbarProgress
+   ) {
+    const audio =
+     window.AudioEngine
+      ?.audioElement;
+
+    const duration =
+     Number(
+      audio?.duration
+     );
+
+    const currentTime =
+     Number(
+      audio?.currentTime
+     );
+
+    const progress =
+     Number.isFinite(duration) &&
+     duration > 0
+      ? currentTime / duration
+      : 0;
+
+    window.api.media
+     .syncTaskbarProgress(
+      progress,
+      enabled
+     );
+   }
+  }
+ );
+
       group.querySelector('#set-check-queue-remember')?.addEventListener('change', (e) => {
         window.state.config.rememberQueue = e.target.checked;
         if (window.State?.saveQueueToConfig) window.State.saveQueueToConfig();
@@ -552,6 +812,11 @@ class SettingsViewManager {
     const group = document.createElement('div');
     group.className = 'settings-group-block';
     const paths = config.libraryPaths || [];
+
+ const dataPathText =
+ window.i18n?.t('set_data_path_loading') ||
+ 'Loading...';
+
     let foldersHtml = '';
 
     if (paths.length === 0) {
@@ -589,13 +854,54 @@ class SettingsViewManager {
           <div class="settings-control" style="margin-top: 6px;">
             <button class="custom-btn" id="set-btn-add-folder" data-i18n="btn_add_folder">Add Folder</button>
             <button class="custom-btn danger-btn" id="set-btn-clear-cache" data-i18n="btn_clear_cache">Clear Saved Data</button>
-          </div>
-        </div>
-      </div>
-    `;
+ </div>
+ </div>
+ <div class="settings-row">
+ <div class="settings-info">
+ <span class="settings-label" data-i18n="set_data_folder">Orphira Data Folder</span>
+ <span class="settings-desc" data-i18n="set_data_folder_desc">Configuration, library database, downloaded covers and other local application data</span>
+ </div>
+ <div class="settings-control">
+ <button class="custom-btn" id="set-btn-open-data-folder" title="${window.escapeHTML(dataPathText)}">${window.escapeHTML(dataPathText)}</button>
+ </div>
+ </div>
+ </div>
+ `;
 
-    setTimeout(() => {
-      group.querySelectorAll('.remove-folder-btn').forEach(btn => {
+ setTimeout(() => {
+ const dataFolderButton =
+ group.querySelector(
+  '#set-btn-open-data-folder'
+ );
+
+ if (dataFolderButton) {
+  window.api?.app
+   ?.getUserDataPath()
+   .then(userDataPath => {
+    if (
+     !userDataPath ||
+     !group.isConnected
+    ) {
+     return;
+    }
+
+    dataFolderButton.textContent =
+     userDataPath;
+    dataFolderButton.title =
+     userDataPath;
+   })
+   .catch(() => {});
+
+  dataFolderButton.addEventListener(
+   'click',
+   () => {
+    window.api?.app
+     ?.openUserDataFolder();
+   }
+  );
+ }
+
+ group.querySelectorAll('.remove-folder-btn').forEach(btn => {
         btn.addEventListener('click', (e) => {
           const folder = e.currentTarget.dataset.folder;
           if (window.Modals && typeof window.Modals.removeConnectedFolder === 'function') {
@@ -658,6 +964,8 @@ class SettingsViewManager {
  <button class="btn-icon" id="btn-acoustid-info-icon" style="width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--glass-border); background: var(--glass-bg); color: var(--accent-pink); font-weight: 800; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center;" title="How to get a key">!</button>
  </div>
  </div>
+
+ 
  </div>
  `;
  setTimeout(() => {

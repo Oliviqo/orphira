@@ -213,9 +213,8 @@ class IpcBridgeManager {
  );
  }
 
-  if (
- window.ArtistView?.isOpen &&
- window.ArtistView.currentArtist &&
+ if (
+ window.ArtistView?.currentArtist &&
  window.ArtistIdentity
  ) {
  const refreshedArtist =
@@ -250,8 +249,7 @@ class IpcBridgeManager {
  ?.classList.contains('hidden');
 
  if (
- window.AlbumView?.isOpen &&
- window.AlbumView.currentAlbumInfo
+ window.AlbumView?.currentAlbumInfo
  ) {
  const currentIds =
  new Set(

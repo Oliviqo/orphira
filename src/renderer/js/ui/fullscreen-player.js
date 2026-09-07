@@ -311,13 +311,28 @@ class FullscreenPlayerManager {
     document.addEventListener('keydown', (e) => {
       if (!this.isOpen) return;
       if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
-        if (e.key === 'Escape') {
-          e.preventDefault();
-          e.stopPropagation();
-          e.stopImmediatePropagation(); // ИЗОЛЯЦИЯ: пресекает всплытие события к главному менеджеру навигации
-          this.toggleMode(false);
-          return;
-        } else if (e.code === 'Space') {
+ 
+      if (e.key === 'Escape') {
+ const topSurface =
+ window.EntitySurfaceManager
+ ?.getTopSurfaceType?.();
+
+ if (
+ topSurface &&
+ topSurface !== 'fullscreen'
+ ) {
+ return;
+ }
+
+ e.preventDefault();
+ e.stopPropagation();
+ e.stopImmediatePropagation();
+
+ this.toggleMode(false);
+
+ return;
+
+ } else if (e.code === 'Space') {
         e.preventDefault();
         document.getElementById('fs-btn-play-pause')?.click();
       } else if (e.key === 'ArrowLeft') {
@@ -451,66 +466,214 @@ class FullscreenPlayerManager {
     }
   }
 
-  toggleMode(active) {
-    if (!this.overlayEl) return;
-    this.isOpen = active;
-    if (active) {
-      this.syncAllUI();
-      this.overlayEl.classList.remove('hidden');
-      this.lastFocusedIdx = -1;
-      this._resetCursorAutoHide();
-      this.startStarsAnim();
-      const container = document.getElementById('fs-lyrics-content');
-      if (container) {
-        const fontSize = window.state?.config?.karaokeFontSize || 28;
-        container.style.setProperty('--karaoke-font-size', `${fontSize}px`);
-      }
-      requestAnimationFrame(() => {
-        this.overlayEl.classList.add('active');
-        if (this.isLyricsOpen) {
-          this.syncHighlight(window.AudioEngine?.audioElement?.currentTime || 0, true);
-        }
-      });
-    } else {
-      this.overlayEl.classList.remove('active');
-      this._clearCursorAutoHide();
-      this.stopStarsAnim();
-      setTimeout(() => {
-        if (!this.isOpen) {
-          this.overlayEl.classList.add('hidden');
-        }
-      }, 380);
-    }
-  }
+ toggleMode(active) {
+ if (!this.overlayEl) {
+ return false;
+ }
 
+ const shouldOpen =
+ Boolean(active);
 
+ if (shouldOpen) {
+ const wasOpen =
+ this.isOpen;
 
-    syncAllUI(targetTrack = null) {
-        let track = targetTrack;
-        if (!track && window.state?.currentTrackId) {
-            const trkId = window.state.currentTrackId;
-            track = window.state.library.find(t => t.id === trkId)
-                 || window.state.playbackList?.find(t => t.id === trkId)
-                 || window.state.currentList?.find(t => t.id === trkId)
-                 || window.state.queue?.find(t => t.id === trkId);
-        }
-    if (track) {
-      const titleEl = document.getElementById('fs-title');
-      const artistEl = document.getElementById('fs-artist');
-      const coverEl = document.getElementById('fs-cover');
-      if (titleEl) titleEl.textContent = track.title;
-      if (artistEl) artistEl.textContent = track.artist;
-      if (coverEl) {
-        coverEl.style.backgroundImage = track.coverPath
-          ? `url("media://${encodeURIComponent(track.coverPath)}")`
-          : `var(--bg-gradient)`;
-      }
-      this.syncLyrics();
-    }
-    this.syncPlayButton();
-    this.syncModeButtons();
-    this.syncVolumeUI();
-  }
+ this.isOpen = true;
+
+ this.syncAllUI();
+
+ this.overlayEl.classList.remove(
+ 'hidden'
+ );
+
+ this.lastFocusedIdx = -1;
+
+ this._resetCursorAutoHide();
+
+ this.startStarsAnim();
+
+ const container =
+ document.getElementById(
+ 'fs-lyrics-content'
+ );
+
+ if (container) {
+ const fontSize =
+ window.state?.config
+ ?.karaokeFontSize || 28;
+
+ container.style.setProperty(
+ '--karaoke-font-size',
+ `${fontSize}px`
+ );
+ }
+
+ if (
+ !wasOpen &&
+ window.EntitySurfaceManager
+ ?.notifyFullscreenOpened
+ ) {
+ window.EntitySurfaceManager
+ .notifyFullscreenOpened();
+ }
+
+ requestAnimationFrame(() => {
+ if (
+ !this.isOpen ||
+ !this.overlayEl
+ ) {
+ return;
+ }
+
+ this.overlayEl.classList.add(
+ 'active'
+ );
+
+ if (this.isLyricsOpen) {
+ this.syncHighlight(
+ window.AudioEngine
+ ?.audioElement
+ ?.currentTime || 0,
+ true
+ );
+ }
+ });
+
+ return true;
+ }
+
+ if (!this.isOpen) {
+ return false;
+ }
+
+ this.isOpen = false;
+
+ this.overlayEl.classList.remove(
+ 'active'
+ );
+
+ this._clearCursorAutoHide();
+
+ this.stopStarsAnim();
+
+ if (
+ window.EntitySurfaceManager
+ ?.notifyFullscreenClosed
+ ) {
+ window.EntitySurfaceManager
+ .notifyFullscreenClosed();
+ }
+
+ setTimeout(() => {
+ if (
+ !this.isOpen &&
+ this.overlayEl
+ ) {
+ this.overlayEl.classList.add(
+ 'hidden'
+ );
+ }
+ }, 380);
+
+ return true;
+ }
+
+ syncAllUI(targetTrack = null) {
+ let track =
+ targetTrack;
+
+ if (
+ !track &&
+ window.state?.currentTrackId
+ ) {
+ const trkId =
+ window.state.currentTrackId;
+
+ track =
+ window.state.library
+ .find(
+ t => t.id === trkId
+ ) ||
+ window.state.playbackList
+ ?.find(
+ t => t.id === trkId
+ ) ||
+ window.state.currentList
+ ?.find(
+ t => t.id === trkId
+ ) ||
+ window.state.queue
+ ?.find(
+ t => t.id === trkId
+ );
+ }
+
+ const titleEl =
+ document.getElementById(
+ 'fs-title'
+ );
+ const artistEl =
+ document.getElementById(
+ 'fs-artist'
+ );
+ const coverEl =
+ document.getElementById(
+ 'fs-cover'
+ );
+
+ if (track) {
+ if (titleEl) {
+ titleEl.textContent =
+ track.title;
+ }
+
+ if (artistEl) {
+ artistEl.textContent =
+ track.artist;
+ }
+
+ if (coverEl) {
+ coverEl.style.backgroundImage =
+ track.coverPath
+ ? `url("media://${encodeURIComponent(track.coverPath)}")`
+ : `var(--bg-gradient)`;
+ }
+
+ if (window.EntityNavigation) {
+ window.EntityNavigation
+ .bindAlbumTarget(
+ titleEl,
+ track
+ );
+
+ window.EntityNavigation
+ .renderArtistCredits(
+ artistEl,
+ track,
+ {
+ fallback:
+ track.artist ||
+ 'Unknown Artist'
+ }
+ );
+ }
+
+ this.syncLyrics();
+ } else {
+ window.EntityNavigation
+ ?.clearTarget(
+ titleEl
+ );
+ window.EntityNavigation
+ ?.clearTarget(
+ artistEl
+ );
+ }
+
+ this.syncPlayButton();
+ this.syncModeButtons();
+ this.syncVolumeUI();
+ }
 
   syncPlayButton() {
     const btn = document.getElementById('fs-btn-play-pause');

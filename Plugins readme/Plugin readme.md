@@ -7,7 +7,7 @@ A plugin developer does not need the Orphira source code and must not use intern
 ## Requirements
 
 - Node.js
-- Orphira 1.2.6 or newer
+- Orphira 1.2.7 or newer
 - A text editor such as VS Code
 
 ## Your first plugin
@@ -36,7 +36,7 @@ JSON
   "license": "MIT",
   "orphira": {
     "apiVersion": 2,
-    "minimumVersion": "1.2.6"
+    "minimumVersion": "1.2.7"
   },
   "entry": "plugin.js",
   "permissions": [
@@ -193,7 +193,7 @@ Manifest Version: 1
 
 Plugin API Version: 2
 
-Reference Orphira Version: 1.2.6
+Reference Orphira Version: 1.2.7
 
 ## Core rule
 

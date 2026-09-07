@@ -944,3 +944,14 @@ input[type="range"].eq-preamp-fader:hover::-webkit-slider-thumb {
  text-decoration: underline;
 }
 
+/* ==========================================================================
+ ORPHIRA - GLOBAL MODAL LAYER PRIORITY
+ ========================================================================== */
+.modal-overlay:not(.hidden) {
+ z-index: var(--z-modal) !important;
+}
+
+#eq-modal:not(.hidden) {
+ z-index: var(--z-modal) !important;
+}
+
