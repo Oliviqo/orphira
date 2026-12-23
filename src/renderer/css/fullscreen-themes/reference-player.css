@@ -821,28 +821,55 @@ body .fullscreen-overlay.fullscreen-theme-reference #fs-btn-repeat:active {
  text-shadow: none !important;
 }
 
+/* Отдельная нативная область перетаскивания окна для Reference-темы */
+.reference-window-drag-region {
+ position: fixed;
+ top: 0;
+ left: 0;
+ right: 140px;
+ height: 54px;
+ z-index: var(--z-window-controls);
+ background: transparent;
+ visibility: hidden;
+ pointer-events: none;
+ -webkit-app-region: no-drag;
+}
+
+/*
+ * Drag-region Reference Player включается только когда его Fullscreen Overlay
+ * действительно открыт. В обычном интерфейсе она не участвует в hit-testing.
+ */
+body:has(
+ .fullscreen-overlay.fullscreen-theme-reference:not(.hidden)
+) .reference-window-drag-region {
+ visibility: visible;
+ pointer-events: auto;
+ -webkit-app-region: drag;
+}
+
 /* ==========================================================================
    ELECTRON DRAG FIX
    ========================================================================== */
 
 /*
- * В базовой теме player-box имеет -webkit-app-region: no-drag.
- * В Reference player-box растянут на весь экран, поэтому он блокировал
- * draggable titlebar.
+ * Reference player-box растянут почти на весь экран и не должен создавать
+ * собственную Electron app-region. Верхняя прозрачная полоса остаётся
+ * единственным источником перетаскивания окна поверх fullscreen-контента.
  */
-.fullscreen-overlay.fullscreen-theme-reference .fullscreen-player-box {
-    -webkit-app-region: none !important;
+.fullscreen-overlay.fullscreen-theme-reference .fullscreen-player-box,
+.fullscreen-overlay.fullscreen-theme-reference .fullscreen-content {
+ -webkit-app-region: none !important;
 }
 
 .fullscreen-overlay.fullscreen-theme-reference > .fullscreen-drag-bar {
-    -webkit-app-region: drag !important;
+ display: none !important;
 }
 
 .fullscreen-overlay.fullscreen-theme-reference > .fullscreen-window-controls,
 .fullscreen-overlay.fullscreen-theme-reference > .fullscreen-window-controls *,
 .fullscreen-overlay.fullscreen-theme-reference > .fullscreen-close-btn,
 .fullscreen-overlay.fullscreen-theme-reference > .fullscreen-close-btn * {
-    -webkit-app-region: no-drag !important;
+ -webkit-app-region: no-drag !important;
 }
 
 /* ==========================================================================

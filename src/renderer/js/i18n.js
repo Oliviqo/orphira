@@ -48,16 +48,27 @@ class I18n {
     }
 
  if (window.Search) window.Search.syncContext();
-
-    if (window.LibraryViews) window.LibraryViews.updateHeaderInfo();
+ if (window.SettingsEnhancements) {
+ window.SettingsEnhancements.refreshLanguage();
+ }
+ if (window.LibraryViews) {
+   window.LibraryViews.updateHeaderInfo();
+   if (window.LibraryViews.currentView === 'folders') window.LibraryViews.renderGrid('folders');
+ }
     if (window.Tracklist) window.Tracklist.render();
     if (window.Playlists) window.Playlists.render();
  if (window.QueuePanel) window.QueuePanel.update();
+ if (window.ListeningStatistics?.refreshLanguage) window.ListeningStatistics.refreshLanguage();
+ if (window.PlaybackSourceBanner?.refreshLanguage) window.PlaybackSourceBanner.refreshLanguage();
+ if (window.TrackDetailsPreview?.render && document.getElementById('track-details-preview-overlay')?.classList.contains('tdp-visible')) window.TrackDetailsPreview.render();
 
  if (
  window.ArtistView?.isOpen
  ) {
  window.ArtistView.render();
+
+ window.ArtistStory
+ ?.refreshLanguage();
  }
 
  if (window.PluginRuntime) {
@@ -114,6 +125,13 @@ class I18n {
       const key = el.getAttribute('data-i18n-title');
       const translation = this.t(key);
       if (translation && translation !== key) el.setAttribute('title', translation);
+    });
+
+    // Доступные названия для элементов управления без видимого текста.
+    document.querySelectorAll('[data-i18n-aria-label]').forEach(el => {
+      const key = el.getAttribute('data-i18n-aria-label');
+      const translation = this.t(key);
+      if (translation && translation !== key) el.setAttribute('aria-label', translation);
     });
   }
 }

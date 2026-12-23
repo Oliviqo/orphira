@@ -1,0 +1,290 @@
+/* ==========================================================================
+   ORPHIRA - PLAYER TRACK DROPDOWN
+   ========================================================================== */
+
+.track-info .track-meta {
+ min-width: 0;
+ flex: 1;
+}
+
+.player-track-title-row {
+ display: flex;
+ align-items: center;
+ gap: 5px;
+ min-width: 0;
+ width: 100%;
+}
+
+.player-track-title-row .track-title {
+ min-width: 0;
+ max-width: none;
+ flex: 0 1 auto;
+}
+
+.player-track-menu-toggle {
+ width: 24px;
+ height: 24px;
+ padding: 4px;
+ flex-shrink: 0;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ background: transparent;
+ border: none;
+ border-radius: 6px;
+ color: var(--text-secondary);
+ cursor: pointer;
+ transition:
+  color 0.18s ease,
+  background 0.18s ease,
+  transform 0.18s ease;
+}
+
+.player-track-menu-toggle svg {
+ width: 18px;
+ height: 18px;
+}
+
+.player-track-menu-toggle:hover {
+ color: var(--text-primary);
+ background: var(--glass-hover);
+}
+
+.player-track-menu-toggle.active {
+ color: var(--accent-pink);
+ background: var(--glass-hover);
+}
+
+.player-track-menu-toggle:active {
+ transform: scale(0.92);
+}
+
+.player-track-dropdown {
+ position: fixed;
+ width: 258px;
+ max-width: calc(100vw - 20px);
+ padding: 7px;
+ background: var(--modal-bg);
+ border: 1px solid var(--glass-border);
+ border-radius: 12px;
+ box-shadow:
+  0 14px 35px rgba(0, 0, 0, 0.24),
+  0 3px 10px rgba(0, 0, 0, 0.1);
+ backdrop-filter: blur(24px);
+ -webkit-backdrop-filter: blur(24px);
+ z-index: 10050;
+ transform-origin: bottom center;
+}
+
+.player-track-dropdown.is-closing {
+ pointer-events: none;
+ animation: playerTrackDropdownExit 0.15s ease-in both;
+}
+
+@keyframes playerTrackDropdownExit {
+ from {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+ }
+
+ to {
+  opacity: 0;
+  transform: translateY(5px) scale(0.97);
+ }
+}
+
+.player-track-dropdown.is-open {
+ animation: playerTrackDropdownEnter 0.16s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes playerTrackDropdownEnter {
+ from {
+  opacity: 0;
+  transform: translateY(6px) scale(0.97);
+ }
+
+ to {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+ }
+}
+
+.player-track-dropdown-header {
+ padding: 11px 12px 12px;
+ min-width: 0;
+}
+
+.player-track-dropdown-title {
+ font-size: 13px;
+ font-weight: 650;
+ line-height: 1.4;
+ color: var(--text-primary);
+ white-space: nowrap;
+ overflow: hidden;
+ text-overflow: ellipsis;
+}
+
+.player-track-dropdown-artist {
+ margin-top: 3px;
+ font-size: 11px;
+ font-weight: 400;
+ line-height: 1.4;
+ color: var(--text-secondary);
+ white-space: nowrap;
+ overflow: hidden;
+ text-overflow: ellipsis;
+}
+
+.player-track-dropdown-divider {
+ height: 1px;
+ margin: 6px 7px;
+ background: var(--glass-border);
+}
+
+.player-track-dropdown-item {
+ display: flex;
+ align-items: center;
+ width: 100%;
+ min-height: 38px;
+ gap: 11px;
+ padding: 8px 10px;
+ background: transparent;
+ border: none;
+ border-radius: 7px;
+ color: var(--text-secondary);
+ font-family: inherit;
+ font-size: 12px;
+ font-weight: 500;
+ text-align: left;
+ cursor: pointer;
+ transition:
+  background 0.15s ease,
+  color 0.15s ease;
+}
+
+.player-track-dropdown-item:hover,
+.player-track-dropdown-item:focus-visible {
+ background: var(--glass-hover);
+ color: var(--text-primary);
+ outline: none;
+}
+
+.player-track-dropdown-item > svg {
+ width: 17px;
+ height: 17px;
+ flex-shrink: 0;
+}
+
+.player-track-dropdown-item > span {
+ flex: 1;
+ min-width: 0;
+}
+
+.player-track-dropdown-item .player-track-dropdown-arrow {
+ width: 14px;
+ height: 14px;
+ margin-left: auto;
+ opacity: 0.65;
+}
+
+.player-track-dropdown-playlist-wrapper {
+ position: relative;
+}
+
+.player-track-playlist-submenu {
+ position: absolute;
+ width: 220px;
+ max-width: calc(100vw - 20px);
+ padding: 6px;
+ background: var(--modal-bg);
+ border: 1px solid var(--glass-border);
+ border-radius: 10px;
+ box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+ backdrop-filter: blur(24px);
+ -webkit-backdrop-filter: blur(24px);
+ z-index: 10051;
+ animation: playerTrackDropdownEnter 0.14s ease both;
+}
+
+.player-track-playlist-list {
+ max-height: 260px;
+ overflow-y: auto;
+ overflow-x: hidden;
+}
+
+.player-track-playlist-item {
+ width: 100%;
+ min-height: 35px;
+ padding: 8px 10px;
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ background: transparent;
+ border: none;
+ border-radius: 6px;
+ color: var(--text-secondary);
+ font-family: inherit;
+ font-size: 12px;
+ text-align: left;
+ cursor: pointer;
+ transition:
+  background 0.15s ease,
+  color 0.15s ease;
+}
+
+.player-track-playlist-item:hover {
+ background: var(--glass-hover);
+ color: var(--text-primary);
+}
+
+.player-track-playlist-name {
+ flex: 1;
+ min-width: 0;
+ overflow: hidden;
+ white-space: nowrap;
+ text-overflow: ellipsis;
+}
+
+.player-track-playlist-check {
+ color: var(--accent-pink);
+ font-size: 13px;
+ font-weight: 700;
+ flex-shrink: 0;
+}
+
+.player-track-playlist-search {
+ width: 100%;
+ height: 32px;
+ margin-bottom: 6px;
+ padding: 0 9px;
+ background: var(--glass-bg);
+ border: 1px solid var(--glass-border);
+ border-radius: 6px;
+ color: var(--text-primary);
+ font-family: inherit;
+ font-size: 11px;
+ outline: none;
+}
+
+.player-track-playlist-search:focus {
+ border-color: var(--accent-pink);
+}
+
+.player-track-playlist-search::placeholder {
+ color: var(--text-muted);
+}
+
+.player-track-playlist-empty {
+ padding: 15px 10px;
+ color: var(--text-muted);
+ font-size: 12px;
+ text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+ .player-track-dropdown.is-open,
+ .player-track-dropdown.is-closing,
+ .player-track-playlist-submenu {
+  animation: none;
+ }
+}

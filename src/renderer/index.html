@@ -3,14 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' media: blob: data: https://fonts.googleapis.com https://fonts.gstatic.com;">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' media: blob: data: https://fonts.googleapis.com https://fonts.gstatic.com; img-src 'self' media: blob: data: https://commons.wikimedia.org https://upload.wikimedia.org https://lastfm.freetls.fastly.net https://lastfm-img2.akamaized.net;">
    <title>Orphira</title>
   
-  <link rel="stylesheet" href="./css/style.css">
-   <link rel="stylesheet" href="./css/fullscreen-themes/reference-player.css">
-  <link rel="stylesheet" href="./css/settings-view.css">
-  <link rel="stylesheet" href="./css/library-views.css">
-  <link rel="stylesheet" href="./css/splash.css">
+ <link rel="stylesheet" href="./css/style.css">
+ <link rel="stylesheet" href="./css/fullscreen-themes/reference-player.css">
+ <link rel="stylesheet" href="./css/artist-artwork-picker.css">
+ <link rel="stylesheet" href="./css/audio-control-center.css">
+  <link rel="stylesheet" href="./css/player-track-menu.css">
+ <link rel="stylesheet" href="./css/listening-statistics.css">
+ <link rel="stylesheet" href="./css/voidwave.css">
+ <link rel="stylesheet" href="./css/splash.css">
+ <link rel="stylesheet" href="./css/glass-minimal.css">
+ <link rel="stylesheet" href="./css/refinement-overrides.css">
   <style>
     svg { width: 100%; height: 100%; pointer-events: none; }
     .icon { width: 20px; height: 20px; display: inline-block; fill: currentColor; }
@@ -20,22 +25,15 @@
 </head>
 <body>
   <!-- Заставка загрузки (перекрывает всё окно с первой миллисекунды) -->
-  <div class="cosmic-loading" id="cosmicLoading">
+  <div class="cosmic-loading" id="cosmicLoading" role="status" aria-live="polite" aria-label="ORPHIRA startup">
     <div class="cosmic-logo">
-      <span class="cosmic-word">
-        <span class="letter-o">O<span class="orbit-dot"></span></span>
-        <span>R</span>
-        <span>P</span>
-        <span>H</span>
-        <span>I</span>
-        <span>R</span>
-        <span>A</span>
+      <span class="cosmic-word" aria-label="ORPHIRA">
+        <span>O</span><span>R</span><span>P</span><span>H</span><span>I</span><span>R</span><span>A</span>
       </span>
     </div>
-    <div class="progress-track">
-      <div class="progress-fill"></div>
-    </div>
-    <div class="loading-text">Загрузка библиотеки</div>
+    <div class="progress-track" aria-hidden="true"><div class="progress-fill"></div></div>
+    <div class="loading-text">Подготовка ORPHIRA</div>
+    <button class="splash-retry" id="splash-retry" type="button" hidden>Перезапустить приложение</button>
   </div>
   <!-- Canvas звездного неба -->
   <canvas class="stars-canvas" id="stars-layer"></canvas>
@@ -86,6 +84,10 @@
             <span class="icon"><svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg></span>
             <span data-i18n="nav_library">Library</span>
           </div>
+          <div class="nav-item voidwave-nav-item" id="nav-voidwave" role="button" tabindex="0" aria-label="Voidwave">
+            <span class="vw-nav-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 13h3l2.2-7 4.1 13 3.4-10 2.2 4H22"/></svg></span>
+            <span data-i18n="voidwave_nav">Voidwave</span>
+          </div>
         </nav>
         <div class="playlists-section">
           <div class="playlists-header">
@@ -126,6 +128,11 @@
  <span data-i18n="set_queue">Player &amp; Playback</span>
  </div>
 
+ <div class="nav-item" data-settings-cat="hotkeys">
+ <span class="icon"><svg viewBox="0 0 24 24"><path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zm1 3v2h2V9H5zm4 0v2h2V9H9zm4 0v2h2V9h-2zm4 0v2h2V9h-2zM5 13v2h3v-2H5zm5 0v2h9v-2h-9z"/></svg></span>
+ <span data-i18n="set_hotkeys">Keyboard shortcuts</span>
+ </div>
+
  <div class="nav-item" data-settings-cat="karaoke">
  <span class="icon"><svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg></span>
  <span data-i18n="set_karaoke">Fullscreen Player</span>
@@ -153,6 +160,13 @@
  <span data-i18n="set_stats">Statistics</span>
  </div>
 
+
+
+ <div class="nav-item" data-settings-cat="lastfm">
+ <span class="icon"><svg viewBox="0 0 24 24"><path d="M3 17.5 8.3 6l2.2 4.9 1.8-3.8 2.4 5.2 1.7-3.7 4.6 8.9h-3l-1.8-3.5-1.7 3.5h-3.1l-1.8-3.8-1.5 3.8z"/></svg></span>
+ <span>Last.fm</span>
+ </div>
+
  <div class="nav-item" data-settings-cat="plugins">
  <span class="icon"><svg viewBox="0 0 24 24"><path d="M20.5 11H19V7c0-1.1-.9-2-2-2h-4V3.5C13 2.12 11.88 1 10.5 1S8 2.12 8 3.5V5H4c-1.1 0-1.99.9-1.99 2v3.8H3.5c-1.38 0-2.5 1.12-2.5 2.5s1.12 2.5 2.5 2.5H2v4c0 1.1.9 2 2 2h3.8v1.5c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5V20H17c1.1 0 2-.9 2-2v-4h1.5c1.38 0 2.5-1.12 2.5-2.5S21.88 11 20.5 11z"/></svg></span>
  <span data-i18n="plugins_title">Plugins</span>
@@ -169,8 +183,16 @@
       <!-- Нижняя панель действий сайдбара -->
       <div class="sidebar-bottom-actions">
         <div class="playlists-divider"></div>
-        <div class="sidebar-bottom-row">
-          <button class="sidebar-mode-btn" id="btn-mode-settings" data-i18n-tooltip="btn_settings" data-tooltip-delay="300">
+ <div class="sidebar-bottom-row">
+ <button class="sidebar-mode-btn sidebar-stats-btn" id="btn-open-statistics" data-i18n-tooltip="ls_modal_title" data-tooltip-delay="300" aria-label="Statistics">
+ <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h17"/><path d="M7 15l4-4 3 2 5-7"/></svg>
+ </button>
+ <button class="sidebar-mode-btn sidebar-sleep-btn" id="btn-sleep-timer" data-i18n-tooltip="sleep_timer_title" data-tooltip-delay="300" aria-label="Sleep Timer">
+ <svg class="icon icon-sm" viewBox="0 0 24 24" fill="currentColor">
+ <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+ </svg>
+ </button>
+ <button class="sidebar-mode-btn" id="btn-mode-settings" data-i18n-tooltip="btn_settings" data-tooltip-delay="300">
             <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
           </button>
         </div>
@@ -185,8 +207,18 @@
           <h1 class="view-title" id="view-title">Моя Музыка</h1>
           <div class="view-subtitle" id="view-subtitle">0 треков • Отсортировано по добавлению</div>
         </div>
-        <div class="main-header-actions">
-          <!-- Единая кнопка сортировки с выпадающим меню -->
+ <div class="main-header-actions">
+ <button class="library-layout-toggle-btn hidden" id="btn-library-layout-toggle" data-i18n-tooltip="view_switch_to_list" aria-label="Switch library layout">
+ <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+ <line x1="8" y1="6" x2="21" y2="6"/>
+ <line x1="8" y1="12" x2="21" y2="12"/>
+ <line x1="8" y1="18" x2="21" y2="18"/>
+ <rect x="3" y="5" width="2" height="2" rx="0.5" fill="currentColor" stroke="none"/>
+ <rect x="3" y="11" width="2" height="2" rx="0.5" fill="currentColor" stroke="none"/>
+ <rect x="3" y="17" width="2" height="2" rx="0.5" fill="currentColor" stroke="none"/>
+ </svg>
+ </button>
+ <!-- Единая кнопка сортировки с выпадающим меню -->
  <div class="sort-dropdown-wrapper" id="sort-dropdown-wrapper">
  <button class="sort-toggle-btn" id="btn-sort-toggle" data-i18n-tooltip="Сортировка">
  <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
@@ -205,6 +237,12 @@
         </div>
       </div>
 
+      <div id="playback-source-banner" class="playback-source-banner hidden" aria-live="polite">
+        <span class="playback-source-icon" id="playback-source-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"></circle><path d="M5.2 20c.7-3.5 3.1-5.3 6.8-5.3s6.1 1.8 6.8 5.3"></path></svg></span>
+        <div class="playback-source-copy"><small data-i18n="playing_source_title">PLAYING FROM</small><strong id="playback-source-label">—</strong></div>
+        <button type="button" id="playback-source-clear" data-i18n-aria-label="source_return_library" data-i18n-title="source_return_library" aria-label="Return to the full library" title="Return to the full library">×</button>
+      </div>
+
       <!-- Стекло-карточка контента (начинается сразу с контента) -->
       <main class="main-content">
         <!-- Пустое состояние -->
@@ -218,10 +256,11 @@
         <!-- 1. Вид таблицы треков -->
         <div class="tracklist-container" id="tracklist-view">
         <div class="tracklist-header">
-          <div class="col-index" data-i18n="col_index">#</div>
-          <div class="col-title sortable" data-sort="title" style="grid-column: span 2;" data-i18n="col_track">трек</div>
-          <div class="col-artist sortable" data-sort="artist" data-i18n="col_artist">артист</div>
-          <div class="col-album sortable" data-sort="album" data-i18n="col_album">альбом</div>
+ <div class="col-index" data-i18n="col_index">#</div>
+ <div class="col-img" aria-hidden="true"></div>
+ <div class="col-title sortable" data-sort="title" data-i18n="col_track">трек</div>
+ <div class="col-artist sortable" data-sort="artist" data-i18n="col_artist">артист</div>
+ <div class="col-album sortable" data-sort="album" data-i18n="col_album">альбом</div>
           <div class="col-time sortable" data-sort="duration">
             <svg class="icon icon-sm inline-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="10"></circle>
@@ -237,15 +276,25 @@
         <div class="library-grid-view hidden" id="library-grid-view"></div>
 
         <!-- 3. Вид настроек в главном окне -->
-        <div class="settings-view-container hidden" id="settings-view-container">
-          <button class="settings-close-btn" id="btn-close-settings" data-i18n-tooltip="btn_close">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="18" y1="6" x2="6" y2="18"/>
-              <line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
-          </button>
-        </div>
+ <div class="settings-view-container hidden" id="settings-view-container"></div>
+
+        <!-- 4. VOIDWAVE: local personal radio, independent from Last.fm -->
+        <section class="voidwave-view hidden" id="voidwave-view" aria-label="VOIDWAVE"></section>
       </main>
+      <button
+        type="button"
+        class="library-scroll-top-btn"
+        id="btn-library-scroll-top"
+        data-i18n-tooltip="library_scroll_top"
+        data-tooltip-delay="250"
+        aria-label="Back to top"
+        aria-hidden="true"
+        tabindex="-1"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="5 16 12 9 19 16" />
+        </svg>
+      </button>
     </div>
 
  <!-- ОВЕРЛЕЙ ОКНА АРТИСТА -->
@@ -442,9 +491,14 @@
  <polyline points="5 8 12 15 19 8"/>
  </svg>
  </button>
- <div class="album-cover-viewer-content">
- <div class="album-cover-viewer-image" id="album-cover-viewer-image"></div>
- </div>
+<div class="album-cover-viewer-content">
+ <img
+  class="album-cover-viewer-image"
+  id="album-cover-viewer-image"
+  alt=""
+  draggable="false"
+ >
+</div>
  </div>
 
     <!-- Правая выезжающая панель очереди -->
@@ -508,7 +562,23 @@
         </button>
       </div>
       <div class="track-meta">
-        <div class="track-title" id="ui-title">...</div>
+        <div class="player-track-title-row">
+          <div class="track-title" id="ui-title">...</div>
+          <button
+            class="player-track-menu-toggle"
+            id="player-track-menu-toggle"
+            type="button"
+            data-i18n-tooltip="player_track_menu_open"
+            aria-haspopup="menu"
+            aria-expanded="false"
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <circle cx="5" cy="12" r="1.8"/>
+              <circle cx="12" cy="12" r="1.8"/>
+              <circle cx="19" cy="12" r="1.8"/>
+            </svg>
+          </button>
+        </div>
         <div class="track-artist" id="ui-artist">...</div>
       </div>
     </div>
@@ -563,28 +633,29 @@
         <span class="queue-badge-dot hidden" id="ui-queue-badge"></span>
       </button>
       <!-- Попап регулятора скорости -->
-      <div class="speed-control-wrapper" id="speed-control-wrapper">
-        <button class="control-btn icon-small speed-toggle-btn" id="btn-speed-toggle" data-i18n-tooltip="btn_speed">
-          <span class="speed-badge" id="btn-speed-text">1.0x</span>
-        </button>
-        <div class="speed-popup glass-modal hidden" id="speed-popup">
-          <div class="speed-popup-header">
-            <span data-i18n="speed_title">Speed</span>
-            <button class="speed-reset-btn" id="btn-speed-reset" title="Reset to 1.0x">1.0x</button>
-          </div>
-          <div class="speed-slider-row">
-            <input type="range" class="speed-bar" id="ui-speed" min="0.2" max="2.0" step="0.05" value="1.0">
-          </div>
-          <div class="speed-presets">
-            <button class="speed-chip" data-speed="0.5">0.5x</button>
-            <button class="speed-chip" data-speed="0.8">0.8x</button>
-            <button class="speed-chip active" data-speed="1.0">1.0x</button>
-            <button class="speed-chip" data-speed="1.25">1.25x</button>
-            <button class="speed-chip" data-speed="1.5">1.5x</button>
-            <button class="speed-chip" data-speed="2.0">2.0x</button>
-          </div>
-        </div>
-      </div>
+<div class="speed-control-wrapper" id="speed-control-wrapper">
+<button
+  class="control-btn icon-small speed-toggle-btn"
+  id="btn-speed-toggle"
+  type="button"
+  data-i18n-tooltip="audio_center_title"
+  aria-haspopup="dialog"
+>
+  <svg
+    class="icon icon-sm"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <path d="M4 7h16M4 17h16M9 4v6M15 14v6"/>
+    <circle cx="9" cy="7" r="2" fill="currentColor" stroke="none"/>
+    <circle cx="15" cy="17" r="2" fill="currentColor" stroke="none"/>
+  </svg>
+</button>
+</div>
       <div class="volume-control">
         <button class="control-btn icon-small" id="btn-mute" data-i18n-tooltip="btn_mute">
           <svg class="icon" id="icon-volume" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
@@ -594,17 +665,128 @@
     </div>
   </footer>
 
+    <!-- Выпадающее меню текущего трека нижнего плеера -->
+  <div
+    class="player-track-dropdown hidden"
+    id="player-track-dropdown"
+    role="menu"
+    aria-label="Track actions"
+  >
+    <div class="player-track-dropdown-header">
+      <div class="player-track-dropdown-title" id="player-track-dropdown-title"></div>
+      <div class="player-track-dropdown-artist" id="player-track-dropdown-artist"></div>
+    </div>
+
+    <div class="player-track-dropdown-divider"></div>
+
+    <div class="player-track-dropdown-playlist-wrapper">
+      <button
+        class="player-track-dropdown-item"
+        id="player-track-add-playlist"
+        type="button"
+        role="menuitem"
+        aria-haspopup="true"
+        aria-expanded="false"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 6h12M4 11h12M4 16h8"/>
+          <path d="M18 14v7M14.5 17.5h7"/>
+        </svg>
+        <span data-i18n="ctx_add_playlist">Add to Playlist...</span>
+        <svg class="player-track-dropdown-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="m9 6 6 6-6 6"/>
+        </svg>
+      </button>
+
+      <div
+        class="player-track-playlist-submenu hidden"
+        id="player-track-playlist-submenu"
+      ></div>
+    </div>
+
+    <div class="player-track-dropdown-divider"></div>
+
+    <button
+      class="player-track-dropdown-item"
+      id="player-track-open-album"
+      type="button"
+      role="menuitem"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="3"/>
+        <circle cx="12" cy="12" r="5"/>
+        <circle cx="12" cy="12" r="1"/>
+      </svg>
+      <span data-i18n="player_track_menu_album">Go to Album</span>
+    </button>
+
+    <button
+      class="player-track-dropdown-item"
+      id="player-track-open-artist"
+      type="button"
+      role="menuitem"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="8" r="4"/>
+        <path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
+      </svg>
+      <span data-i18n="player_track_menu_artist">Go to Artist</span>
+    </button>
+
+    <button
+      class="player-track-dropdown-item"
+      id="player-track-details"
+      type="button"
+      role="menuitem"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M12 11v5"/>
+        <path d="M12 8h.01"/>
+      </svg>
+      <span data-i18n="player_track_menu_details">About Track</span>
+    </button>
+
+    <button class="player-track-dropdown-item" id="player-track-smart-radio" type="button" role="menuitem">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 1.6 6.4L20 10l-6.4 1.6L12 18l-1.6-6.4L4 10l6.4-1.6z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
+      <span data-i18n="player_track_menu_smart_radio">Start Smart Radio</span>
+    </button>
+    <div class="player-track-dropdown-divider"></div>
+
+    <button
+      class="player-track-dropdown-item"
+      id="player-track-show-folder"
+      type="button"
+      role="menuitem"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3z"/>
+      </svg>
+      <span data-i18n="ctx_show_folder">Show in Folder</span>
+    </button>
+    <button class="player-track-dropdown-item danger" id="player-track-delete-disk" type="button" role="menuitem">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 14h12l1-14M9 7V4h6v3"/></svg>
+      <span data-i18n="ctx_delete">Delete from Disk</span>
+    </button>
+  </div>
+
   <!-- Контекстные меню -->
   <ul class="context-menu hidden" id="custom-context-menu">
     <li id="ctx-play-next" data-i18n="ctx_play_next">Play Next</li>
     <li id="ctx-add-queue-end" data-i18n="ctx_add_queue_end">Add to End of Queue</li>
-    <li id="ctx-remove-playlist" class="danger hidden" data-i18n="ctx_remove_playlist">Remove from Playlist</li>
     <li class="has-submenu">
       <span data-i18n="ctx_add_playlist">Add to Playlist...</span>
       <ul class="submenu" id="ctx-playlist-submenu"></ul>
     </li>
+    <li id="ctx-remove-playlist" class="danger hidden" data-i18n="ctx_remove_playlist">Remove from Playlist</li>
     <div class="ctx-divider"></div>
+    <li id="ctx-open-album" data-i18n="player_track_menu_album">Go to Album</li>
+    <li id="ctx-open-artist" data-i18n="player_track_menu_artist">Go to Artist</li>
+    <li id="ctx-track-details" data-i18n="player_track_menu_details">About Track</li>
+    <div class="ctx-divider"></div>
+    <li id="ctx-export-list" data-i18n="ctx_export_list">Export track list…</li>
     <li id="ctx-show-folder" data-i18n="ctx_show_folder">Show in Folder</li>
+    <div class="ctx-divider"></div>
     <li id="ctx-delete-disk" class="danger" data-i18n="ctx_delete">Delete from Disk</li>
   </ul>
 
@@ -612,13 +794,16 @@
   <ul class="context-menu hidden" id="playlist-context-menu">
     <li id="ctx-pl-add-queue-next" data-i18n="ctx_play_next">Play Next (Queue)</li>
     <li id="ctx-pl-add-queue-end" data-i18n="ctx_add_queue_end">Add to End of Queue</li>
-      <li id="ctx-pl-rename" data-i18n="ctx_pl_rename">Rename Playlist</li>
-      <li id="ctx-pl-download-covers" data-i18n="ctx_pl_download_covers">Download HD Covers...</li>
-      <li id="ctx-pl-enrich-meta" data-i18n="ctx_pl_enrich_meta">Enrich Metadata...</li>
-      <li id="ctx-pl-clear-cache" data-i18n="ctx_pl_clear_cache">Clear Playlist Data...</li>
-      <div class="ctx-divider"></div>
-      <li id="ctx-pl-pin" data-i18n="ctx_pl_pin">Pin Playlist</li>
-      <li id="ctx-pl-delete" class="danger" data-i18n="ctx_pl_delete">Delete Playlist</li>
+    <div class="ctx-divider"></div>
+    <li id="ctx-pl-export" data-i18n="ctx_export_list">Export track list…</li>
+    <div class="ctx-divider"></div>
+    <li id="ctx-pl-rename" data-i18n="ctx_pl_rename">Rename Playlist</li>
+    <li id="ctx-pl-pin" data-i18n="ctx_pl_pin">Pin Playlist</li>
+    <li id="ctx-pl-download-covers" data-i18n="ctx_pl_download_covers">Download HD Covers...</li>
+    <li id="ctx-pl-enrich-meta" data-i18n="ctx_pl_enrich_meta">Enrich Metadata...</li>
+    <li id="ctx-pl-clear-cache" data-i18n="ctx_pl_clear_cache">Clear Playlist Data...</li>
+    <div class="ctx-divider"></div>
+    <li id="ctx-pl-delete" class="danger" data-i18n="ctx_pl_delete">Delete Playlist</li>
   </ul>
 
   <!-- МОДАЛЬНЫЕ ОКНА -->
@@ -802,6 +987,135 @@
     </div>
   </div>
 
+ <!-- МОДАЛЬНОЕ ОКНО ТАЙМЕРА СНА -->
+ <div class="sleep-timer-modal-overlay hidden" id="sleep-timer-modal">
+ <div class="sleep-timer-card">
+ <div class="sleep-timer-header">
+ <div class="sleep-timer-header-left">
+ <div class="sleep-timer-icon-bubble">
+ <svg class="icon icon-sm" viewBox="0 0 24 24" fill="currentColor">
+ <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+ </svg>
+ </div>
+ <div class="sleep-timer-header-text">
+ <h3 data-i18n="sleep_timer_title">Таймер сна</h3>
+ <p id="sleep-timer-status" data-i18n="sleep_timer_saved_hint">Сохранено • Настройки не сбросятся</p>
+ </div>
+ </div>
+ <button class="sleep-timer-close-btn" id="sleep-timer-close-btn">
+ <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+ </button>
+ </div>
+
+ <!-- Цифровой циферблат магнитолы -->
+ <div class="sleep-timer-dial-container">
+ <div class="sleep-timer-dial-segment" data-segment="hours" tabindex="0">
+ <span class="sleep-timer-dial-num" id="sleep-timer-dial-hours">00</span>
+ <span class="sleep-timer-dial-label" data-i18n="sleep_timer_hours">ЧАСЫ</span>
+ </div>
+ <span class="sleep-timer-dial-colon">:</span>
+ <div class="sleep-timer-dial-segment active" data-segment="minutes" tabindex="0">
+ <span class="sleep-timer-dial-num" id="sleep-timer-dial-minutes">45</span>
+ <span class="sleep-timer-dial-label" data-i18n="sleep_timer_minutes">МИНУТЫ</span>
+ </div>
+ <span class="sleep-timer-dial-colon">:</span>
+ <div class="sleep-timer-dial-segment" data-segment="seconds" tabindex="0">
+ <span class="sleep-timer-dial-num" id="sleep-timer-dial-seconds">00</span>
+ <span class="sleep-timer-dial-label" data-i18n="sleep_timer_seconds">СЕКУНДЫ</span>
+ </div>
+ </div>
+
+ <!-- Слайдер выбора минут -->
+ <div class="sleep-timer-slider-wrapper">
+ <input type="range" class="sleep-timer-range" id="sleep-timer-slider" min="0" max="180" step="1" value="45">
+ <div class="sleep-timer-ticks">
+ <span>0</span>
+ <span>30</span>
+ <span>60</span>
+ <span>90</span>
+ <span>120</span>
+ <span>180 <span data-i18n="sleep_timer_min_short">мин</span></span>
+ </div>
+ </div>
+
+ <!-- Быстрые пресеты -->
+ <div class="sleep-timer-presets">
+ <button class="sleep-timer-preset-btn" data-preset="15">15 <span data-i18n="sleep_timer_min_short">мин</span></button>
+ <button class="sleep-timer-preset-btn" data-preset="30">30 <span data-i18n="sleep_timer_min_short">мин</span></button>
+ <button class="sleep-timer-preset-btn active" data-preset="45">45 <span data-i18n="sleep_timer_min_short">мин</span></button>
+ <button class="sleep-timer-preset-btn" data-preset="60">60 <span data-i18n="sleep_timer_min_short">мин</span></button>
+ </div>
+
+ <!-- Выбор действия после завершения -->
+ <div class="sleep-timer-section-title" data-i18n="sleep_timer_what_after">ЧТО СДЕЛАТЬ ПОСЛЕ</div>
+ <div class="sleep-timer-actions-grid">
+ <div class="sleep-timer-action-card active" data-action="pause">
+ <div class="sleep-timer-action-icon">
+ <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+ </div>
+ <span class="sleep-timer-action-title" data-i18n="sleep_timer_action_pause">Остановить</span>
+ <span class="sleep-timer-action-sub" data-i18n="sleep_timer_action_pause_sub">по умолчанию</span>
+ </div>
+ <div class="sleep-timer-action-card" data-action="quit">
+ <div class="sleep-timer-action-icon">
+ <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+ </div>
+ <span class="sleep-timer-action-title" data-i18n="sleep_timer_action_quit">Закрыть приложение</span>
+ <span class="sleep-timer-action-sub" data-i18n="sleep_timer_action_quit_sub">выход</span>
+ </div>
+ <div class="sleep-timer-action-card" data-action="sleep">
+ <div class="sleep-timer-action-icon">
+ <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 3h-2v10h2V3zm4.83 2.17l-1.42 1.42A7.92 7.92 0 0 1 20 12c0 4.41-3.59 8-8 8s-8-3.59-8-8c0-2.45 1.11-4.64 2.86-6.11L5.44 4.47A9.95 9.95 0 0 0 2 12c0 5.52 4.48 10 10 10s10-4.48 10-10c0-2.89-1.23-5.5-3.17-7.33z"/></svg>
+ </div>
+ <span class="sleep-timer-action-title" data-i18n="sleep_timer_action_sleep">Сон ПК</span>
+ <span class="sleep-timer-action-sub" data-i18n="sleep_timer_action_sleep_sub">сон</span>
+ </div>
+ </div>
+
+ <!-- Опции: Доиграть трек и Затухание -->
+ <div class="sleep-timer-options">
+ <div class="sleep-timer-option-row">
+ <div class="sleep-timer-option-left">
+ <span class="sleep-timer-option-title" data-i18n="sleep_timer_finish_track">Доиграть трек</span>
+ <span class="sleep-timer-option-sub" data-i18n="sleep_timer_finish_track_sub">После окончания таймер подождёт завершения трека</span>
+ </div>
+ <label class="sleep-timer-switch">
+ <input type="checkbox" id="sleep-timer-opt-finish-track">
+ <span class="sleep-timer-switch-slider"></span>
+ </label>
+ </div>
+
+ <div class="sleep-timer-option-row">
+ <div class="sleep-timer-option-left">
+ <span class="sleep-timer-option-title" data-i18n="sleep_timer_fade_out">Мягкое затухание:</span>
+ </div>
+ <div class="sleep-timer-option-right">
+ <label class="sleep-timer-switch">
+ <input type="checkbox" id="sleep-timer-opt-fade-out">
+ <span class="sleep-timer-switch-slider"></span>
+ </label>
+ <div class="sleep-timer-fade-badge" id="sleep-timer-fade-badge" title="Колёсико мыши или перетаскивание">
+ <span id="sleep-timer-fade-val">30</span>&nbsp;<span data-i18n="sleep_timer_sec">сек</span>
+ <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- Кнопки быстрого продления (+5 мин, +15 мин) -->
+ <div class="sleep-timer-extensions hidden" id="sleep-timer-extensions">
+ <button class="sleep-timer-ext-btn" id="sleep-timer-ext-5" data-i18n="sleep_timer_add_5m">+5 мин</button>
+ <button class="sleep-timer-ext-btn" id="sleep-timer-ext-15" data-i18n="sleep_timer_add_15m">+15 мин</button>
+ </div>
+
+ <!-- Главная кнопка -->
+ <button class="sleep-timer-main-btn" id="sleep-timer-main-btn">
+ <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+ <span id="sleep-timer-main-btn-text">Запустить таймер • 00:45:00</span>
+ </button>
+ </div>
+ </div>
+
   <!-- ==========================================================================
   ПОЛНОЭКРАННЫЙ ОВЕРЛЕЙ ПЛЕЕРА (FULL FEATURED SPOTIFY-STYLE OVERLAY)
   ========================================================================== -->
@@ -886,14 +1200,92 @@
  <circle cx="20" cy="11" r="1.5"/>
  </svg>
  </button>
- <button class="control-btn icon-small" id="fs-btn-lyrics-toggle" data-i18n-tooltip="btn_lyrics">
- <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
- <path d="M5 6h14"/>
- <path d="M5 10h11"/>
- <path d="M5 14h14"/>
- <path d="M5 18h9"/>
- </svg>
- </button>
+          <button class="control-btn icon-small" id="fs-btn-lyrics-toggle" data-i18n-tooltip="btn_lyrics">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 6h14"/>
+              <path d="M5 10h11"/>
+              <path d="M5 14h14"/>
+              <path d="M5 18h9"/>
+            </svg>
+          </button>
+          <div class="fs-lyrics-source-wrapper" id="fs-lyrics-source-wrapper">
+            <button class="control-btn icon-small fs-lyrics-source-btn" id="fs-btn-lyrics-source" type="button">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M3.6 9h16.8M3.6 15h16.8"/>
+                <path d="M11.5 3a17 17 0 0 0 0 18M12.5 3a17 17 0 0 1 0 18"/>
+              </svg>
+            </button>
+            <div class="fs-lyrics-source-tooltip" id="fs-lyrics-source-tooltip" role="tooltip">
+              <div class="fs-ls-tooltip-header">
+                <span class="fs-ls-tooltip-title" data-i18n="lyrics_source_popup_title">Lyrics Source</span>
+              </div>
+              <div class="fs-ls-tooltip-list">
+                <div class="fs-ls-tooltip-item active" data-source-mode="auto">
+                  <div class="fs-ls-tooltip-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="9"/>
+                      <path d="M3.6 9h16.8M3.6 15h16.8"/>
+                      <path d="M11.5 3a17 17 0 0 0 0 18M12.5 3a17 17 0 0 1 0 18"/>
+                    </svg>
+                  </div>
+                  <div class="fs-ls-tooltip-text">
+                    <div class="fs-ls-tooltip-name" data-i18n="lyrics_source_mode_auto">Auto (Internet)</div>
+                    <div class="fs-ls-tooltip-desc" data-i18n="lyrics_source_desc_auto">Local file, tags or LRCLIB online</div>
+                  </div>
+                </div>
+                <div class="fs-ls-tooltip-item" data-source-mode="file">
+                  <div class="fs-ls-tooltip-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                      <polyline points="14 2 14 8 20 8"/>
+                      <line x1="8" y1="13" x2="16" y2="13"/>
+                      <line x1="8" y1="17" x2="13" y2="17"/>
+                    </svg>
+                  </div>
+                  <div class="fs-ls-tooltip-text">
+                    <div class="fs-ls-tooltip-name" data-i18n="lyrics_source_mode_file">Folder File (.lrc)</div>
+                    <div class="fs-ls-tooltip-desc" data-i18n="lyrics_source_desc_file">Reads .lrc or .txt next to track</div>
+                  </div>
+                </div>
+                <div class="fs-ls-tooltip-item" data-source-mode="embedded">
+                  <div class="fs-ls-tooltip-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/>
+                      <line x1="7" y1="7" x2="7.01" y2="7"/>
+                    </svg>
+                  </div>
+                  <div class="fs-ls-tooltip-text">
+                    <div class="fs-ls-tooltip-name" data-i18n="lyrics_source_mode_embedded">Embedded in Track</div>
+                    <div class="fs-ls-tooltip-desc" data-i18n="lyrics_source_desc_embedded">Reads lyrics from internal audio tags</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+<button
+  class="control-btn icon-small fs-speed-toggle"
+  id="fs-btn-speed"
+  type="button"
+  data-i18n-tooltip="audio_center_title"
+  aria-haspopup="dialog"
+>
+  <svg
+    class="icon icon-sm"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <path d="M4 7h16M4 17h16M9 4v6M15 14v6"/>
+    <circle cx="9" cy="7" r="2" fill="currentColor" stroke="none"/>
+    <circle cx="15" cy="17" r="2" fill="currentColor" stroke="none"/>
+  </svg>
+</button>
+
           <div class="fullscreen-volume-wrapper">
             <button class="control-btn icon-small" id="fs-btn-mute" data-i18n-tooltip="btn_mute">
               <svg class="icon" id="fs-icon-volume" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
@@ -913,14 +1305,17 @@
 
   <!-- Подключение скриптов приложения -->
   <script src="./js/i18n.js"></script>
-  <script src="./js/core/utils.js"></script>
-  <script src="./js/core/translit.js"></script>
+ <script src="./js/core/utils.js"></script>
+ <script src="./js/ui/middle-autoscroll.js"></script>
+ <script src="./js/core/translit.js"></script>
   <script src="./js/core/dictionary.js"></script>
-  <script src="./js/core/state.js"></script>
-   <script src="./js/ui/splash-progress.js"></script>
+ <script src="./js/core/state.js"></script>
+ <script src="./js/ui/library-sizing.js"></script>
+ <script src="./js/ui/splash-progress.js"></script>
    <script src="./js/core/playback-context.js"></script>
-  <script src="./js/core/player.js"></script>
-  <script src="./js/core/state-manager.js"></script>
+ <script src="./js/core/player.js"></script>
+ <script src="./js/core/power-resume.js"></script>
+ <script src="./js/core/state-manager.js"></script>
   <script src="./js/core/ipc-bridge.js"></script>
   <script src="./js/components/timeline.js"></script>
   <script src="./js/components/visualizer.js"></script>
@@ -932,28 +1327,41 @@
   <script src="./js/components/lyrics.js"></script>
   <script src="./js/components/queue-panel.js"></script>
   <script src="./js/components/drag-drop.js"></script>
-  <script src="./js/components/settings-view.js"></script>
-   <script src="./js/ui/artist-identity.js"></script>
-  <script src="./js/components/library-views.js"></script>
+ <script src="./js/ui/hotkeys.js"></script>
+ <script src="./js/components/settings-view.js"></script>
+ <script src="./js/ui/settings-enhancements.js"></script>
+ <script src="./js/ui/artist-identity.js"></script>
+ <script src="./js/ui/library-view-transitions.js"></script>
+ <script src="./js/components/library-views.js"></script>
+   <script src="./js/components/library-list-view.js"></script>
   <script src="./js/ui/toast.js"></script>
   <script src="./js/ui/tooltip.js"></script>
   <script src="./js/ui/ui.js"></script>
   <script src="./js/ui/modals.js"></script>
   <script src="./js/ui/context-menu.js"></script>
   <script src="./js/ui/update-ui.js"></script>
+  <script src="./js/core/audio-settings-controller.js"></script>
+<script src="./js/components/audio-control-center.js"></script>
+ <script src="./js/components/sleep-timer.js"></script>
 <script src="./js/ui/fullscreen-player.js"></script>
 <script src="./js/ui/fullscreen-themes/reference-player.js"></script>
 <script src="./js/ui/navigation-history.js"></script>
 <script src="./js/ui/album-identity.js"></script>
+<script src="./js/ui/album-playback-state.js"></script>
 <script src="./js/ui/album-order.js"></script>
 <script src="./js/ui/entity-surface-manager.js"></script>
 <script src="./js/ui/entity-navigation.js"></script>
+<script src="./js/ui/artist-story.js"></script>
 <script src="./js/ui/artist-view.js"></script>
 <script src="./js/ui/album-view.js"></script>
+<script src="./js/ui/player-track-menu.js"></script>
+<script src="./js/ui/track-details-preview.js"></script>
+<script src="./js/ui/artist-artwork-picker.js"></script>
 <script src="./js/ui/album-cover-viewer.js"></script>
   <script src="./js/ui/cover-color.js"></script>
-  <script src="./js/ui/animations.js"></script>
-  <script src="./js/media-session.js"></script>
+ <script src="./js/ui/animations.js"></script>
+ <script src="./js/ui/settings-view-transition.js"></script>
+ <script src="./js/media-session.js"></script>
   <script src="./js/ui/splash-orbit.js"></script>
   <script src="./js/ui/splash.js"></script>
   <script src="./js/plugins/plugin-api.js"></script>
@@ -961,6 +1369,12 @@
 <script src="./js/plugins/plugin-runtime.js"></script>
 <script src="./js/plugins/plugin-settings-controls.js"></script>
 <script src="./js/plugins/plugin-settings.js"></script>
+<script src="./js/core/startup-manager.js"></script>
+<script src="./js/components/listening-statistics.js"></script>
+<script src="./js/components/library-statistics.js"></script>
+<script src="./js/components/lastfm-integration.js"></script>
+<script src="./js/ui/playback-source-banner.js"></script>
+<script src="./js/components/voidwave.js"></script>
 <script src="./js/renderer.js"></script>
 </body>
 </html>

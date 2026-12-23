@@ -87,19 +87,57 @@ function initPlayerControls() {
   const svgVolHigh = `<svg class="icon" id="icon-volume" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>`;
   const svgVolMute = `<svg class="icon" id="icon-volume" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`;
 
+ let volumeSaveTimer = null;
+
+ const scheduleVolumeSave = () => {
+  if (volumeSaveTimer) {
+   clearTimeout(
+    volumeSaveTimer
+   );
+  }
+
+  volumeSaveTimer =
+   setTimeout(() => {
+    volumeSaveTimer = null;
+
+    if (
+     window.state?.config
+    ) {
+     window.api.db.saveConfig(
+      window.state.config
+     );
+    }
+   }, 300);
+ };
+
   const updateVolumeIcon = (val) => {
     if (!btnMute) return;
     btnMute.innerHTML = parseFloat(val) === 0 ? svgVolMute : svgVolHigh;
   };
 
-  volume?.addEventListener('input', (e) => {
-    const val = e.target.value;
-    window.AudioEngine.setVolume(val / 100);
-    window.state.config.lastState.volume = val;
-    window.api.db.saveConfig(window.state.config);
-    updateVolumeIcon(val);
-    if (window.FullscreenPlayer) window.FullscreenPlayer.syncVolumeUI();
-  });
+ volume?.addEventListener('input', (e) => {
+  const val =
+   e.target.value;
+
+  window.AudioEngine.setVolume(
+   val / 100
+  );
+
+  window.state.config.lastState.volume =
+   val;
+
+  scheduleVolumeSave();
+  updateVolumeIcon(
+   val
+  );
+
+  if (
+   window.FullscreenPlayer
+  ) {
+   window.FullscreenPlayer
+    .syncVolumeUI();
+  }
+ });
 
   btnMute?.addEventListener('click', () => {
     if (parseFloat(volume.value) > 0) {
@@ -147,79 +185,135 @@ function initPlayerControls() {
   });
 }
 
-/** Автономное управление выпадающим меню скорости */
+/**
+ * Расширяет область взаимодействия с тонкими регуляторами громкости,
+ * не изменяя их визуальную толщину.
+ */
+function initVolumeHitAreas() {
+    const setupVolumeHitArea = (input, wrapper) => {
+        if (!input || !wrapper || wrapper.querySelector('.volume-hit-area')) {
+            return;
+        }
+
+        const hitArea = document.createElement('div');
+        hitArea.className = 'volume-hit-area';
+        wrapper.appendChild(hitArea);
+
+        const syncHitAreaGeometry = () => {
+            const inputRect = input.getBoundingClientRect();
+            const wrapperRect = wrapper.getBoundingClientRect();
+
+            hitArea.style.left = `${inputRect.left - wrapperRect.left}px`;
+            hitArea.style.top = `${inputRect.top - wrapperRect.top + (inputRect.height / 2) - 10}px`;
+            hitArea.style.width = `${inputRect.width}px`;
+        };
+
+        const applyVolumeFromPointer = (clientX) => {
+            const rect = hitArea.getBoundingClientRect();
+            if (rect.width <= 0) {
+                return;
+            }
+
+            const ratio = Math.min(
+                1,
+                Math.max(
+                    0,
+                    (clientX - rect.left) / rect.width
+                )
+            );
+
+            input.value = String(ratio * 100);
+            input.dispatchEvent(
+                new Event('input', {
+                    bubbles: true
+                })
+            );
+        };
+
+        const handlePointerDown = (event) => {
+            if (
+                event.button !== undefined &&
+                event.button !== 0
+            ) {
+                return;
+            }
+
+            event.preventDefault();
+            applyVolumeFromPointer(event.clientX);
+
+            const handlePointerMove = (moveEvent) => {
+                moveEvent.preventDefault();
+                applyVolumeFromPointer(moveEvent.clientX);
+            };
+
+            const handlePointerUp = () => {
+                window.removeEventListener(
+                    'pointermove',
+                    handlePointerMove
+                );
+                window.removeEventListener(
+                    'pointerup',
+                    handlePointerUp
+                );
+                window.removeEventListener(
+                    'pointercancel',
+                    handlePointerUp
+                );
+            };
+
+            window.addEventListener(
+                'pointermove',
+                handlePointerMove,
+                { passive: false }
+            );
+            window.addEventListener(
+                'pointerup',
+                handlePointerUp
+            );
+            window.addEventListener(
+                'pointercancel',
+                handlePointerUp
+            );
+        };
+
+        hitArea.addEventListener(
+            'pointerdown',
+            handlePointerDown
+        );
+
+        syncHitAreaGeometry();
+
+        if (typeof ResizeObserver === 'function') {
+            const observer = new ResizeObserver(
+                syncHitAreaGeometry
+            );
+
+            observer.observe(input);
+            observer.observe(wrapper);
+        }
+
+        window.addEventListener(
+            'resize',
+            syncHitAreaGeometry
+        );
+    };
+
+    setupVolumeHitArea(
+        document.getElementById('ui-volume'),
+        document.querySelector('.volume-control')
+    );
+
+    setupVolumeHitArea(
+        document.getElementById('fs-volume'),
+        document.querySelector('.fullscreen-volume-wrapper')
+    );
+}
+
 function initSpeedControl() {
-  const speedToggleBtn = document.getElementById('btn-speed-toggle');
-  const speedPopup = document.getElementById('speed-popup');
-  const speedWrapper = document.getElementById('speed-control-wrapper');
-  const speedInput = document.getElementById('ui-speed');
-  const speedText = document.getElementById('btn-speed-text');
-  const speedResetBtn = document.getElementById('btn-speed-reset');
-  const speedChips = document.querySelectorAll('.speed-chip');
-  if (!speedToggleBtn || !speedPopup || !speedInput) return;
-
-  let timer = null;
-  const gracePeriod = 350;
-
-  const hidePopup = () => {
-    speedPopup.classList.add('hidden');
-    if (timer) {
-      clearTimeout(timer);
-      timer = null;
-    }
-  };
-
-  const startCloseTimer = () => {
-    if (timer) clearTimeout(timer);
-    timer = setTimeout(() => hidePopup(), gracePeriod);
-  };
-
-  const cancelCloseTimer = () => {
-    if (timer) {
-      clearTimeout(timer);
-      timer = null;
-    }
-  };
-
-  const setSpeed = (val) => {
-    const num = Math.max(0.2, Math.min(2.0, parseFloat(val) || 1.0));
-    const formatted = `${num.toFixed(2).replace(/\.00$/, '.0')}x`;
-    speedInput.value = num;
-    if (speedText) speedText.textContent = formatted;
-    speedChips.forEach(chip => {
-      const chipVal = parseFloat(chip.dataset.speed);
-      chip.classList.toggle('active', Math.abs(chipVal - num) < 0.01);
-    });
-    if (window.AudioEngine) window.AudioEngine.setPlaybackRate(num);
-    if (window.state?.config?.lastState) {
-      window.state.config.lastState.playbackRate = num;
-      window.api.db.saveConfig(window.state.config);
-    }
-  };
-
-  speedToggleBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    cancelCloseTimer();
-    speedPopup.classList.toggle('hidden');
-  });
-
-  speedPopup.addEventListener('click', (e) => e.stopPropagation());
-  document.addEventListener('click', () => hidePopup());
-
-  if (speedWrapper) {
-    speedWrapper.addEventListener('mouseleave', () => {
-      if (!speedPopup.classList.contains('hidden')) {
-        startCloseTimer();
-      }
-    });
-    speedWrapper.addEventListener('mouseenter', () => {
-      cancelCloseTimer();
-    });
-  }
-
-  speedInput.addEventListener('input', (e) => setSpeed(e.target.value));
-  speedChips.forEach(chip => chip.addEventListener('click', () => setSpeed(chip.dataset.speed)));
-  speedResetBtn?.addEventListener('click', () => setSpeed(1.0));
+  // Audio Control Center использует единую систему аудионастроек.
+  // Инициализация выполняется после создания AudioEngine.
+  window.AudioSettingsController?.init();
+  window.AudioControlCenter?.init();
 }
 
 // Главная инициализация приложения после загрузки DOM
@@ -245,11 +339,61 @@ document.addEventListener('DOMContentLoaded', async () => {
       await window.i18n.setLanguage(activeLang);
     }
 
- if (window.UpdateUI) {
- await window.UpdateUI.init();
+ if (
+  typeof window.createAudioEngine ===
+  'function'
+ ) {
+  await window.StartupManager.runCritical(
+   'audio-engine',
+   () => {
+    const audioEngine =
+     window.createAudioEngine();
+    const lastState =
+     window.state?.config?.lastState ||
+     {};
+    const savedVolume =
+     Number(lastState.volume);
+    const normalizedVolume =
+     Number.isFinite(savedVolume)
+      ? Math.max(
+       0,
+       Math.min(
+        100,
+        savedVolume
+       )
+      )
+      : 50;
+    const savedPlaybackRate =
+     Number(lastState.playbackRate);
+    const normalizedPlaybackRate =
+     Number.isFinite(savedPlaybackRate)
+      ? Math.max(
+       0.2,
+       Math.min(
+        2,
+        savedPlaybackRate
+       )
+      )
+      : 1.0;
+
+    audioEngine.setVolume(
+     normalizedVolume / 100
+    );
+    audioEngine.setPlaybackRate(
+     normalizedPlaybackRate
+    );
+   },
+   10000
+  );
  }
- 
-    const appName = window.state?.appIdentity?.name || 'Orphira';
+
+  if (
+ window.PowerResume
+ ) {
+ window.PowerResume.init();
+ }
+
+ const appName = window.state?.appIdentity?.name || 'Orphira';
     document.title = appName;
 
     const titlebarTitle = document.querySelector('.titlebar-title');
@@ -270,15 +414,55 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (window.Playlists) window.Playlists.cleanOrphanTracks();
     initStars();
     initWindowControls();
-    initPlayerControls();
-    initSpeedControl();
+ initPlayerControls();
+ initVolumeHitAreas();
+ initSpeedControl();
+ window.ListeningStatistics?.init?.();
+  window.SleepTimer?.init();
 
-// Инициализация новых компонентов
-if (window.Equalizer) window.Equalizer.init();
-if (window.SettingsView) window.SettingsView.init();
-if (window.LibraryViews) window.LibraryViews.init();
-if (window.QueuePanel) window.QueuePanel.init();
-if (window.PluginRuntime) await window.PluginRuntime.init();
+// Инициализация компонентов выполняется независимо, чтобы сбой одного модуля не останавливал запуск приложения.
+if (window.Equalizer) {
+ await window.StartupManager.runOptional(
+  'equalizer',
+  () => window.Equalizer.init()
+ );
+}
+
+if (window.SettingsView) {
+ await window.StartupManager.runOptional(
+ 'settings-view',
+ () => window.SettingsView.init()
+ );
+}
+window.Hotkeys?.init?.();
+if (window.SettingsEnhancements) {
+ await window.StartupManager.runOptional(
+ 'settings-enhancements',
+ () => window.SettingsEnhancements.init()
+ );
+}
+
+if (window.LibraryViewTransitions) {
+ window.LibraryViewTransitions.init();
+}
+
+if (window.SettingsViewTransition) {
+ window.SettingsViewTransition.init();
+}
+
+if (window.LibraryViews) {
+ await window.StartupManager.runOptional(
+  'library-views',
+  () => window.LibraryViews.init()
+ );
+}
+
+if (window.QueuePanel) {
+ await window.StartupManager.runOptional(
+  'queue-panel',
+  () => window.QueuePanel.init()
+ );
+}
 
   window.SplashProgress?.setStage(
  'splash_audio',
@@ -286,45 +470,129 @@ if (window.PluginRuntime) await window.PluginRuntime.init();
  );
 
  // Глобальная функция выхода из настроек
-function exitSettings() {
-  const btnSettings = document.getElementById('btn-mode-settings');
-  const musicView = document.getElementById('sidebar-music-view');
-  const settingsView = document.getElementById('sidebar-settings-view');
-  const settingsContainer = document.getElementById('settings-view-container');
-  const mainHeaderBar = document.getElementById('main-header-bar');
+function applyExitSettings() {
+ const btnSettings =
+ document.getElementById(
+ 'btn-mode-settings'
+ );
+ const musicView =
+ document.getElementById(
+ 'sidebar-music-view'
+ );
+ const settingsView =
+ document.getElementById(
+ 'sidebar-settings-view'
+ );
+ const settingsContainer =
+ document.getElementById(
+ 'settings-view-container'
+ );
+ const mainHeaderBar =
+ document.getElementById(
+ 'main-header-bar'
+ );
+ const libraryTabs =
+ document.getElementById(
+ 'library-tabs'
+ );
+ const gridView =
+ document.getElementById(
+ 'library-grid-view'
+ );
+ const tracklistView =
+ document.getElementById(
+ 'tracklist-view'
+ );
 
-  btnSettings?.classList.remove('active');
-  settingsView?.classList.add('hidden');
-  settingsContainer?.classList.add('hidden');
-  musicView?.classList.remove('hidden');
-  mainHeaderBar?.classList.remove('hidden');
+ btnSettings?.classList.remove(
+ 'active'
+ );
+ settingsView?.classList.add(
+ 'hidden'
+ );
+ settingsContainer?.classList.add(
+ 'hidden'
+ );
+ musicView?.classList.remove(
+ 'hidden'
+ );
+ mainHeaderBar?.classList.remove(
+ 'hidden'
+ );
 
-  const libraryTabs = document.getElementById('library-tabs');
-  const gridView = document.getElementById('library-grid-view');
-  const tracklistView = document.getElementById('tracklist-view');
-  if (window.state.activeNav === 'library') {
-    if (libraryTabs) libraryTabs.classList.remove('hidden');
-    if (window.LibraryViews) {
-      window.LibraryViews.switchView(window.LibraryViews.currentView || 'tracks');
-    }
-  } else {
-    if (libraryTabs) libraryTabs.classList.add('hidden');
-    if (gridView) gridView.classList.add('hidden');
-    if (tracklistView) tracklistView.classList.remove('hidden');
-    const body = document.getElementById('tracklist-body');
-    if (body) body.scrollTop = 0;
-    if (window.Tracklist) window.Tracklist.render();
-  }
-  if (window.Search) {
-    if (window.Search.inputEl) {
-window.Search.inputEl.placeholder = window.i18n?.t('search') || 'Search track, artist, album...';
-      const queryToRestore = window.Search.savedLibraryQuery || '';
-      window.Search.inputEl.value = queryToRestore;
-      window.Search._toggleClearButton(queryToRestore.length > 0);
-      window.Search.executeSearch(queryToRestore);
-    }
-  }
+ if (
+ window.state.activeNav ===
+ 'library'
+ ) {
+ libraryTabs?.classList.remove(
+ 'hidden'
+ );
+
+ const currentView =
+ window.LibraryViews
+ ?.currentView ||
+ 'tracks';
+
+ if (currentView === 'tracks') {
+ gridView?.classList.add(
+ 'hidden'
+ );
+ tracklistView?.classList.remove(
+ 'hidden'
+ );
+ } else {
+ tracklistView?.classList.add(
+ 'hidden'
+ );
+ gridView?.classList.remove(
+ 'hidden'
+ );
+ }
+ } else {
+ libraryTabs?.classList.add(
+ 'hidden'
+ );
+ gridView?.classList.add(
+ 'hidden'
+ );
+ tracklistView?.classList.remove(
+ 'hidden'
+ );
+ }
+
+ if (window.Search) {
+ if (window.Search.inputEl) {
+ const queryToRestore =
+ window.Search.savedLibraryQuery ||
+ '';
+
+ window.Search.inputEl.value =
+ queryToRestore;
+
+ window.Search._toggleClearButton(
+ queryToRestore.length > 0
+ );
+ }
+
+ window.Search.syncContext();
+ window.Search.hideHistoryDropdown();
+ }
 }
+
+function exitSettings() {
+ if (window.SettingsViewTransition) {
+ window.SettingsViewTransition.exit(
+ () => {
+ applyExitSettings();
+ }
+ );
+
+ return;
+ }
+
+ applyExitSettings();
+}
+
 window.exitSettings = exitSettings;
 
 const btnSettings = document.getElementById('btn-mode-settings');
@@ -333,32 +601,74 @@ const settingsContainer = document.getElementById('settings-view-container');
 const musicView = document.getElementById('sidebar-music-view');
 
 btnSettings?.addEventListener('click', () => {
-  const isSettingsOpen = settingsContainer && !settingsContainer.classList.contains('hidden');
-  if (isSettingsOpen) {
-    exitSettings();
-    return;
-  }
-  if (window.Search) {
-    if (!window.Search.isSettingsActive() && window.Search.inputEl) {
-      window.Search.savedLibraryQuery = window.Search.inputEl.value;
-    }
-    window.Search.clearSearch();
+ const isSettingsOpen =
+ settingsContainer &&
+ !settingsContainer.classList.contains(
+ 'hidden'
+ );
 
-  }
-  btnSettings.classList.add('active');
-  settingsView?.classList.remove('hidden');
-  musicView?.classList.add('hidden');
+ if (isSettingsOpen) {
+ exitSettings();
+ return;
+ }
 
-  // Скрываем верхнюю панель "Моя Музыка" при входе в Настройки
-  document.getElementById('main-header-bar')?.classList.add('hidden');
-  document.getElementById('library-tabs')?.classList.add('hidden');
-  document.getElementById('tracklist-view')?.classList.add('hidden');
-  document.getElementById('library-grid-view')?.classList.add('hidden');
-  document.getElementById('empty-state')?.classList.add('hidden');
-  settingsContainer?.classList.remove('hidden');
-  if (window.Search) {
+ const applySettingsView = () => {
+ if (window.Search) {
+ if (
+ !window.Search.isSettingsActive() &&
+ window.Search.inputEl
+ ) {
+ window.Search.savedLibraryQuery =
+ window.Search.inputEl.value;
+ }
+
+ if (window.Search.inputEl) {
+ window.Search.inputEl.value =
+ '';
+ }
+
+ window.Search._toggleClearButton(
+ false
+ );
+ window.Search.hideHistoryDropdown();
+ }
+
+ btnSettings.classList.add('active');
+ settingsView?.classList.remove('hidden');
+ musicView?.classList.add('hidden');
+
+ // Скрываем верхнюю панель "Моя Музыка" при входе в Настройки
+ document.getElementById(
+ 'main-header-bar'
+ )?.classList.add('hidden');
+
+ document.getElementById(
+ 'library-tabs'
+ )?.classList.add('hidden');
+
+ document.getElementById(
+ 'tracklist-view'
+ )?.classList.add(
+ 'hidden'
+ );
+
+ document.getElementById(
+ 'library-grid-view'
+ )?.classList.add(
+ 'hidden'
+ );
+
+ document.getElementById(
+ 'empty-state'
+ )?.classList.add('hidden');
+
+ settingsContainer?.classList.remove(
+ 'hidden'
+ );
+
+ if (window.Search) {
  window.Search.syncContext();
-}
+ }
 
  document.querySelectorAll(
  '#sidebar-settings-view .nav-item[data-settings-cat]'
@@ -367,29 +677,45 @@ btnSettings?.addEventListener('click', () => {
  el.classList.remove('active')
  );
 
- document.querySelector(
- '#sidebar-settings-view .nav-item[data-settings-cat="all"]'
- )?.classList.add('active');
+ const rememberedCategory = window.SettingsView?.getRememberedCategory?.() || 'all';
+ const rememberedItem = document.querySelector(
+  `#sidebar-settings-view .nav-item[data-settings-cat="${rememberedCategory}"]`
+ );
+ (rememberedItem || document.querySelector('#sidebar-settings-view .nav-item[data-settings-cat="all"]'))?.classList.add('active');
 
  if (window.SettingsView) {
- window.SettingsView.renderCategory(
- 'all'
- );
+  window.SettingsView.renderCategory(rememberedCategory, { persist: false });
  }
-});
+ };
 
- document.getElementById('btn-close-settings')?.addEventListener('click', exitSettings);
+ if (window.SettingsViewTransition) {
+ window.SettingsViewTransition.enter(
+ applySettingsView
+ );
+
+ return;
+ }
+
+ applySettingsView();
+});
   
-  if (window.Timeline) {
-    window.Timeline.init({
-      onTrackEnd: () => window.State.playNext(),
-      onTimeUpdate: (cTime) => window.Lyrics?.syncHighlight(cTime)
-    });
-  }
+ if (window.Timeline) {
+ window.Timeline.init({
+ onTrackEnd: () => {
+ if (window.SleepTimer?.isWaitingForTrackEnd) {
+ window.SleepTimer.handleTrackFinished();
+ return;
+ }
+ window.State.playNext();
+ },
+ onTimeUpdate: (cTime) => window.Lyrics?.syncHighlight(cTime)
+ });
+ }
 
 
     if (window.Tracklist) window.Tracklist.init();
     if (window.Playlists) window.Playlists.init();
+    if (window.Voidwave) window.Voidwave.init();
     if (window.Search) window.Search.init();
     if (window.DragDrop) window.DragDrop.init();
     if (window.ContextMenu) window.ContextMenu.init();
@@ -433,7 +759,18 @@ btnSettings?.addEventListener('click', () => {
       }
     } 
 
-    if (window.state.shuffle) window.State.generateShuffledList();
+ if (
+ window.state.shuffle &&
+ (
+ !Array.isArray(
+ window.state.playbackShuffledList
+ ) ||
+ window.state.playbackShuffledList.length ===
+ 0
+ )
+ ) {
+ window.State.generateShuffledList();
+ }
 
  window.SplashProgress?.setStage(
  'splash_session',
@@ -445,30 +782,102 @@ btnSettings?.addEventListener('click', () => {
     if (window.Playlists) window.Playlists.render();
 
  if (window.SplashProgress) {
- window.SplashProgress.complete();
+   window.SplashProgress.complete();
+   await window.SplashProgress.waitUntilComplete();
+ }
 
- await window.SplashProgress.waitUntilComplete();
+ // Wait for the final interface frame and fonts before dismissing the splash.
+ await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+ if (document.fonts?.ready) await Promise.race([document.fonts.ready, new Promise(resolve => setTimeout(resolve, 900))]);
+ await new Promise(resolve => setTimeout(resolve, 180));
+
+ window.StartupManager?.markReady();
+ window.__ORPHIRA_STARTUP_READY__ = true;
+ window.dispatchEvent(new Event('orphira:ready'));
+ if (typeof window.hideSplash === 'function') window.hideSplash();
+
+ // Nonessential services start after the first interactive frame so they cannot
+ // compete with the initial library render and make the app feel frozen.
+ const startDeferredServices = () => {
+  if (window.UpdateUI) {
+   window.StartupManager?.startOptional(
+    'update-ui',
+    () => window.UpdateUI.init(),
+    5000
+   );
+  }
+  if (window.PluginRuntime) {
+   window.StartupManager?.startOptional(
+    'plugins',
+    () => window.PluginRuntime.init(),
+    10000
+   );
+  }
+ };
+ if (typeof window.requestIdleCallback === 'function') {
+  window.requestIdleCallback(startDeferredServices, { timeout: 1200 });
+ } else {
+  setTimeout(startDeferredServices, 320);
  }
 
  if (
- typeof window.hideSplash ===
- 'function'
+  window.api?.shuffleDiagnostics?.writeLibrary &&
+  Array.isArray(window.state?.library)
  ) {
- window.hideSplash();
- }
+  window.StartupManager?.startOptional(
+   'library-analytics',
+   () => {
+    const analyticsLibrary =
+     window.state.library.map(
+      track => ({
+       id: track.id,
+       artist: track.artist,
+       album: track.album,
+       albumArtist: track.albumArtist,
+       duration: track.duration,
+       size: track.size,
+       lossless: track.lossless,
+       analyticsArtistCredits:
+        window.ArtistIdentity
+         ?.getTrackCredits(track)
+         ?.map(credit => credit.name) ||
+        [
+         track.artist ||
+         'Unknown Artist'
+        ]
+      })
+     );
 
+    return window.api.shuffleDiagnostics
+     .writeLibrary(
+      analyticsLibrary
+     );
+   },
+   15000
+  );
+ }
  } catch (error) {
- console.error(
- '[Renderer Startup]',
- error
- );
+  console.error(
+   '[Renderer Startup]',
+   error
+  );
 
- if (window.api?.logError) {
- window.api.logError(
- error?.stack ||
- error?.toString() ||
- String(error)
- );
- }
+  if (window.api?.logError) {
+   window.api.logError(
+    error?.stack ||
+    error?.toString() ||
+    String(error)
+   );
+  }
+
+  window.__ORPHIRA_STARTUP_FAILED__ = true;
+  const splash = document.getElementById('cosmicLoading');
+  const splashText = splash?.querySelector('.loading-text');
+  const retryButton = document.getElementById('splash-retry');
+  if (splashText) splashText.textContent = window.i18n?.t?.('splash_startup_error') || 'Startup could not finish';
+  if (retryButton) {
+   retryButton.hidden = false;
+   retryButton.addEventListener('click', () => window.location.reload(), { once: true });
+  }
  }
 });

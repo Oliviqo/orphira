@@ -1,46 +1,249 @@
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 
 :root {
-  --ui-font-scale: 100%;
-  --font-outfit: 'Outfit', -apple-system, sans-serif;
-  --font-jakarta: 'Plus Jakarta Sans', -apple-system, sans-serif;
-  --font-system: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-primary: var(--font-outfit);
+ /* Единая масштабируемая геометрия Library List и Grid */
+ --sidebar-width: 230px;
+ --library-list-row-height: 45px;
+ --library-list-index-column-width: 45px;
+ --library-list-artwork-column-width: 44px;
+ --library-list-artwork-size: 34px;
+ --library-grid-card-min-width: 240px;
 
-  /* Глубокий обсидиан с благородным графитово-ночным отливом */
-  --bg-gradient: linear-gradient(145deg, #020305 0%, #05070d 45%, #080a14 80%, #04060e 100%);
+ --font-outfit: 'Outfit', -apple-system, sans-serif;
+ --font-jakarta: 'Plus Jakarta Sans', -apple-system, sans-serif;
+ --font-system: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+ --font-primary: var(--font-outfit);
 
-  /* Элегантная стеклянная графика */
-  --glass-bg: rgba(14, 18, 30, 0.32);
-  --glass-border: rgba(255, 255, 255, 0.06);
-  --glass-hover: rgba(255, 255, 255, 0.06);
-  --glass-card: rgba(8, 11, 20, 0.42);
+ /* Cosmic Dark является основной темой Orphira. */
+ --bg-gradient:
+  linear-gradient(
+   145deg,
+   #08080d 0%,
+   #0a0a11 38%,
+   #0d0c17 72%,
+   #08080e 100%
+  );
 
-  /* Высококонтрастная типографика */
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --text-muted: #52617a;
+ --ambient-primary:
+  radial-gradient(
+   circle,
+   rgba(124, 92, 255, 0.14) 0%,
+   rgba(124, 92, 255, 0.055) 32%,
+   rgba(92, 67, 185, 0.018) 52%,
+   transparent 72%
+  );
 
-  /* Акценты (Мягкий Кораллово-Оранжевый) */
-  --accent-pink: #ff7a45;
-  --accent-cyan: #ff9a6b;
-  --accent-purple: #ff6b52;
-  --accent-amber: #ffb088;
-  /* Градиент акцента */
-  --accent-gradient: linear-gradient(135deg, #ff5e36 0%, #ff7a45 50%, #ff9a6b 100%);
-  /* Свечение */
-  --accent-glow: rgba(255, 122, 69, 0.28);
-  --accent-cyan-glow: rgba(255, 154, 107, 0.20);
-  --danger-color: #fb7185;
+ --ambient-secondary:
+  radial-gradient(
+   circle,
+   rgba(100, 75, 218, 0.09) 0%,
+   rgba(72, 52, 155, 0.025) 44%,
+   transparent 72%
+  );
 
-  /* Радиусы */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 18px;
-  --radius-full: 9999px;
+ --stars-opacity: 0.11;
+ --stars-blend-mode: screen;
 
-  /* Цвет модалок */
-  --modal-bg: rgba(2, 3, 6, 0.85);
+ /* Общие полупрозрачные поверхности */
+ --glass-bg: rgba(20, 19, 31, 0.42);
+ --glass-border: rgba(255, 255, 255, 0.065);
+ --glass-hover: rgba(255, 255, 255, 0.06);
+ --glass-card: rgba(13, 13, 21, 0.7);
+
+ /* Типографика */
+ --text-primary: #f3f2f7;
+ --text-secondary: #9b99a8;
+ --text-muted: #686675;
+
+ /* Основной Cosmic violet accent */
+ --accent-pink: #7c5cff;
+ --accent-cyan: #9f8cff;
+ --accent-purple: #7c5cff;
+ --accent-amber: #b4a5ff;
+ --accent-gradient:
+  linear-gradient(
+   135deg,
+   #a28fff 0%,
+   #7c5cff 55%,
+   #6746e8 100%
+  );
+ --accent-glow: rgba(124, 92, 255, 0.3);
+ --accent-cyan-glow: rgba(159, 140, 255, 0.22);
+
+ --danger-color: #fb7185;
+ --eq-link-color: #d4a373;
+ --eq-link-muted: rgba(139, 155, 180, 0.55);
+ --eq-link-hover-bg: rgba(212, 163, 115, 0.1);
+ --eq-link-active-bg: rgba(212, 163, 115, 0.15);
+ --eq-link-active-border: rgba(212, 163, 115, 0.5);
+
+ /* Основные поверхности Workspace */
+ --titlebar-surface: rgba(10, 10, 16, 0.88);
+ --titlebar-border: rgba(255, 255, 255, 0.045);
+ --sidebar-surface: rgba(11, 11, 18, 0.84);
+ --sidebar-border: rgba(255, 255, 255, 0.05);
+ --main-surface: rgba(18, 18, 27, 0.76);
+ --main-surface-border: rgba(255, 255, 255, 0.06);
+ --queue-surface: rgba(13, 13, 21, 0.92);
+ --player-surface: rgba(13, 13, 21, 0.88);
+
+ /* Поиск */
+ --search-surface: rgba(29, 28, 40, 0.78);
+ --search-hover: rgba(34, 33, 47, 0.88);
+ --search-focus: rgba(34, 33, 48, 0.94);
+ --search-border: rgba(255, 255, 255, 0.07);
+ --search-hover-border: rgba(255, 255, 255, 0.11);
+ --search-focus-border: rgba(124, 92, 255, 0.6);
+ --search-focus-ring: rgba(124, 92, 255, 0.11);
+ --search-placeholder: #777583;
+
+ /* Sidebar */
+ --sidebar-active-bg: rgba(124, 92, 255, 0.12);
+ --sidebar-active-border: rgba(145, 119, 255, 0.2);
+ --sidebar-active-text: #f4f1ff;
+ /* Selected navigation item while another source is playing: intentionally low contrast. */
+ --sidebar-selected-idle-bg: rgba(124, 92, 255, 0.045);
+ --sidebar-selected-idle-border: rgba(145, 119, 255, 0.10);
+ --sidebar-playing-bg: rgba(124, 92, 255, 0.085);
+ --sidebar-playing-border: #8e73ff;
+ --sidebar-playing-text: #c9bdff;
+ --playlist-cover-default-bg: #242231;
+ --playlist-cover-default-text: #b0a9ca;
+
+ /* Library Tabs */
+ --tabs-bg: rgba(24, 23, 34, 0.82);
+ --tabs-border: rgba(255, 255, 255, 0.055);
+ --tab-text: #898694;
+ --tab-hover-text: #e0ddeb;
+ --tab-hover-bg: rgba(255, 255, 255, 0.045);
+ --tab-active-bg:
+  linear-gradient(
+   135deg,
+   #9c88ff 0%,
+   #7c5cff 100%
+  );
+ --tab-active-text: #ffffff;
+ --tab-active-shadow:
+  0 4px 14px rgba(75, 47, 190, 0.25);
+
+ /* Tracklist */
+ --track-header-bg: rgba(255, 255, 255, 0.025);
+ --track-header-border: rgba(255, 255, 255, 0.06);
+ --track-header-text: #777583;
+ --track-row-hover: rgba(255, 255, 255, 0.045);
+ --track-secondary: #9593a2;
+ --track-secondary-hover: #c1becb;
+ --track-muted: #716f7d;
+ --track-playing-bg:
+  linear-gradient(
+   90deg,
+   rgba(124, 92, 255, 0.14) 0%,
+   rgba(124, 92, 255, 0.055) 40%,
+   rgba(124, 92, 255, 0.016) 72%,
+   transparent 100%
+  );
+ --track-playing-indicator: #8c70ff;
+ --track-playing-indicator-shadow:
+  0 0 9px rgba(124, 92, 255, 0.42);
+ --track-playing-title: #ffffff;
+
+ /* Player */
+ --player-seek-track: rgba(255, 255, 255, 0.12);
+ --player-seek-fill: #8568ff;
+ --player-range-track: rgba(255, 255, 255, 0.11);
+ --player-range-thumb: #b2a3ff;
+ --player-range-thumb-hover: #ded8ff;
+ --player-active-contrast: #ffffff;
+ --player-play-bg:
+  linear-gradient(
+   135deg,
+   #9d89ff 0%,
+   #7c5cff 100%
+  );
+ --player-play-hover-bg:
+  linear-gradient(
+   135deg,
+   #aa99ff 0%,
+   #876bff 100%
+  );
+ --player-play-text: #ffffff;
+ --player-play-border: rgba(190, 178, 255, 0.42);
+ --player-play-shadow:
+  0 6px 18px rgba(65, 39, 169, 0.34),
+  0 0 20px rgba(124, 92, 255, 0.12);
+
+ /* Queue */
+ --queue-item-bg: transparent;
+ --queue-item-border: transparent;
+ --queue-item-hover: rgba(255, 255, 255, 0.05);
+ --queue-item-hover-border: rgba(255, 255, 255, 0.055);
+ --queue-active-bg: rgba(124, 92, 255, 0.11);
+ --queue-active-border: rgba(124, 92, 255, 0.18);
+ --queue-active-text: #ffffff;
+
+ /* Grid artwork и центральный Play/Pause */
+ --grid-card-hover: rgba(255, 255, 255, 0.045);
+ --grid-artwork-border: rgba(255, 255, 255, 0.07);
+ --grid-artwork-shadow: 0 8px 26px rgba(0, 0, 0, 0.31);
+ --grid-artwork-hover-overlay: rgba(0, 0, 0, 0.3);
+ --grid-play-bg: #f0eef5;
+ --grid-play-bg-hover: #ffffff;
+ --grid-play-text: #17151e;
+
+ /* Переходы между главными экранами библиотеки */
+ --library-view-transition-exit-duration: 230ms;
+ --library-view-transition-enter-duration: 260ms;
+ --library-view-transition-distance: 66px;
+
+ /* Переход между библиотекой и настройками */
+ --settings-view-transition-duration: 190ms;
+ --settings-view-transition-distance: 44px;
+ --settings-sidebar-transition-duration: 180ms;
+
+ /* Радиусы */
+ --radius-sm: 8px;
+ --radius-md: 12px;
+ --radius-lg: 18px;
+ --radius-full: 9999px;
+
+ /* Цвет модалок */
+ --modal-bg: rgba(13, 13, 21, 0.94);
+
+ /* Settings */
+ --settings-page-bg: #111117;
+ --settings-card-bg: #191920;
+ --settings-card-hover-bg: #1d1d25;
+ --settings-card-border: #292932;
+ --settings-card-hover-border: #373744;
+ --settings-divider: #292930;
+ --settings-control-bg: #22222b;
+ --settings-control-hover-bg: #292934;
+ --settings-control-border: #343440;
+ --settings-control-hover-border: #4a495b;
+ --settings-title-text: #f3f2f7;
+ --settings-label-text: #ecebf2;
+ --settings-description-text: #9b99a8;
+ --settings-muted-text: #757382;
+ --settings-range-track: #353540;
+ --settings-range-fill: #7c5cff;
+ --settings-range-thumb: #ded8ff;
+ --settings-toggle-active-thumb: #ffffff;
+ --settings-sidebar-active-bg: rgba(124, 92, 255, 0.12);
+ --settings-sidebar-active-border: rgba(124, 92, 255, 0.2);
+ --settings-sidebar-group-text: #686675;
+ --settings-sidebar-hover-bg: rgba(255, 255, 255, 0.055);
+ --settings-sidebar-in-view-bg: rgba(124, 92, 255, 0.055);
+ --settings-dropdown-bg: #1c1c24;
+ --settings-danger-bg: rgba(251, 113, 133, 0.065);
+ --settings-danger-hover-bg: rgba(251, 113, 133, 0.14);
+ --settings-danger-border: rgba(251, 113, 133, 0.3);
+ --settings-danger-hover-border: rgba(251, 113, 133, 0.52);
+ --settings-danger-text: #f28b9d;
+ --settings-danger-hover-text: #ffc0ca;
+ --settings-scrollbar-thumb: #3a3947;
+ --settings-scrollbar-hover: #504e60;
+ --settings-card-shadow: 0 12px 34px rgba(0, 0, 0, 0.14);
+ --settings-floating-shadow: 0 18px 42px rgba(0, 0, 0, 0.52);
 
  /* Централизованная шкала слоёв интерфейса */
  --z-content-overlay: 400;
@@ -54,14 +257,480 @@
  --z-elevated-cover-viewer: 1000200;
  --z-fullscreen-modal: 1000040;
  --z-window-controls: 1000001;
- 
 }
 
-html {
-  font-size: var(--ui-font-scale);
+[data-font="outfit"] {
+ --font-primary: var(--font-outfit);
 }
 
-[data-font="outfit"] { --font-primary: var(--font-outfit); }
-[data-font="jakarta"] { --font-primary: var(--font-jakarta); }
-[data-font="system"] { --font-primary: var(--font-system); }
+[data-font="jakarta"] {
+ --font-primary: var(--font-jakarta);
+}
 
+[data-font="system"] {
+ --font-primary: var(--font-system);
+}
+
+/* ==========================================================================
+ ORPHIRA - THEME VALUES FOR SHARED WORKSPACE COMPONENTS
+ Геометрия компонентов остаётся общей, темы меняют только визуальные значения.
+ ========================================================================== */
+
+/* Classic Dark — нейтральный графитовый вариант общей Premium-компоновки. */
+[data-theme="dark"] {
+ --bg-gradient:
+  linear-gradient(
+   145deg,
+   #0a0a0f 0%,
+   #0d0d13 52%,
+   #09090e 100%
+  );
+ --ambient-primary:
+  radial-gradient(
+   circle,
+   rgba(190, 184, 210, 0.055) 0%,
+   rgba(130, 125, 150, 0.018) 42%,
+   transparent 72%
+  );
+ --ambient-secondary:
+  radial-gradient(
+   circle,
+   rgba(124, 92, 255, 0.045) 0%,
+   transparent 68%
+  );
+ --stars-opacity: 0.08;
+ --stars-blend-mode: screen;
+
+ --glass-bg: rgba(255, 255, 255, 0.035);
+ --glass-border: rgba(255, 255, 255, 0.065);
+ --glass-hover: rgba(255, 255, 255, 0.055);
+ --glass-card: rgba(20, 20, 26, 0.9);
+
+ --text-primary: #f2f2f3;
+ --text-secondary: #9a9ca6;
+ --text-muted: #6b6d77;
+
+ --accent-pink: #7c5cff;
+ --accent-cyan: #9b87ff;
+ --accent-purple: #7c5cff;
+ --accent-amber: #b09fff;
+ --accent-gradient: linear-gradient(135deg, #9c88ff 0%, #7c5cff 100%);
+ --accent-glow: rgba(124, 92, 255, 0.3);
+ --accent-cyan-glow: rgba(155, 135, 255, 0.22);
+
+ --titlebar-surface: rgba(10, 10, 15, 0.92);
+ --titlebar-border: rgba(255, 255, 255, 0.045);
+ --sidebar-surface: rgba(12, 12, 17, 0.91);
+ --sidebar-border: rgba(255, 255, 255, 0.045);
+ --main-surface: rgba(20, 20, 26, 0.82);
+ --main-surface-border: rgba(255, 255, 255, 0.055);
+ --queue-surface: rgba(16, 16, 22, 0.96);
+ --player-surface: rgba(20, 20, 26, 0.92);
+
+ --search-surface: #1e1e26;
+ --search-hover: #22222b;
+ --search-focus: #22222b;
+ --search-border: rgba(255, 255, 255, 0.06);
+ --search-hover-border: rgba(255, 255, 255, 0.1);
+ --search-focus-border: rgba(124, 92, 255, 0.58);
+ --search-focus-ring: rgba(124, 92, 255, 0.11);
+ --search-placeholder: #777984;
+
+ --sidebar-active-bg: #eeeeF1;
+ --sidebar-active-border: rgba(255, 255, 255, 0.9);
+ --sidebar-active-text: #17171c;
+ /* Inactive selection on Classic Dark must not reuse the bright white active fill. */
+ --sidebar-selected-idle-bg: rgba(124, 92, 255, 0.055);
+ --sidebar-selected-idle-border: rgba(124, 92, 255, 0.14);
+ --sidebar-playing-bg: rgba(124, 92, 255, 0.09);
+ --sidebar-playing-border: #7c5cff;
+ --sidebar-playing-text: #cfc6ff;
+ --playlist-cover-default-bg: #24242c;
+ --playlist-cover-default-text: #a7a8b0;
+
+ --tabs-bg: #18181f;
+ --tabs-border: rgba(255, 255, 255, 0.045);
+ --tab-text: #8a8b93;
+ --tab-hover-text: #d8d8dd;
+ --tab-hover-bg: rgba(255, 255, 255, 0.04);
+ --tab-active-bg: #eeeeF1;
+ --tab-active-text: #17171c;
+ --tab-active-shadow: 0 2px 7px rgba(0, 0, 0, 0.28);
+
+ --track-header-bg: rgba(13, 13, 19, 0.52);
+ --track-header-border: rgba(255, 255, 255, 0.055);
+ --track-header-text: #6b6d77;
+ --track-row-hover: rgba(255, 255, 255, 0.038);
+ --track-secondary: #9a9ca6;
+ --track-secondary-hover: #b9bac1;
+ --track-muted: #71737d;
+ --track-playing-bg:
+  linear-gradient(
+   90deg,
+   rgba(124, 92, 255, 0.12) 0%,
+   rgba(124, 92, 255, 0.052) 38%,
+   rgba(124, 92, 255, 0.014) 74%,
+   transparent 100%
+  );
+ --track-playing-indicator: #7c5cff;
+ --track-playing-indicator-shadow: 0 0 9px rgba(124, 92, 255, 0.4);
+ --track-playing-title: #ffffff;
+
+ --player-seek-track: rgba(255, 255, 255, 0.11);
+ --player-seek-fill: #7c5cff;
+ --player-range-track: rgba(255, 255, 255, 0.12);
+ --player-range-thumb: #b1a3ff;
+ --player-range-thumb-hover: #d8d1ff;
+ --player-active-contrast: #111116;
+ --player-play-bg: #eeeeF1;
+ --player-play-hover-bg: #ffffff;
+ --player-play-text: #15151a;
+ --player-play-border: rgba(255, 255, 255, 0.9);
+ --player-play-shadow: 0 5px 16px rgba(0, 0, 0, 0.32);
+
+ --queue-item-bg: transparent;
+ --queue-item-border: transparent;
+ --queue-item-hover: rgba(255, 255, 255, 0.045);
+ --queue-item-hover-border: rgba(255, 255, 255, 0.035);
+ --queue-active-bg: rgba(124, 92, 255, 0.1);
+ --queue-active-border: rgba(124, 92, 255, 0.15);
+ --queue-active-text: #ffffff;
+
+ --grid-card-hover: rgba(255, 255, 255, 0.045);
+ --grid-artwork-border: rgba(255, 255, 255, 0.07);
+ --grid-artwork-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+ --grid-artwork-hover-overlay: rgba(0, 0, 0, 0.3);
+ --grid-play-bg: #eeeeF1;
+ --grid-play-bg-hover: #ffffff;
+ --grid-play-text: #15151a;
+
+ --modal-bg: rgba(16, 16, 22, 0.94);
+}
+
+/* Dawn Light — холодная светлая версия той же геометрии. */
+[data-theme="light"] {
+ --bg-gradient:
+  linear-gradient(
+   145deg,
+   #f7f8fb 0%,
+   #f1f3f7 52%,
+   #e9ecf2 100%
+  );
+ --ambient-primary:
+  radial-gradient(
+   circle,
+   rgba(124, 92, 255, 0.1) 0%,
+   rgba(124, 92, 255, 0.025) 42%,
+   transparent 72%
+  );
+ --ambient-secondary:
+  radial-gradient(
+   circle,
+   rgba(86, 103, 160, 0.055) 0%,
+   transparent 70%
+  );
+ --stars-opacity: 0.07;
+ --stars-blend-mode: multiply;
+
+ --glass-bg: rgba(255, 255, 255, 0.68);
+ --glass-border: rgba(15, 23, 42, 0.09);
+ --glass-hover: rgba(15, 23, 42, 0.055);
+ --glass-card: rgba(255, 255, 255, 0.84);
+
+ --text-primary: #17191e;
+ --text-secondary: #606774;
+ --text-muted: #8a909a;
+
+ --accent-pink: #7053e8;
+ --accent-cyan: #7053e8;
+ --accent-purple: #7053e8;
+ --accent-amber: #7053e8;
+ --accent-gradient: linear-gradient(135deg, #8064ef 0%, #6548d7 100%);
+ --accent-glow: rgba(112, 83, 232, 0.18);
+ --accent-cyan-glow: rgba(112, 83, 232, 0.14);
+
+ --titlebar-surface: rgba(247, 248, 251, 0.9);
+ --titlebar-border: rgba(15, 23, 42, 0.075);
+ --sidebar-surface: rgba(247, 248, 251, 0.9);
+ --sidebar-border: rgba(15, 23, 42, 0.08);
+ --main-surface: rgba(255, 255, 255, 0.84);
+ --main-surface-border: rgba(15, 23, 42, 0.09);
+ --queue-surface: rgba(248, 249, 252, 0.95);
+ --player-surface: rgba(249, 250, 252, 0.92);
+
+ --search-surface: rgba(255, 255, 255, 0.86);
+ --search-hover: #ffffff;
+ --search-focus: #ffffff;
+ --search-border: rgba(15, 23, 42, 0.1);
+ --search-hover-border: rgba(15, 23, 42, 0.16);
+ --search-focus-border: rgba(112, 83, 232, 0.5);
+ --search-focus-ring: rgba(112, 83, 232, 0.09);
+ --search-placeholder: #7b818c;
+
+ --sidebar-active-bg: #20232a;
+ --sidebar-active-border: #20232a;
+ --sidebar-active-text: #ffffff;
+ --sidebar-selected-idle-bg: rgba(112, 83, 232, 0.065);
+ --sidebar-selected-idle-border: rgba(112, 83, 232, 0.14);
+ --sidebar-playing-bg: rgba(112, 83, 232, 0.075);
+ --sidebar-playing-border: #7053e8;
+ --sidebar-playing-text: #4f35b8;
+ --playlist-cover-default-bg: #e4e7ed;
+ --playlist-cover-default-text: #555d69;
+
+ --tabs-bg: rgba(15, 23, 42, 0.05);
+ --tabs-border: rgba(15, 23, 42, 0.075);
+ --tab-text: #69717e;
+ --tab-hover-text: #252931;
+ --tab-hover-bg: rgba(15, 23, 42, 0.055);
+ --tab-active-bg: #20232a;
+ --tab-active-text: #ffffff;
+ --tab-active-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+
+ --track-header-bg: rgba(15, 23, 42, 0.025);
+ --track-header-border: rgba(15, 23, 42, 0.085);
+ --track-header-text: #747b87;
+ --track-row-hover: rgba(15, 23, 42, 0.045);
+ --track-secondary: #68707c;
+ --track-secondary-hover: #343942;
+ --track-muted: #7d8490;
+ --track-playing-bg:
+  linear-gradient(
+   90deg,
+   rgba(112, 83, 232, 0.1) 0%,
+   rgba(112, 83, 232, 0.035) 42%,
+   transparent 78%
+  );
+ --track-playing-indicator: #7053e8;
+ --track-playing-indicator-shadow: none;
+ --track-playing-title: #17191e;
+
+ --player-seek-track: rgba(15, 23, 42, 0.14);
+ --player-seek-fill: #7053e8;
+ --player-range-track: rgba(15, 23, 42, 0.13);
+ --player-range-thumb: #7053e8;
+ --player-range-thumb-hover: #573acb;
+ --player-active-contrast: #ffffff;
+ --player-play-bg: #20232a;
+ --player-play-hover-bg: #111318;
+ --player-play-text: #ffffff;
+ --player-play-border: #20232a;
+ --player-play-shadow: 0 5px 14px rgba(15, 23, 42, 0.18);
+
+ --queue-item-bg: transparent;
+ --queue-item-border: transparent;
+ --queue-item-hover: rgba(15, 23, 42, 0.045);
+ --queue-item-hover-border: rgba(15, 23, 42, 0.055);
+ --queue-active-bg: rgba(112, 83, 232, 0.085);
+ --queue-active-border: rgba(112, 83, 232, 0.15);
+ --queue-active-text: #17191e;
+
+ --grid-card-hover: rgba(15, 23, 42, 0.05);
+ --grid-artwork-border: rgba(15, 23, 42, 0.15);
+ --grid-artwork-shadow: 0 8px 24px rgba(15, 23, 42, 0.11);
+ --grid-artwork-hover-overlay: rgba(15, 23, 42, 0.18);
+ --grid-play-bg: #20232a;
+ --grid-play-bg-hover: #111318;
+ --grid-play-text: #ffffff;
+
+ --modal-bg: rgba(255, 255, 255, 0.97);
+
+ --settings-page-bg: #f3f4f6;
+ --settings-card-bg: #ffffff;
+ --settings-card-hover-bg: #fafbfc;
+ --settings-card-border: #dfe2e7;
+ --settings-card-hover-border: #c9ced6;
+ --settings-divider: #e6e8ec;
+ --settings-control-bg: #f5f6f8;
+ --settings-control-hover-bg: #eceef2;
+ --settings-control-border: #d5d9df;
+ --settings-control-hover-border: #b8bec8;
+ --settings-title-text: #17191d;
+ --settings-label-text: #262930;
+ --settings-description-text: #69717e;
+ --settings-muted-text: #858c98;
+ --settings-range-track: #d5d9df;
+ --settings-range-fill: #7053e8;
+ --settings-range-thumb: #ffffff;
+ --settings-toggle-active-thumb: #ffffff;
+ --settings-sidebar-active-bg: rgba(112, 83, 232, 0.1);
+ --settings-sidebar-active-border: rgba(112, 83, 232, 0.16);
+ --settings-sidebar-group-text: #858c98;
+ --settings-sidebar-hover-bg: rgba(15, 23, 42, 0.055);
+ --settings-sidebar-in-view-bg: rgba(112, 83, 232, 0.045);
+ --settings-dropdown-bg: #ffffff;
+ --settings-danger-bg: rgba(190, 24, 93, 0.055);
+ --settings-danger-hover-bg: rgba(190, 24, 93, 0.1);
+ --settings-danger-border: rgba(190, 24, 93, 0.22);
+ --settings-danger-hover-border: rgba(190, 24, 93, 0.4);
+ --settings-danger-text: #be185d;
+ --settings-danger-hover-text: #9d174d;
+ --settings-scrollbar-thumb: #c5cad2;
+ --settings-scrollbar-hover: #aeb5c0;
+ --settings-card-shadow: 0 10px 30px rgba(15, 23, 42, 0.055);
+ --settings-floating-shadow: 0 18px 42px rgba(15, 23, 42, 0.14);
+}
+
+/* Warm Ivory — тёплая светлая версия общей Premium-компоновки. */
+:is([data-theme="warm"], [data-theme="soft"], [data-theme="warm-ivory"]) {
+ --bg-gradient:
+  linear-gradient(
+   145deg,
+   #f7f4ed 0%,
+   #f1ede4 52%,
+   #e8e2d7 100%
+  );
+ --ambient-primary:
+  radial-gradient(
+   circle,
+   rgba(117, 91, 190, 0.075) 0%,
+   rgba(117, 91, 190, 0.018) 42%,
+   transparent 72%
+  );
+ --ambient-secondary:
+  radial-gradient(
+   circle,
+   rgba(145, 112, 70, 0.055) 0%,
+   transparent 68%
+  );
+ --stars-opacity: 0.065;
+ --stars-blend-mode: multiply;
+
+ --glass-bg: rgba(255, 255, 255, 0.58);
+ --glass-border: rgba(68, 64, 60, 0.1);
+ --glass-hover: rgba(68, 64, 60, 0.06);
+ --glass-card: rgba(255, 254, 250, 0.8);
+
+ --text-primary: #292622;
+ --text-secondary: #655f58;
+ --text-muted: #918a80;
+
+ --accent-pink: #7156bd;
+ --accent-cyan: #7156bd;
+ --accent-purple: #7156bd;
+ --accent-amber: #8d6a3e;
+ --accent-gradient: linear-gradient(135deg, #8066c9 0%, #654aa9 100%);
+ --accent-glow: rgba(113, 86, 189, 0.15);
+ --accent-cyan-glow: rgba(113, 86, 189, 0.11);
+
+ --titlebar-surface: rgba(248, 246, 240, 0.9);
+ --titlebar-border: rgba(68, 64, 60, 0.09);
+ --sidebar-surface: rgba(248, 246, 240, 0.9);
+ --sidebar-border: rgba(68, 64, 60, 0.095);
+ --main-surface: rgba(255, 254, 250, 0.84);
+ --main-surface-border: rgba(68, 64, 60, 0.1);
+ --queue-surface: rgba(248, 246, 240, 0.95);
+ --player-surface: rgba(250, 248, 243, 0.92);
+
+ --search-surface: rgba(255, 254, 250, 0.85);
+ --search-hover: #fffefb;
+ --search-focus: #fffefb;
+ --search-border: rgba(68, 64, 60, 0.12);
+ --search-hover-border: rgba(68, 64, 60, 0.19);
+ --search-focus-border: rgba(113, 86, 189, 0.46);
+ --search-focus-ring: rgba(113, 86, 189, 0.08);
+ --search-placeholder: #817a71;
+
+ --sidebar-active-bg: #44403c;
+ --sidebar-active-border: #44403c;
+ --sidebar-active-text: #fffefb;
+ --sidebar-selected-idle-bg: rgba(113, 86, 189, 0.06);
+ --sidebar-selected-idle-border: rgba(113, 86, 189, 0.13);
+ --sidebar-playing-bg: rgba(113, 86, 189, 0.07);
+ --sidebar-playing-border: #7156bd;
+ --sidebar-playing-text: #6045a3;
+ --playlist-cover-default-bg: #e7e2d8;
+ --playlist-cover-default-text: #655f58;
+
+ --tabs-bg: rgba(68, 64, 60, 0.045);
+ --tabs-border: rgba(68, 64, 60, 0.085);
+ --tab-text: #777068;
+ --tab-hover-text: #38332e;
+ --tab-hover-bg: rgba(68, 64, 60, 0.055);
+ --tab-active-bg: #44403c;
+ --tab-active-text: #fffefb;
+ --tab-active-shadow: 0 2px 8px rgba(68, 64, 60, 0.14);
+
+ --track-header-bg: rgba(68, 64, 60, 0.025);
+ --track-header-border: rgba(68, 64, 60, 0.09);
+ --track-header-text: #817a71;
+ --track-row-hover: rgba(68, 64, 60, 0.05);
+ --track-secondary: #736c64;
+ --track-secondary-hover: #46413c;
+ --track-muted: #837c73;
+ --track-playing-bg:
+  linear-gradient(
+   90deg,
+   rgba(113, 86, 189, 0.085) 0%,
+   rgba(113, 86, 189, 0.028) 42%,
+   transparent 78%
+  );
+ --track-playing-indicator: #7156bd;
+ --track-playing-indicator-shadow: none;
+ --track-playing-title: #292622;
+
+ --player-seek-track: rgba(68, 64, 60, 0.15);
+ --player-seek-fill: #7156bd;
+ --player-range-track: rgba(68, 64, 60, 0.14);
+ --player-range-thumb: #7156bd;
+ --player-range-thumb-hover: #594096;
+ --player-active-contrast: #fffefb;
+ --player-play-bg: #44403c;
+ --player-play-hover-bg: #292524;
+ --player-play-text: #fffefb;
+ --player-play-border: #44403c;
+ --player-play-shadow: 0 5px 14px rgba(68, 64, 60, 0.16);
+
+ --queue-item-bg: transparent;
+ --queue-item-border: transparent;
+ --queue-item-hover: rgba(68, 64, 60, 0.05);
+ --queue-item-hover-border: rgba(68, 64, 60, 0.055);
+ --queue-active-bg: rgba(113, 86, 189, 0.075);
+ --queue-active-border: rgba(113, 86, 189, 0.14);
+ --queue-active-text: #292622;
+
+ --grid-card-hover: rgba(68, 64, 60, 0.055);
+ --grid-artwork-border: rgba(68, 64, 60, 0.16);
+ --grid-artwork-shadow: 0 8px 24px rgba(68, 64, 60, 0.11);
+ --grid-artwork-hover-overlay: rgba(28, 25, 23, 0.18);
+ --grid-play-bg: #44403c;
+ --grid-play-bg-hover: #292524;
+ --grid-play-text: #fffefb;
+
+ --modal-bg: rgba(255, 254, 250, 0.97);
+
+ --settings-page-bg: #f3f0e9;
+ --settings-card-bg: #fffdf8;
+ --settings-card-hover-bg: #faf7f0;
+ --settings-card-border: #ddd7cc;
+ --settings-card-hover-border: #c9c1b4;
+ --settings-divider: #e5dfd5;
+ --settings-control-bg: #f7f3eb;
+ --settings-control-hover-bg: #eee8dd;
+ --settings-control-border: #d7d0c4;
+ --settings-control-hover-border: #b9afa1;
+ --settings-title-text: #292622;
+ --settings-label-text: #38332e;
+ --settings-description-text: #716b63;
+ --settings-muted-text: #8d867c;
+ --settings-range-track: #d7d0c5;
+ --settings-range-fill: #7156bd;
+ --settings-range-thumb: #fffdf8;
+ --settings-toggle-active-thumb: #fffdf8;
+ --settings-sidebar-active-bg: rgba(113, 86, 189, 0.09);
+ --settings-sidebar-active-border: rgba(113, 86, 189, 0.14);
+ --settings-sidebar-group-text: #8d867c;
+ --settings-sidebar-hover-bg: rgba(68, 64, 60, 0.055);
+ --settings-sidebar-in-view-bg: rgba(113, 86, 189, 0.04);
+ --settings-dropdown-bg: #fffdf8;
+ --settings-danger-bg: rgba(190, 24, 93, 0.05);
+ --settings-danger-hover-bg: rgba(190, 24, 93, 0.095);
+ --settings-danger-border: rgba(190, 24, 93, 0.2);
+ --settings-danger-hover-border: rgba(190, 24, 93, 0.36);
+ --settings-danger-text: #a83255;
+ --settings-danger-hover-text: #8f2445;
+ --settings-scrollbar-thumb: #c8c0b4;
+ --settings-scrollbar-hover: #afa598;
+ --settings-card-shadow: 0 10px 30px rgba(68, 64, 60, 0.055);
+ --settings-floating-shadow: 0 18px 42px rgba(68, 64, 60, 0.13);
+}

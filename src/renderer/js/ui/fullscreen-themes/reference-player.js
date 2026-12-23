@@ -13,6 +13,7 @@ class ReferenceFullscreenPlayerTheme {
  this.referenceMetaRow = null;
  this.themeClass =
  'fullscreen-theme-reference';
+  this.referenceDragRegion = null;
  this.initialized = false;
  this.paletteRequestToken = 0;
  }
@@ -73,7 +74,36 @@ class ReferenceFullscreenPlayerTheme {
  }
  }
 
+ _createReferenceDragRegion() {
+ if (
+ this.referenceDragRegion &&
+ this.referenceDragRegion.isConnected
+ ) {
+ return;
+ }
 
+ const dragRegion =
+ document.createElement('div');
+
+ dragRegion.className =
+ 'reference-window-drag-region';
+
+ document.body.appendChild(
+ dragRegion
+ );
+
+ this.referenceDragRegion =
+ dragRegion;
+ }
+
+ _removeReferenceDragRegion() {
+ if (
+ this.referenceDragRegion
+ ) {
+ this.referenceDragRegion.remove();
+ this.referenceDragRegion = null;
+ }
+ }
  
   enable() {
     if (!this.overlay) {
@@ -84,10 +114,11 @@ class ReferenceFullscreenPlayerTheme {
       this.ambientContainer.className = 'reference-ambient-container';
       this.overlay.insertBefore(this.ambientContainer, this.overlay.firstChild);
     }
-    this.overlay.classList.add(
-      this.themeClass
-    );
-    this._createReferenceMetadata();
+ this.overlay.classList.add(
+ this.themeClass
+ );
+ this._createReferenceDragRegion();
+ this._createReferenceMetadata();
     this.sync();
   }
 
@@ -96,10 +127,11 @@ class ReferenceFullscreenPlayerTheme {
       return;
     }
     this.paletteRequestToken++;
-    this.overlay.classList.remove(
-      this.themeClass
-    );
-    this._removeReferenceMetadata();
+ this.overlay.classList.remove(
+ this.themeClass
+ );
+ this._removeReferenceDragRegion();
+ this._removeReferenceMetadata();
     this._resetDynamicArtwork();
     this._restoreClassicMetadata();
     if (this.ambientContainer) {

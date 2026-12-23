@@ -17,6 +17,8 @@ class SearchManager {
     this.savedLibraryQuery = ''; // Запомненный запрос Музыки при уходе в Настройки
     this.searchCache = new Map(); // Кэш найденных результатов: Map<queryKey, track[]>
     this.fuzzyTimer = null;
+    this.historyCloseTimer = null;
+    this.historyOpenFrame = 0;
   }
 
   init() {
@@ -95,31 +97,87 @@ class SearchManager {
     });
 
     // Сортировка по колонкам
-    document.querySelectorAll('.sortable').forEach(header => {
-      header.addEventListener('click', (e) => {
-        const field = e.target.dataset.sort || e.target.closest('.sortable')?.dataset?.sort;
-        if (!field) return;
+ document.querySelectorAll(
+ '.tracklist-header .sortable'
+ ).forEach(header => {
+ header.addEventListener(
+ 'click',
+ e => {
+ const field =
+ e.target.dataset.sort ||
+ e.target.closest(
+ '.sortable'
+ )?.dataset?.sort;
 
-        if (window.sortConfig.field === field) {
-          window.sortConfig.asc = !window.sortConfig.asc;
-        } else {
-          window.sortConfig.field = field;
-          window.sortConfig.asc = true;
-        }
+ if (!field) {
+ return;
+ }
 
-        if (Array.isArray(window.state.currentList)) {
-          window.state.currentList.sort((a, b) => {
-            const valA = a[field] || '';
-            const valB = b[field] || '';
-            if (valA < valB) return window.sortConfig.asc ? -1 : 1;
-            if (valA > valB) return window.sortConfig.asc ? 1 : -1;
-            return 0;
-          });
-        }
+ const tracksConfig =
+ window.LibraryViews
+ ?.sortConfig
+ ?.tracks;
 
-        if (window.Tracklist) window.Tracklist.render();
-      });
-    });
+ if (!tracksConfig) {
+ return;
+ }
+
+ if (
+ tracksConfig.field === field
+ ) {
+ tracksConfig.order =
+ tracksConfig.order === 'asc'
+ ? 'desc'
+ : 'asc';
+ } else {
+ tracksConfig.field =
+ field;
+ tracksConfig.order =
+ 'asc';
+ }
+
+ // Поддерживаем старый объект сортировки синхронно с единым состоянием LibraryViews.
+ if (
+ window.sortConfig &&
+ typeof window.sortConfig ===
+ 'object'
+ ) {
+ window.sortConfig.field =
+ field;
+
+ window.sortConfig.asc =
+ tracksConfig.order ===
+ 'asc';
+ }
+
+ if (
+ Array.isArray(
+ window.state.currentList
+ )
+ ) {
+ window.state.currentList =
+ window.LibraryViews
+ .applyTracksSort(
+ window.state.currentList
+ );
+ }
+
+ if (window.Tracklist) {
+ window.Tracklist.render();
+ }
+
+ window.LibraryViews
+ .updateHeaderInfo(
+ window.state.currentList
+ .filter(
+ track =>
+ !track.isSectionHeader
+ )
+ .length
+ );
+ }
+ );
+ });
   }
 
  syncContext() {
@@ -196,6 +254,21 @@ class SearchManager {
  return;
  }
 
+ // Entity surfaces and modal stacks own Escape before workspace navigation.
+ if (window.EntitySurfaceManager?.hasOpenSurfaces()) {
+  return;
+ }
+
+ // VOIDWAVE is a full navigation destination: Escape returns to My Music,
+ // regardless of the previous library search query.
+ if (window.Voidwave?.isVisible) {
+  e.preventDefault();
+  e.stopPropagation();
+  window.Voidwave.deactivate();
+  window.Playlists?.switchNav?.('library', document.getElementById('nav-library'));
+  return;
+ }
+
  const currentQuery =
  this.inputEl
  ? this.inputEl.value
@@ -215,14 +288,6 @@ class SearchManager {
  this.inputEl.blur();
  }
 
- return;
- }
-
- // 2. Entity surfaces маршрутизируются отдельным координатором.
- if (
- window.EntitySurfaceManager
- ?.hasOpenSurfaces()
- ) {
  return;
  }
 
@@ -248,7 +313,7 @@ class SearchManager {
  window.LibraryViews?.currentView ||
  'tracks';
 
- // 4. Настройки закрываются с гарантированным возвратом в Library.
+ // 4. Настройки закрываются тем же единым действием, что и кнопка Settings.
  if (inSettings) {
  e.preventDefault();
  e.stopPropagation();
@@ -260,24 +325,6 @@ class SearchManager {
  window.exitSettings();
  }
 
- if (window.Playlists) {
- const navLibraryEl =
- document.getElementById(
- 'nav-library'
- );
-
- window.Playlists.switchNav(
- 'library',
- navLibraryEl
- );
- }
-
- if (window.LibraryViews) {
- window.LibraryViews.switchView(
- 'tracks'
- );
- }
-
  return;
  }
 
@@ -287,36 +334,39 @@ class SearchManager {
  e.stopPropagation();
 
  if (window.Playlists) {
- const navLibraryEl =
- document.getElementById(
- 'nav-library'
- );
-
  window.Playlists.switchNav(
  'library',
- navLibraryEl
+ document.getElementById('nav-library')
  );
  }
 
- if (window.LibraryViews) {
- window.LibraryViews.switchView(
- 'tracks'
- );
+ // If the user left a non-track library view open before entering a playlist,
+ // finish the navigation with the same animated return to the track list.
+ if (currentLibraryView !== 'tracks' && window.LibraryViews) {
+  const applyTracks = () => window.LibraryViews.switchView('tracks');
+  if (window.LibraryViewTransitions?.switch) {
+   window.LibraryViewTransitions.switch('tracks', applyTracks);
+  } else {
+   applyTracks();
+  }
  }
 
  return;
  }
 
- // 6. Albums / Artists / Folders являются соседними видами Library.
- // Esc из любого из них возвращает в основной список Tracks.
+ // 6. Albums / Artists / Folders are sibling views. Escape returns to Tracks
+ // with the same transition used by a direct tab click.
  if (currentLibraryView !== 'tracks') {
  e.preventDefault();
  e.stopPropagation();
 
  if (window.LibraryViews) {
- window.LibraryViews.switchView(
- 'tracks'
- );
+  const applyTracks = () => window.LibraryViews.switchView('tracks');
+  if (window.LibraryViewTransitions?.switch) {
+   window.LibraryViewTransitions.switch('tracks', applyTracks);
+  } else {
+   applyTracks();
+  }
  }
 
  return;
@@ -409,10 +459,28 @@ class SearchManager {
 
  if (!q) {
  this._showSpinner(false);
+
  window.state.currentList = [
  ...baseList
  ];
+
+ if (
+ window.LibraryViews
+ ?.currentView ===
+ 'tracks' &&
+ typeof window.LibraryViews
+ .applyTracksSort ===
+ 'function'
+ ) {
+ window.state.currentList =
+ window.LibraryViews
+ .applyTracksSort(
+ window.state.currentList
+ );
+ }
+
  this._updateActiveView();
+
  return;
  }
 
@@ -1059,6 +1127,14 @@ class SearchManager {
 
   renderHistoryDropdown() {
     if (!this.dropdownEl) return;
+    if (this.historyCloseTimer) {
+      clearTimeout(this.historyCloseTimer);
+      this.historyCloseTimer = null;
+    }
+    if (this.historyOpenFrame) {
+      cancelAnimationFrame(this.historyOpenFrame);
+      this.historyOpenFrame = 0;
+    }
     const history = this.getHistory();
     if (history.length === 0) {
       this.hideHistoryDropdown();
@@ -1120,13 +1196,33 @@ class SearchManager {
       this.dropdownEl.appendChild(item);
     });
 
-    this.dropdownEl.classList.remove('hidden');
+    this.dropdownEl.classList.remove('hidden', 'is-closing');
+    this.dropdownEl.setAttribute('aria-hidden', 'false');
+    this.historyOpenFrame = requestAnimationFrame(() => {
+      this.historyOpenFrame = 0;
+      if (this.dropdownEl?.isConnected && !this.dropdownEl.classList.contains('hidden')) {
+        this.dropdownEl.classList.add('is-visible');
+      }
+    });
   }
 
   hideHistoryDropdown() {
-    if (this.dropdownEl) {
-      this.dropdownEl.classList.add('hidden');
+    if (!this.dropdownEl || this.dropdownEl.classList.contains('hidden')) return;
+    if (this.historyCloseTimer) clearTimeout(this.historyCloseTimer);
+    if (this.historyOpenFrame) {
+      cancelAnimationFrame(this.historyOpenFrame);
+      this.historyOpenFrame = 0;
     }
+    this.dropdownEl.classList.remove('is-visible');
+    this.dropdownEl.classList.add('is-closing');
+    this.dropdownEl.setAttribute('aria-hidden', 'true');
+    this.historyCloseTimer = setTimeout(() => {
+      this.historyCloseTimer = null;
+      if (!this.dropdownEl?.classList.contains('is-visible')) {
+        this.dropdownEl.classList.add('hidden');
+        this.dropdownEl.classList.remove('is-closing');
+      }
+    }, 190);
   }
 }
 

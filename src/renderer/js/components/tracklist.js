@@ -4,6 +4,137 @@
  */
 
 class TracklistManager {
+
+ getPlayIconMarkup() {
+ return `
+ <svg class="row-cover-icon row-cover-icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+ <path d="M8.65 6.85C8.65 5.72 9.9 5.04 10.84 5.66L18.1 10.47C19.11 11.14 19.11 12.86 18.1 13.53L10.84 18.34C9.9 18.96 8.65 18.28 8.65 17.15V6.85Z"></path>
+ </svg>
+ `;
+ }
+ getPauseIconMarkup() {
+ return `
+ <svg class="row-cover-icon row-cover-icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+ <rect x="7" y="5.5" width="3.7" height="13" rx="1.6"></rect>
+ <rect x="13.3" y="5.5" width="3.7" height="13" rx="1.6"></rect>
+ </svg>
+ `;
+ }
+ isCurrentTrackPlaying(track) {
+ if (
+ !track ||
+ track.id !==
+ window.state?.currentTrackId
+ ) {
+ return false;
+ }
+ return Boolean(
+ window.AudioEngine
+ ?.isActiveAudioPlaying
+ ? window.AudioEngine
+ .isActiveAudioPlaying()
+ : window.AudioEngine
+ ?.isPlaying
+ );
+ }
+ toggleTrackPlayback(track) {
+ if (
+ !track ||
+ !window.State
+ ) {
+ return;
+ }
+ const isCurrentTrack =
+ Boolean(
+ window.state?.currentTrackId &&
+ track.id ===
+ window.state.currentTrackId
+ );
+ if (isCurrentTrack) {
+ const isPlaying =
+ Boolean(
+ window.AudioEngine
+ ?.isActiveAudioPlaying
+ ? window.AudioEngine
+ .isActiveAudioPlaying()
+ : window.AudioEngine
+ ?.isPlaying
+ );
+ if (isPlaying) {
+ window.AudioEngine?.pause();
+ } else {
+ window.AudioEngine?.play();
+ }
+ return;
+ }
+ window.State.playTrackFromBaseContext(
+ track
+ );
+ }
+
+ syncPlaybackState() {
+ if (!this.container) {
+ return;
+ }
+ const currentTrackId =
+ window.state?.currentTrackId ||
+ null;
+ const isAudioPlaying =
+ Boolean(
+ window.AudioEngine
+ ?.isActiveAudioPlaying
+ ? window.AudioEngine
+ .isActiveAudioPlaying()
+ : window.AudioEngine
+ ?.isPlaying
+ );
+ this.container
+ .querySelectorAll(
+ '.track-row'
+ )
+ .forEach(row => {
+ const isCurrentTrack =
+ Boolean(
+ currentTrackId &&
+ row.dataset.id ===
+ currentTrackId
+ );
+ const isPlaying =
+ isCurrentTrack &&
+ isAudioPlaying;
+ row.classList.toggle(
+ 'playing',
+ isCurrentTrack
+ );
+ row.classList.toggle(
+ 'actively-playing',
+ isPlaying
+ );
+ row.classList.toggle(
+ 'paused',
+ isCurrentTrack &&
+ !isPlaying
+ );
+ const control =
+ row.querySelector(
+ '.row-cover-play'
+ );
+ if (!control) {
+ return;
+ }
+ control.classList.toggle(
+ 'is-playing',
+ isPlaying
+ );
+ control.dataset.playbackIcon =
+ isPlaying
+ ? 'pause'
+ : 'play';
+ });
+ }
+
+
+
   init() {
     this.container = document.getElementById('tracklist-body');
     if (!this.container) return;
@@ -24,26 +155,21 @@ class TracklistManager {
  e.target.closest(
  '.track-row'
  );
-
  if (!row) {
  return;
  }
-
  const index =
  parseInt(
  row.dataset.index,
  10
  );
-
  if (Number.isNaN(index)) {
  return;
  }
-
  const track =
  window.state.currentList[
  index
  ];
-
  if (
  !track ||
  track.isSectionHeader ||
@@ -51,25 +177,19 @@ class TracklistManager {
  ) {
  return;
  }
-
- row.classList.remove(
- 'row-activated'
+ const coverControl =
+ e.target.closest(
+ '.row-cover-play'
  );
+ if (coverControl) {
+ e.preventDefault();
+ e.stopPropagation();
 
- void row.offsetWidth;
-
- row.classList.add(
- 'row-activated'
+ this.toggleTrackPlayback(
+ track
  );
-
- setTimeout(
- () => {
- row.classList.remove(
- 'row-activated'
- );
- },
- 400
- );
+ return;
+}
 
  window.State.playTrackFromBaseContext(
  track
@@ -173,8 +293,8 @@ class TracklistManager {
 
     Array.from(container.children).forEach(c => { if (c.id !== 'vs-spacer') container.removeChild(c); });
     const fragment = document.createDocumentFragment();
-    const svgPlaySmall = `<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`;
-    for (let i = start; i <= end; i++) {
+
+     for (let i = start; i <= end; i++) {
       const track = window.state.currentList[i];
       if (!track) continue;
       if (track.isSectionHeader) {
@@ -188,10 +308,16 @@ class TracklistManager {
         fragment.appendChild(headerRow);
         continue;
       }
-      const isPlaying = track.id === window.state.currentTrackId;
-      const row = document.createElement('div');
-      row.className = `track-row ${isPlaying ? 'playing' : ''}`;
-      row.style.position = 'absolute';
+ const isCurrentTrack =
+ track.id === window.state.currentTrackId;
+ const isPlaying =
+ this.isCurrentTrackPlaying(
+ track
+ );
+       const row = document.createElement('div');
+ row.className =
+ `track-row ${isCurrentTrack ? 'playing' : ''} ${isPlaying ? 'actively-playing' : 'paused'}`;
+       row.style.position = 'absolute';
       row.style.top = `${i * window.state.rowHeight}px`;
       row.style.width = '100%';
       row.style.height = `${window.state.rowHeight}px`;
@@ -199,13 +325,47 @@ class TracklistManager {
       row.dataset.id = track.id;
       row.dataset.index = i;
 
-      const coverUrl = track.coverPath ? `media://${encodeURIComponent(track.coverPath)}` : '';
-      const imgHtml = track.coverPath
-        ? `<div class="row-cover" style="background-image: url('${coverUrl}')"></div>`
-        : `<div class="row-cover"><svg class="icon icon-sm" style="margin:8px; opacity:0.5" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg></div>`;
+      const coverUrl =
+        track.coverPath
+          ? `media://${encodeURIComponent(track.coverPath)}`
+          : '';
+
+ const trackCoverPlayIcon = `
+ <button
+ class="row-cover-play ${isPlaying ? 'is-playing' : ''}"
+ type="button"
+ tabindex="-1"
+ data-playback-icon="${isPlaying ? 'pause' : 'play'}"
+ >
+ ${this.getPlayIconMarkup()}
+ ${this.getPauseIconMarkup()}
+ </button>
+ `;
+
+      const imgHtml =
+        track.coverPath
+          ? `
+            <div class="row-cover">
+              <span
+                class="row-cover-art"
+                style="background-image: url('${coverUrl}')"
+              ></span>
+              ${trackCoverPlayIcon}
+            </div>
+          `
+          : `
+            <div class="row-cover row-cover-empty">
+              <span class="row-cover-art row-cover-placeholder">
+                <svg viewBox="0 0 24 24">
+                  <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+                </svg>
+              </span>
+              ${trackCoverPlayIcon}
+            </div>
+          `;
  row.innerHTML = `
- <div class="col-index">${isPlaying ? svgPlaySmall : (i + 1)}</div>
- <div class="col-img">${imgHtml}</div>
+ <div class="col-index">${i + 1}</div>
+   <div class="col-img">${imgHtml}</div>
  <div class="col-title">${window.escapeHTML(track.title)}</div>
  <div class="col-artist">${window.escapeHTML(track.artist)}</div>
  <div class="col-album">${window.escapeHTML(track.album)}</div>

@@ -2,6 +2,12 @@
  * COSMIC PLAYER - FULLSCREEN IN-APP OVERLAY CONTROLLER
  * Модуль выезда пелены полноэкранного режима снизу с автономной анимацией звёзд и караоке-слежением
  */
+const FS_LYRICS_SOURCE_SVGS = {
+  auto: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/><path d="M11.5 3a17 17 0 0 0 0 18M12.5 3a17 17 0 0 1 0 18"/></svg>`,
+  file: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>`,
+  embedded: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>`
+};
+
 class FullscreenPlayerManager {
   constructor() {
     this.isOpen = false;
@@ -29,6 +35,7 @@ class FullscreenPlayerManager {
       this._initFsStars();
       this._bindLyricsUserScroll();
       this._bindCursorAutoHide();
+      this.syncLyricsSourceUI();
     });
   }
 
@@ -176,9 +183,10 @@ class FullscreenPlayerManager {
  document.getElementById('fs-btn-maximize')?.addEventListener('click', () => {
  window.api?.window?.control('maximize');
  });
- document.getElementById('fs-btn-close')?.addEventListener('click', () => {
- this.toggleMode(false);
- });
+document.getElementById('fs-btn-close')?.addEventListener('click', () => {
+    // Передаёт команду закрытия окна Electron с учётом настройки закрытия в трей.
+    window.api?.window?.control('close');
+});
  }
 
   _bindCoverClick() {
@@ -294,6 +302,9 @@ class FullscreenPlayerManager {
     document.getElementById('fs-btn-lyrics-toggle')?.addEventListener('click', () => {
       this.toggleLyrics();
     });
+    document.getElementById('fs-btn-lyrics-source')?.addEventListener('click', () => {
+      this.cycleLyricsSource();
+    });
     const fsVol = document.getElementById('fs-volume');
     const mainVol = document.getElementById('ui-volume');
     if (fsVol && mainVol) {
@@ -310,6 +321,7 @@ class FullscreenPlayerManager {
   _bindKeyboardShortcuts() {
     document.addEventListener('keydown', (e) => {
       if (!this.isOpen) return;
+      if (window.Hotkeys?.initialized && e.key !== 'Escape' && e.code !== 'KeyL') return;
       if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
  
       if (e.key === 'Escape') {
@@ -670,10 +682,58 @@ class FullscreenPlayerManager {
  );
  }
 
- this.syncPlayButton();
- this.syncModeButtons();
- this.syncVolumeUI();
+    this.syncPlayButton();
+    this.syncModeButtons();
+    this.syncVolumeUI();
+    this.syncLyricsSourceUI();
  }
+
+  // Циклическое переключение источника текста: авто -> файл -> вшитый -> авто
+  cycleLyricsSource() {
+    const modes = ['auto', 'file', 'embedded'];
+    const currentMode = window.state?.config?.lyricsSource || 'auto';
+    const nextIndex = (modes.indexOf(currentMode) + 1) % modes.length;
+    const nextMode = modes[nextIndex];
+
+    if (!window.state.config) {
+      window.state.config = {};
+    }
+    window.state.config.lyricsSource = nextMode;
+    window.api?.db?.saveConfig(window.state.config);
+
+    this.syncLyricsSourceUI();
+
+    const toastKey = `lyrics_source_toast_${nextMode}`;
+    const toastText = window.i18n?.t(toastKey) || nextMode;
+    if (window.Toast) {
+      window.Toast.info(toastText);
+    }
+
+    const currentTrack = window.state?.library?.find(t => t.id === window.state?.currentTrackId)
+      || window.state?.playbackList?.find(t => t.id === window.state?.currentTrackId);
+    if (currentTrack && window.Lyrics) {
+      window.Lyrics.parseAndRender(currentTrack);
+    }
+  }
+
+  // Обновление иконки и тултипа кнопки переключения источника текста
+  syncLyricsSourceUI() {
+    const btn = document.getElementById('fs-btn-lyrics-source');
+    if (!btn) return;
+    const currentMode = window.state?.config?.lyricsSource || 'auto';
+    btn.innerHTML = FS_LYRICS_SOURCE_SVGS[currentMode] || FS_LYRICS_SOURCE_SVGS.auto;
+    btn.classList.toggle('source-custom', currentMode !== 'auto');
+
+    // Подсвечиваем активный режим в кастомном окне-подсказке
+    const tooltip = document.getElementById('fs-lyrics-source-tooltip');
+    if (tooltip) {
+      const items = tooltip.querySelectorAll('.fs-ls-tooltip-item');
+      items.forEach(item => {
+        const mode = item.getAttribute('data-source-mode');
+        item.classList.toggle('active', mode === currentMode);
+      });
+    }
+  }
 
   syncPlayButton() {
     const btn = document.getElementById('fs-btn-play-pause');

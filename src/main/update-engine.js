@@ -7,7 +7,10 @@ const {
 } = require('electron-updater');
 const debugEngine =
  require('./debug-engine');
-
+const {
+ writePendingUpdate,
+ cleanupAfterSuccessfulUpdate
+} = require('./update-cache');
 const UPDATE_CHECK_INTERVAL_MS =
  30 * 60 * 1000;
 
@@ -48,6 +51,9 @@ class UpdateEngine {
  this._configureUpdater();
  this._bindUpdaterEvents();
  this._bindIpcHandlers();
+ cleanupAfterSuccessfulUpdate(
+ debugEngine
+ );
 
  if (!app.isPackaged) {
  this.state.status =
@@ -460,6 +466,15 @@ class UpdateEngine {
  'downloaded'
  ) {
  return false;
+ }
+
+ const targetVersion =
+ this.state.availableVersion;
+
+ if (targetVersion) {
+ writePendingUpdate(
+ targetVersion
+ );
  }
 
  debugEngine.addLog(

@@ -13,14 +13,12 @@ class LyricsManager {
       clearTimeout(this.searchTimer);
       this.searchTimer = null;
     }
-
     const setFading = () => {
       const c1 = document.getElementById('lyrics-content');
       const c2 = document.getElementById('fs-lyrics-content');
       if (c1) c1.classList.add('fading');
       if (c2) c2.classList.add('fading');
     };
-
     const showPlaceholder = (textKey, defaultText) => {
       const text = window.i18n?.t(textKey) || defaultText;
       const html = `<div class="lyrics-placeholder"><span>${text}</span></div>`;
@@ -37,12 +35,10 @@ class LyricsManager {
         c2.classList.remove('fading');
       }
     };
-
     let track = typeof trackInput === 'object' && trackInput !== null ? trackInput : null;
     if (!track && window.state?.currentTrackId) {
       track = window.state.library.find(item => item.id === window.state.currentTrackId);
     }
-
     if (!track) {
       window.state.parsedLyrics = [];
       showPlaceholder('lyrics_empty', 'No lyrics found');
@@ -51,14 +47,11 @@ class LyricsManager {
       }
       return;
     }
-
     const requestId = track.id;
     this.activeTrackId = requestId;
     window.state.parsedLyrics = [];
-
     // 1. Мгновенно растворяем текст предыдущей песни
     setFading();
-
     // 2. Таймер 500мс: если загрузка затянулась, плавно показываем "Поиск текста..."
     this.searchTimer = setTimeout(() => {
       if (this.activeTrackId === requestId) {
@@ -66,38 +59,77 @@ class LyricsManager {
       }
     }, 500);
 
+    const sourceMode = window.state?.config?.lyricsSource || 'auto';
+
+    // РЕЖИМ 1: Использовать только отдельный файл из папки трека (.lrc/.txt)
+    if (sourceMode === 'file') {
+      if (window.api?.os?.resolveTrackLyrics) {
+        const fileAsset = await window.api.os.resolveTrackLyrics(track, 'file');
+        if (this.activeTrackId !== requestId) {
+          if (this.searchTimer) { clearTimeout(this.searchTimer); this.searchTimer = null; }
+          return;
+        }
+        if (fileAsset?.content && fileAsset.content.trim()) {
+          if (this.searchTimer) { clearTimeout(this.searchTimer); this.searchTimer = null; }
+          track.lyricsPath = fileAsset.path || track.lyricsPath;
+          this._renderLrcData(fileAsset.content);
+          return;
+        }
+      }
+      if (this.activeTrackId === requestId) {
+        if (this.searchTimer) { clearTimeout(this.searchTimer); this.searchTimer = null; }
+        window.state.parsedLyrics = [];
+        showPlaceholder('lyrics_empty_file', 'No lyric file (.lrc) found in track folder');
+        if (window.FullscreenPlayer) {
+          window.FullscreenPlayer.syncLyrics();
+        }
+      }
+      return;
+    }
+
+    // РЕЖИМ 2: Использовать только текст, вшитый в сам аудиофайл
+    if (sourceMode === 'embedded') {
+      if (window.api?.os?.resolveTrackLyrics) {
+        const embeddedAsset = await window.api.os.resolveTrackLyrics(track, 'embedded');
+        if (this.activeTrackId !== requestId) {
+          if (this.searchTimer) { clearTimeout(this.searchTimer); this.searchTimer = null; }
+          return;
+        }
+        if (embeddedAsset?.content && embeddedAsset.content.trim()) {
+          if (this.searchTimer) { clearTimeout(this.searchTimer); this.searchTimer = null; }
+          this._renderLrcData(embeddedAsset.content);
+          return;
+        }
+      }
+      if (this.activeTrackId === requestId) {
+        if (this.searchTimer) { clearTimeout(this.searchTimer); this.searchTimer = null; }
+        window.state.parsedLyrics = [];
+        showPlaceholder('lyrics_empty_embedded', 'No embedded lyrics found in audio file');
+        if (window.FullscreenPlayer) {
+          window.FullscreenPlayer.syncLyrics();
+        }
+      }
+      return;
+    }
+
+    // РЕЖИМ 3: Автоматический поиск (внешний файл из папки либо поиск в сети LRCLIB)
+    // 1. Проверяем, есть ли рядом на диске файл .lrc
     if (window.api?.os?.resolveTrackLyrics) {
-      const localAsset = await window.api.os.resolveTrackLyrics(track);
+      const externalAsset = await window.api.os.resolveTrackLyrics(track, 'file');
       if (this.activeTrackId !== requestId) {
         if (this.searchTimer) { clearTimeout(this.searchTimer); this.searchTimer = null; }
         return;
       }
-      if (localAsset?.content && localAsset.content.trim()) {
+      if (externalAsset?.content && externalAsset.content.trim()) {
         if (this.searchTimer) { clearTimeout(this.searchTimer); this.searchTimer = null; }
-        track.lyricsPath = localAsset.path || track.lyricsPath;
-        if (localAsset.type === 'downloaded') {
-          track.downloadedLyricsPath = localAsset.path || null;
-        }
-        this._renderLrcData(localAsset.content);
-        if (!localAsset.synced) {
-          this._upgradePlainLyricsInBackground(track, requestId);
-        }
-        return;
-      }
-    } else if (track.lyricsPath) {
-      const data = await window.api.os.readLyrics(track.lyricsPath);
-      if (this.activeTrackId !== requestId) {
-        if (this.searchTimer) { clearTimeout(this.searchTimer); this.searchTimer = null; }
-        return;
-      }
-      if (data && data.trim()) {
-        if (this.searchTimer) { clearTimeout(this.searchTimer); this.searchTimer = null; }
-        this._renderLrcData(data);
+        track.lyricsPath = externalAsset.path || track.lyricsPath;
+        this._renderLrcData(externalAsset.content);
         return;
       }
     }
 
-    if (track.title) {
+    // 2. Если отдельного файла нет — запрашиваем текст из интернета через LRCLIB
+    if (track.title && window.api?.os?.fetchOnlineLyrics) {
       const onlineLrc = await window.api.os.fetchOnlineLyrics(
         track.artist,
         track.title,
@@ -107,29 +139,14 @@ class LyricsManager {
         if (this.searchTimer) { clearTimeout(this.searchTimer); this.searchTimer = null; }
         return;
       }
-      if (onlineLrc && window.api?.os?.resolveTrackLyrics) {
-        const resolvedAsset = await window.api.os.resolveTrackLyrics(track);
-        if (this.activeTrackId !== requestId) {
-          if (this.searchTimer) { clearTimeout(this.searchTimer); this.searchTimer = null; }
-          return;
-        }
-        if (resolvedAsset?.content && resolvedAsset.content.trim()) {
-          if (this.searchTimer) { clearTimeout(this.searchTimer); this.searchTimer = null; }
-          track.lyricsPath = resolvedAsset.path || track.lyricsPath;
-          if (resolvedAsset.type === 'downloaded') {
-            track.downloadedLyricsPath = resolvedAsset.path || null;
-          }
-          this._renderLrcData(resolvedAsset.content);
-          return;
-        }
-      }
-      if (onlineLrc) {
+      if (onlineLrc && onlineLrc.trim()) {
         if (this.searchTimer) { clearTimeout(this.searchTimer); this.searchTimer = null; }
         this._renderLrcData(onlineLrc);
         return;
       }
     }
 
+    // 3. Если в интернете текст не найден — показываем плашку "Текст не найден" и не выводим вшитые теги
     if (this.activeTrackId === requestId) {
       if (this.searchTimer) { clearTimeout(this.searchTimer); this.searchTimer = null; }
       window.state.parsedLyrics = [];

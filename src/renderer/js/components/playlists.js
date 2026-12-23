@@ -5,6 +5,7 @@
 class PlaylistsManager {
   constructor() {
     this.draggedPlId = null;
+    this.playingBarsTimers = new WeakMap();
   }
 
   init() {
@@ -105,10 +106,37 @@ class PlaylistsManager {
 
   /** Переключение разделов левого сайдбара */
   switchNav(target, el) {
+    // Prefer the selected sidebar item over stale persisted state. This keeps
+    // playlist-to-playlist and playlist-to-library transitions consistent.
+    const activeElement = document.querySelector('#sidebar-music-view .nav-item.active, #playlists-container .playlist-item.active');
+    const sourceFromElement = activeElement?.dataset?.id
+      || (activeElement?.id === 'nav-library' ? 'library' : activeElement?.id === 'nav-queue' ? 'queue' : '');
+    const source = String(sourceFromElement || window.state?.activeNav || 'library');
+    const isLibraryOrPlaylist = value => value === 'library' || (value !== 'queue' && Boolean(window.state?.playlists?.some(item => item.id === value)));
+    const shouldAnimate = source !== String(target) && isLibraryOrPlaylist(source) && isLibraryOrPlaylist(String(target));
+    if (shouldAnimate && window.LibraryViewTransitions?.switch) {
+      window.LibraryViewTransitions.switch(`nav:${target}`, () => this._applyNavSwitch(target, el), `nav:${source}`);
+      return;
+    }
+    this._applyNavSwitch(target, el);
+  }
+
+  _applyNavSwitch(target, el) {
     document.querySelectorAll('#sidebar-music-view .nav-item, #sidebar-music-view .playlist-item').forEach(n => n.classList.remove('active'));
     if (el) el.classList.add('active');
-    window.state.activeNav = target;
-     if (window.Search) {
+ window.state.activeNav = target;
+
+ if (
+ window.LibraryViews &&
+ typeof window.LibraryViews
+ ._syncLayoutControl ===
+ 'function'
+ ) {
+ window.LibraryViews
+ ._syncLayoutControl();
+ }
+
+ if (window.Search) {
  window.Search.syncContext();
  }
     if (target === 'library') window.state.currentList = [...window.state.library];
@@ -141,23 +169,65 @@ class PlaylistsManager {
   }
 
   /** Подсветка играющего плейлиста и добавление анимированного эквалайзера (Spotify Style) */
+ _fadeOutPlayingBars(element) {
+   if (!element) return;
+   const existingTimer = this.playingBarsTimers.get(element);
+   if (existingTimer) clearTimeout(existingTimer);
+   element.classList.add('is-fading-out');
+   const timer = setTimeout(() => {
+     if (element.classList.contains('is-fading-out')) element.remove();
+     this.playingBarsTimers.delete(element);
+   }, 280);
+   this.playingBarsTimers.set(element, timer);
+ }
+
  updatePlayingHighlight() {
- document.querySelectorAll('.playing-eq-bars').forEach(el => el.remove());
- document.querySelectorAll('#sidebar-music-view .nav-item, #sidebar-music-view .playlist-item').forEach(n => n.classList.remove('playing-source'));
- const source = window.state.playbackSource;
- let targetEl = null;
- if (source === 'library') targetEl = document.getElementById('nav-library');
- else if (source) targetEl = document.querySelector(`.playlist-item[data-id="${source}"]`);
- if (targetEl) {
- targetEl.classList.add('playing-source');
- const rightContainer = targetEl.querySelector('.playlist-item-right') || targetEl;
- if (!rightContainer.querySelector('.playing-eq-bars')) {
- const eqHtml = document.createElement('div');
- eqHtml.className = 'playing-eq-bars';
- eqHtml.innerHTML = `<span class="bar bar1"></span><span class="bar bar2"></span><span class="bar bar3"></span>`;
- rightContainer.appendChild(eqHtml);
- }
- }
+   const source = String(window.state?.playbackSource || 'library');
+   const engine = window.AudioEngine;
+   const activeAudio = engine?.audioElement;
+   const isPlaying = Boolean(engine?.isPlaying && activeAudio && !activeAudio.paused && !activeAudio.ended);
+
+   let targetEl = null;
+   if (source === 'library') {
+     targetEl = document.getElementById('nav-library');
+   } else if (source === 'queue') {
+     targetEl = document.getElementById('nav-queue');
+   } else if (source && !source.startsWith('album:') && !source.startsWith('artist:') && !source.startsWith('folder:')) {
+     targetEl = Array.from(document.querySelectorAll('.playlist-item')).find(item => item.dataset.id === source) || null;
+   }
+
+   document.querySelectorAll('#sidebar-music-view .nav-item, #sidebar-music-view .playlist-item').forEach(item => {
+     item.classList.toggle('playing-source', Boolean(targetEl && item === targetEl));
+   });
+
+   // Keep the source indicator present while paused, but let the animated bars fade out smoothly.
+   document.querySelectorAll('.playing-eq-bars').forEach(element => {
+     const belongsToCurrentSource = Boolean(targetEl && element.closest('.playlist-item') === targetEl);
+     if (source !== 'library' && source !== 'queue' && isPlaying && belongsToCurrentSource) {
+       const timer = this.playingBarsTimers.get(element);
+       if (timer) clearTimeout(timer);
+       this.playingBarsTimers.delete(element);
+       element.classList.remove('is-fading-out');
+     } else {
+       this._fadeOutPlayingBars(element);
+     }
+   });
+
+   // The full library and queue are neutral navigation sources and do not show animated bars.
+   if (!targetEl || source === 'library' || source === 'queue' || !isPlaying) return;
+   const rightContainer = targetEl.querySelector('.playlist-item-right') || targetEl;
+   let bars = rightContainer.querySelector('.playing-eq-bars');
+   if (!bars) {
+     bars = document.createElement('div');
+     bars.className = 'playing-eq-bars';
+     bars.innerHTML = '<span class="bar bar1"></span><span class="bar bar2"></span><span class="bar bar3"></span>';
+     rightContainer.appendChild(bars);
+   } else {
+     const timer = this.playingBarsTimers.get(bars);
+     if (timer) clearTimeout(timer);
+     this.playingBarsTimers.delete(bars);
+     bars.classList.remove('is-fading-out');
+   }
  }
 
   getPlaylistTracks(plId) {
@@ -227,7 +297,8 @@ class PlaylistsManager {
 
       const titleSpan = document.createElement('span');
       titleSpan.className = 'playlist-item-title';
-      titleSpan.textContent = pl.name;
+      const localizedSmartName = pl.smartGenerated && pl.nameLocaleKey ? (window.i18n?.t?.(pl.nameLocaleKey) || pl.name) : pl.name;
+      titleSpan.textContent = pl.smartGenerated && pl.nameDateSuffix ? `${localizedSmartName} · ${pl.nameDateSuffix}` : localizedSmartName;
 
       leftDiv.appendChild(coverDiv);
       leftDiv.appendChild(titleSpan);

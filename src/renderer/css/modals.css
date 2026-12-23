@@ -181,56 +181,6 @@ input:checked + .toggle-slider:before { transform: translateX(22px); }
   border-left: 3px solid var(--accent-pink);
 }
 
-.eq-modal-content { width: 520px !important; }
-.eq-top-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 24px 0 24px;
-  gap: 15px;
-}
-
-.eq-sliders {
-  padding: 20px 24px 25px 24px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  height: 230px;
-  gap: 8px;
-}
-
-.eq-band-col {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  flex: 1;
-  height: 100%;
-}
-
-.eq-db-badge {
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--accent-cyan);
-  height: 14px;
-}
-
-.eq-slider {
-  writing-mode: vertical-lr !important;
-  direction: rtl !important;
-  width: 16px !important;
-  height: 130px !important;
-  background: transparent !important;
-  outline: none;
-  cursor: pointer;
-}
-
-.eq-freq-label {
-  font-size: 10.5px;
-  font-weight: 600;
-  color: var(--text-muted);
-}
-
 .modal-header .btn-icon,
 .panel-header .btn-icon {
   background: transparent;
@@ -365,84 +315,84 @@ input:checked + .toggle-slider:before { transform: translateX(22px); }
 }
 
 .connected-folders-wrapper {
- margin-top: 12px;
- width: 100%;
+  margin-top: 12px;
+  width: 100%;
 }
 .connected-folders-header {
- font-size: 11.5px;
- font-weight: 700;
- color: var(--accent-pink);
- text-transform: uppercase;
- letter-spacing: 0.8px;
- margin-bottom: 8px;
- display: flex;
- align-items: center;
- gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--accent-pink);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 .connected-folders-list {
- display: flex;
- flex-direction: column;
- gap: 6px;
- max-height: 110px;
- overflow-y: auto;
- padding-right: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 110px;
+  overflow-y: auto;
+  padding-right: 4px;
 }
 .connected-folder-item {
- background: var(--glass-bg);
- border: 1px solid var(--glass-border);
- padding: 6px 10px;
- border-radius: var(--radius-sm);
- font-size: 11px;
- color: var(--text-secondary);
- display: flex;
- align-items: center;
- justify-content: space-between;
- gap: 8px;
- width: 100%;
- box-sizing: border-box;
- transition: background 0.15s ease, border-color 0.15s ease;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  transition: background 0.15s ease, border-color 0.15s ease;
 }
 .connected-folder-item:hover {
- background: var(--glass-hover);
- border-color: rgba(255, 255, 255, 0.2);
- color: var(--text-primary);
+  background: var(--glass-hover);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: var(--text-primary);
 }
 .connected-folder-path {
- flex: 1;
- overflow: hidden;
- text-overflow: ellipsis;
- white-space: nowrap;
- word-break: break-all;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  word-break: break-all;
 }
 .remove-folder-btn {
- width: 20px;
- height: 20px;
- padding: 0;
- margin: 0;
- background: transparent;
- border: none;
- color: var(--text-muted);
- cursor: pointer;
- display: flex;
- align-items: center;
- justify-content: center;
- border-radius: var(--radius-sm);
- flex-shrink: 0;
- transition: color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+  transition: color 0.15s ease, background 0.15s ease, transform 0.15s ease;
 }
 .remove-folder-btn:hover {
- color: var(--danger-color);
- background: rgba(255, 82, 82, 0.15);
- transform: scale(1.1);
+  color: var(--danger-color);
+  background: rgba(255, 82, 82, 0.15);
+  transform: scale(1.1);
 }
 .remove-folder-btn svg {
- width: 14px;
- height: 14px;
- fill: currentColor;
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
 }
 
 /* ==========================================================================
-   COSMIC PLAYER - MASTER STUDIO CONSOLE EQUALIZER
+   ORPHIRA - MASTER STUDIO CONSOLE EQUALIZER
    THEME: NORDIC SLATE & SOFT AMBER
    ========================================================================== */
 .eq-modal-content {
@@ -459,7 +409,7 @@ input:checked + .toggle-slider:before { transform: translateX(22px); }
   gap: 10px;
 }
 
-/* Светодиод PEAK (Смягченный кораллово-розовый вместо кислотно-красного) */
+/* Светодиод PEAK (Смягченный кораллово-розовый) */
 .eq-peak-led {
   font-size: 9px;
   font-weight: 800;
@@ -472,20 +422,21 @@ input:checked + .toggle-slider:before { transform: translateX(22px); }
   transition: all 0.2s ease;
 }
 
-.eq-peak-led.active {
-  background: rgba(251, 113, 133, 0.15); /* Soft Coral */
-  color: #fb7185;
-  border-color: #fb7185;
-  box-shadow: 0 0 10px rgba(251, 113, 133, 0.3);
+.eq-peak-led.active,
+#eq-peak-led.active {
+  background: rgba(251, 113, 133, 0.3) !important;
+  color: #fb7185 !important;
+  border-color: #fb7185 !important;
+  box-shadow: 0 0 12px rgba(251, 113, 133, 0.6) !important;
 }
 
-/* Холст графика Canvas 260px */
+/* Холст графика Canvas 270px */
 .eq-canvas-wrapper {
   position: relative;
   width: 100%;
   height: 270px;
-  background: rgba(5, 7, 12, 0.96); /* Чуть более глубокий темный */
-  border-bottom: 1px solid rgba(139, 155, 180, 0.15); /* Slate border */
+  background: rgba(5, 7, 12, 0.96);
+  border-bottom: 1px solid rgba(139, 155, 180, 0.15);
 }
 
 .eq-canvas {
@@ -515,9 +466,9 @@ input:checked + .toggle-slider:before { transform: translateX(22px); }
 }
 
 .eq-mode-btn:hover {
-  background: rgba(139, 155, 180, 0.15); /* Slate bg */
+  background: rgba(139, 155, 180, 0.15);
   color: #ffffff;
-  border-color: #7ba0c0; /* Slate border */
+  border-color: #7ba0c0;
 }
 
 /* Интерактивный оверлей каналов L / R поверх визуализатора на Canvas */
@@ -615,33 +566,10 @@ input[type="range"].eq-channel-fader::-webkit-slider-thumb {
   width: 200px;
 }
 
-.eq-dropdown-options {
-  display: none;
-  opacity: 0;
-  transform: translateY(-8px) scale(0.95);
-  pointer-events: none;
-  position: absolute;
-  top: calc(100% + 6px) !important;
-  bottom: auto !important;
-  left: 0 !important;
-  width: 220px !important;
-  max-height: 220px !important;
-  overflow-y: auto !important;
-  z-index: 999999 !important;
-  background: rgba(9, 12, 22, 0.96);
-  border: 1px solid rgba(139, 155, 180, 0.15);
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.8) !important;
-  border-radius: var(--radius-md);
-  padding: 6px;
-  transition: opacity 0.18s cubic-bezier(0.05, 1.15, 0.2, 1),
-              transform 0.18s cubic-bezier(0.05, 1.15, 0.2, 1),
-              display 0.18s allow-discrete;
-}
-
 .eq-dropdown-header {
   font-size: 9.5px;
   font-weight: 800;
-  color: rgba(139, 155, 180, 0.7); /* Muted slate */
+  color: rgba(139, 155, 180, 0.7);
   letter-spacing: 1px;
   padding: 6px 12px 2px 12px;
 }
@@ -661,6 +589,7 @@ input[type="range"].eq-channel-fader::-webkit-slider-thumb {
   border: 1px solid rgba(139, 155, 180, 0.2);
   padding: 2px 6px;
   border-radius: var(--radius-md);
+  flex-shrink: 0 !important;
 }
 
 .eq-q-label {
@@ -684,18 +613,23 @@ input[type="range"].eq-channel-fader::-webkit-slider-thumb {
 
 .eq-q-btn.active, .eq-q-btn:hover {
   background: rgba(139, 155, 180, 0.25);
-  color: #d4a373; /* Amber text for active Q */
+  color: #d4a373;
 }
 
 /* Кнопка Bypass */
-.eq-bypass-btn.active-bypass {
-  background: rgba(212, 163, 115, 0.15) !important; /* Soft Amber */
-  color: #d4a373 !important;
-  border-color: #d4a373 !important;
+.eq-bypass-btn {
+  white-space: nowrap !important;
+  min-width: 110px;
+  text-align: center;
+  justify-content: center;
+  flex-shrink: 0 !important;
   transition: none !important;
 }
 
-.eq-bypass-btn {
+.eq-bypass-btn.active-bypass {
+  background: rgba(212, 163, 115, 0.15) !important;
+  color: #d4a373 !important;
+  border-color: #d4a373 !important;
   transition: none !important;
 }
 
@@ -805,7 +739,7 @@ input[type="range"].eq-fader::-webkit-slider-runnable-track {
   border: none !important;
 }
 
-/* Ползунок фейдера (нейтральный стальной цвет по умолчанию) */
+/* Ползунок фейдера */
 input[type="range"].eq-fader::-webkit-slider-thumb {
   -webkit-appearance: none !important;
   appearance: none !important;
@@ -814,144 +748,196 @@ input[type="range"].eq-fader::-webkit-slider-thumb {
   border-radius: 3px !important;
   background: linear-gradient(135deg, #cbd5e1 0%, #94a3b8 100%) !important;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6) !important;
-  border: 1px solid #7ba0c0 !important; /* Окантовка Slate */
+  border: 1px solid #7ba0c0 !important;
   transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease !important;
 }
 
-/* Эффект при наведении/взаимодействии (Янтарный свет) */
+/* Эффект при наведении/взаимодействии */
 input[type="range"].eq-fader:hover::-webkit-slider-thumb,
 input[type="range"].eq-fader:active::-webkit-slider-thumb {
-  background: #d4a373 !important; /* Amber base */
-  border-color: #e2b17a !important; /* Light amber border */
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5), 0 0 8px rgba(212, 163, 115, 0.5) !important; /* Мягкое янтарное свечение */
+  background: #d4a373 !important;
+  border-color: #e2b17a !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5), 0 0 8px rgba(212, 163, 115, 0.5) !important;
   transform: scale(1.15);
 }
 
-/* Преамп фейдер немного выделяется (окантовка янтарная сразу) */
+/* Преамп фейдер */
 input[type="range"].eq-preamp-fader::-webkit-slider-thumb {
   border-color: #d4a373 !important;
 }
 input[type="range"].eq-preamp-fader:hover::-webkit-slider-thumb {
-  background: #7ba0c0 !important; /* Наводится в Slate для контраста */
+  background: #7ba0c0 !important;
   border-color: #92bce2 !important;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5), 0 0 8px rgba(123, 160, 192, 0.5) !important;
 }
 
-/* Кнопка Reset All под новый стиль */
+/* Кнопка Reset All с фиксированной шириной, исключающей смещение соседних элементов */
 #btn-eq-reset {
+  width: 142px !important;
+  min-width: 142px !important;
+  max-width: 142px !important;
+  flex-shrink: 0 !important;
+  box-sizing: border-box !important;
+  white-space: nowrap !important;
+  text-align: center;
+  justify-content: center;
   background: transparent !important;
-  color: rgba(251, 113, 133, 0.8) !important; /* Soft Coral */
+  color: rgba(251, 113, 133, 0.8) !important;
   border: 1px solid rgba(251, 113, 133, 0.3) !important;
   transition: all 0.2s ease !important;
 }
-
 #btn-eq-reset:hover {
   background: rgba(251, 113, 133, 0.15) !important;
   color: #fb7185 !important;
   border-color: #fb7185 !important;
 }
 
+.cosmic-tooltip {
+  z-index: var(--z-tooltip) !important;
+}
+
 /* ==========================================================================
  DETAILED INFO MODAL STYLES (MATCHING DESIGN REFERENCE)
  ========================================================================== */
 .info-modal-content {
- width: 520px !important;
- max-width: 92vw !important;
- max-height: 85vh !important;
- overflow-y: auto !important;
- padding: 24px !important;
+  width: 520px !important;
+  max-width: 92vw !important;
+  max-height: 85vh !important;
+  overflow-y: auto !important;
+  padding: 24px !important;
 }
 
 .info-section {
- margin-bottom: 20px;
+  margin-bottom: 20px;
 }
 
 .info-section:last-child {
- margin-bottom: 0;
+  margin-bottom: 0;
 }
 
 .info-section-title {
- font-size: 15px;
- font-weight: 700;
- color: var(--text-primary);
- margin-bottom: 6px;
- display: flex;
- align-items: center;
- gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .info-section-title.accent {
- color: var(--accent-pink);
+  color: var(--accent-pink);
 }
 
 .info-section-desc {
- font-size: 12.5px;
- color: var(--text-secondary);
- line-height: 1.55;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.55;
 }
 
 .info-card-box {
- background: rgba(14, 18, 30, 0.65);
- border: 1px solid var(--glass-border);
- border-radius: var(--radius-md);
- padding: 16px;
- margin-top: 10px;
- display: flex;
- flex-direction: column;
- gap: 12px;
+  background: rgba(14, 18, 30, 0.65);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .info-card-header {
- font-size: 13px;
- font-weight: 700;
- color: var(--accent-pink);
- margin-bottom: 2px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent-pink);
+  margin-bottom: 2px;
 }
 
 .info-pro-list {
- display: flex;
- flex-direction: column;
- gap: 4px;
- font-size: 12px;
- font-weight: 600;
- margin-bottom: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 6px;
 }
 
 .info-pro-item.green {
- color: #34d399;
+  color: #34d399;
 }
 
 .info-step-list {
- display: flex;
- flex-direction: column;
- gap: 8px;
- font-size: 12.5px;
- color: var(--text-primary);
- line-height: 1.45;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--text-primary);
+  line-height: 1.45;
 }
 
 .external-link {
- color: var(--accent-pink);
- text-decoration: none;
- font-weight: 600;
- cursor: pointer;
- word-break: break-all;
- transition: opacity 0.2s ease;
+  color: var(--accent-pink);
+  text-decoration: none;
+  font-weight: 600;
+  cursor: pointer;
+  word-break: break-all;
+  transition: opacity 0.2s ease;
 }
 
 .external-link:hover {
- opacity: 0.85;
- text-decoration: underline;
+  opacity: 0.85;
+  text-decoration: underline;
 }
 
 /* ==========================================================================
  ORPHIRA - GLOBAL MODAL LAYER PRIORITY
  ========================================================================== */
 .modal-overlay:not(.hidden) {
- z-index: var(--z-modal) !important;
+  z-index: var(--z-modal) !important;
 }
 
 #eq-modal:not(.hidden) {
- z-index: var(--z-modal) !important;
+  z-index: var(--z-modal) !important;
 }
 
+/* ==========================================================================
+ ORPHIRA - EQUALIZER RESET LEVEL LINK
+ ========================================================================== */
+.eq-reset-link-btn {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--eq-link-muted);
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.eq-reset-link-btn:hover {
+  background: var(--eq-link-hover-bg);
+  color: var(--eq-link-color);
+}
+
+.eq-reset-link-btn.active {
+  background: var(--eq-link-active-bg);
+  border-color: var(--eq-link-active-border);
+  color: var(--eq-link-color);
+}
+
+.eq-reset-link-btn:active {
+  transform: scale(0.92);
+}
+
+.eq-reset-link-icon {
+  width: 14px;
+  height: 14px;
+}

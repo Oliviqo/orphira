@@ -111,9 +111,9 @@ class TimelineManager {
     if (this.progressEl) this.progressEl.value = progressVal;
     if (this.fsProgressEl) this.fsProgressEl.value = progressVal;
 
-    // 1. Заполнение полоски (scaleX)
-    if (this.fillEl) this.fillEl.style.transform = `scaleX(${ratio})`;
-    if (this.fsFillEl) this.fsFillEl.style.transform = `scaleX(${ratio})`;
+ // 1. Заполнение полоски реальной шириной сохраняет одинаковое скругление на любом прогрессе.
+ if (this.fillEl) this.fillEl.style.width = pct;
+ if (this.fsFillEl) this.fsFillEl.style.width = pct;
 
     // 2. Идеально скрепленное процентное позиционирование ползунка
     if (this.thumbEl) this.thumbEl.style.left = pct;
@@ -160,13 +160,10 @@ class TimelineManager {
         const seekTime = ratio * dur;
         const formatted = this.formatTime(seekTime);
         const pct = `${(ratio * 100).toFixed(4)}%`;
-
         if (this.timeCurrentEl) this.timeCurrentEl.textContent = formatted;
         if (this.fsTimeCurrentEl) this.fsTimeCurrentEl.textContent = formatted;
-
-        if (this.fillEl) this.fillEl.style.transform = `scaleX(${ratio})`;
-        if (this.fsFillEl) this.fsFillEl.style.transform = `scaleX(${ratio})`;
-
+ if (this.fillEl) this.fillEl.style.width = pct;
+ if (this.fsFillEl) this.fsFillEl.style.width = pct;
         if (this.thumbEl) this.thumbEl.style.left = pct;
         if (this.fsThumbEl) this.fsThumbEl.style.left = pct;
       };

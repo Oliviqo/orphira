@@ -352,7 +352,48 @@ class IpcBridgeManager {
  }
 
  // Медиа-клавиши клавиатуры и трея
- window.api.media.onPlayPause(() => document.getElementById('btn-play-pause')?.click());
+ window.api.media.onPlayPause(async () => {
+ const audioEngine = window.AudioEngine;
+ if (!audioEngine) return;
+
+ const isActuallyPlaying =
+ typeof audioEngine.isActiveAudioPlaying === 'function'
+ ? audioEngine.isActiveAudioPlaying()
+ : Boolean(
+ audioEngine.audioElement &&
+ !audioEngine.audioElement.paused &&
+ !audioEngine.audioElement.ended
+ );
+
+ if (isActuallyPlaying) {
+ audioEngine.pause();
+ } else {
+ await audioEngine.play();
+ }
+
+ const actualState =
+ typeof audioEngine.isActiveAudioPlaying === 'function'
+ ? audioEngine.isActiveAudioPlaying()
+ : Boolean(
+ audioEngine.audioElement &&
+ !audioEngine.audioElement.paused &&
+ !audioEngine.audioElement.ended
+ );
+
+ audioEngine.isPlaying = actualState;
+
+ if (window.api?.media) {
+ window.api.media.syncState(actualState);
+ }
+
+ if (window.MediaSession) {
+ window.MediaSession.setPlaybackState(actualState);
+ }
+
+ if (window.State) {
+ window.State.updatePlayButtonUI();
+ }
+ });
  window.api.media.onNext(() => window.State.playNext());
  window.api.media.onPrev(() => window.State.playPrev());
  if (window.api?.media?.onToggleMute) {
@@ -371,20 +412,6 @@ class IpcBridgeManager {
     if (window.api?.window?.onFullscreenChange) {
       window.api.window.onFullscreenChange((isFS) => {
         document.body.classList.toggle('is-window-fullscreen', isFS);
-      });
-    }
-
-    // Подготовка к уходу ОС в сон: ставим на паузу и сохраняем точную позицию трека
-    if (window.api?.events?.onPowerSuspend) {
-      window.api.events.onPowerSuspend(() => {
-        if (window.AudioEngine) {
-          window.AudioEngine.pause();
-          const audio = window.AudioEngine.audioElement;
-          if (audio && window.state?.config?.lastState) {
-            window.state.config.lastState.currentTime = audio.currentTime;
-            window.api.db.saveConfig(window.state.config);
-          }
-        }
       });
     }
   }

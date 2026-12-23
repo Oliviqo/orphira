@@ -318,6 +318,95 @@ INDEPENDENT THIRD-PARTY SERVICE OR PLUGIN.
 NOTHING IN THIS DOCUMENT EXCLUDES OR LIMITS LIABILITY THAT CANNOT
 LAWFULLY BE EXCLUDED OR LIMITED.
 
+## 16.1 Wikimedia Commons Artist Artwork
+
+Orphira may use MusicBrainz artist identifiers and linked Wikidata
+entities to locate artist images made available through Wikimedia
+Commons.
+
+Requests are made through documented MusicBrainz, Wikidata, and
+Wikimedia interfaces. Orphira identifies itself in network requests
+using its application User-Agent.
+
+Artist images downloaded through this feature are stored separately
+from album artwork in the application's local user-data directory.
+
+Files on Wikimedia Commons may be subject to different copyright and
+license terms. Availability of a file through Wikimedia Commons does
+not mean that all files are governed by the same license.
+
+Where metadata is supplied by Wikimedia Commons, Orphira preserves
+available information associated with the downloaded image, including
+where available:
+
+- source and file page;
+- author or credit information;
+- license name and license URL;
+- usage terms;
+- image description;
+- Wikimedia file metadata;
+- MusicBrainz artist identity;
+- Wikidata entity identity.
+
+The artwork viewer provides access to available source and licensing
+information for downloaded artist artwork.
+
+If Wikimedia does not supply a particular metadata field, Orphira may
+display that field as unavailable. Absence of license metadata must not
+be interpreted as a statement that an image is free of copyright or
+other restrictions.
+
+Users remain responsible for complying with rights and restrictions
+that independently apply to third-party content.
+
+Orphira does not modify the original image file or its embedded metadata.
+
+## 16.2 Wikipedia Artist Biography
+
+Orphira may use MusicBrainz artist identifiers and linked Wikidata
+entities to identify a corresponding Wikipedia article for an artist.
+
+Where available, Orphira may retrieve artist biography text through
+documented MediaWiki interfaces. Orphira may first request the
+Wikipedia language corresponding to the user's selected interface
+language and may fall back to the English-language Wikipedia when a
+corresponding article is unavailable.
+
+Wikipedia article text displayed by this feature is third-party content
+and is not licensed under the Orphira software license. Wikipedia text
+is made available under the applicable Wikimedia content licensing
+terms, including the Creative Commons Attribution-ShareAlike license
+where applicable.
+
+Orphira may persistently cache retrieved biography text in the
+application's local user-data directory in order to:
+
+- avoid unnecessary repeated network requests;
+- improve repeated loading performance;
+- make previously retrieved information available when a network
+  connection is unavailable.
+
+Cached biography records preserve available provenance information,
+including:
+
+- the Wikipedia article title;
+- the Wikipedia article URL;
+- the language of the retrieved article;
+- the applicable license name;
+- a link to the applicable license;
+- linked MusicBrainz and Wikidata identifiers.
+
+The Artist Story interface provides access to the original Wikipedia
+article and the applicable license information.
+
+Persistent caching does not transfer ownership of Wikipedia content to
+Orphira and does not cause such content to become licensed under the
+Orphira software license.
+
+MusicBrainz and Wikidata information used for entity resolution or
+structured factual metadata remains subject to the terms and licensing
+applicable to those respective services and datasets.
+
 ## 17. Contact
 
 Questions regarding Orphira's official third-party service integrations

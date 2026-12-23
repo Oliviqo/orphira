@@ -43,6 +43,8 @@ class Storage {
       theme: 'dark',
       font: 'outfit',
       fontSize: 100, // Масштаб шрифта в % (80 - 120)
+       libraryListItemSize: 45,
+ libraryGridItemMinWidth: 240,
       starsEnabled: true,
       starsCount: 70,
       starsSpeed: 0.3,
@@ -51,8 +53,9 @@ class Storage {
       autoLayoutFix: true,
       language: 'en',
       closeToTray: true,
+      startMaximized: false,
       tooltipsEnabled: true,
- onlineLyricsEnabled: false,
+ onlineLyricsEnabled: true,
  acoustidKey: '',
  crossfadeEnabled: false,
       crossfadeDuration: 2,
@@ -60,6 +63,11 @@ class Storage {
       karaokeFontSize: 28,
  karaokePreset: 'medium',
  fullscreenPlayerTheme: 'reference',
+  libraryViewModes: {
+ albums: 'grid',
+ artists: 'grid',
+ folders: 'grid'
+ },
       libraryPaths: [],
       mainDirectory: null,
       eq: {
@@ -121,16 +129,114 @@ ensureAssetDirectories(
  return defaultData;
  }
  }
- /** Безопасная запись JSON с атомарным сохранением бэкапа */
+ /** Безопасная атомарная запись JSON с сохранением предыдущей рабочей версии */
  _safeWrite(filePath, data) {
- try {
- if (fs.existsSync(filePath)) {
- fs.copyFileSync(filePath, `${filePath}.backup.json`);
- }
- fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf-8');
- } catch (error) {
- log.error(`[Storage] Ошибка записи в ${filePath}`, error);
- }
+  const tempPath =
+   `${filePath}.tmp`;
+  const backupPath =
+   `${filePath}.backup.json`;
+
+  try {
+   const serialized =
+    JSON.stringify(
+     data,
+     null,
+     2
+    );
+
+   if (
+    fs.existsSync(filePath)
+   ) {
+    try {
+     const currentContent =
+      fs.readFileSync(
+       filePath,
+       'utf-8'
+      );
+
+     if (
+      currentContent ===
+       serialized
+     ) {
+      return true;
+     }
+    } catch (readError) {
+     log.warn(
+      `[Storage] Не удалось проверить текущее содержимое ${filePath} перед записью`,
+      readError
+     );
+    }
+   }
+
+   fs.writeFileSync(
+    tempPath,
+    serialized,
+    'utf-8'
+   );
+
+   if (
+    fs.existsSync(filePath)
+   ) {
+    try {
+     fs.copyFileSync(
+      filePath,
+      backupPath
+     );
+    } catch (backupError) {
+     log.warn(
+      `[Storage] Не удалось обновить резервную копию ${backupPath}`,
+      backupError
+     );
+    }
+   }
+
+   try {
+    fs.renameSync(
+     tempPath,
+     filePath
+    );
+   } catch (renameError) {
+    if (
+     process.platform ===
+      'win32' &&
+     fs.existsSync(filePath)
+    ) {
+     fs.unlinkSync(
+      filePath
+     );
+     fs.renameSync(
+      tempPath,
+      filePath
+     );
+    } else {
+     throw renameError;
+    }
+   }
+
+   return true;
+  } catch (error) {
+   log.error(
+    `[Storage] Ошибка записи в ${filePath}`,
+    error
+   );
+
+   try {
+    if (
+     fs.existsSync(tempPath)
+    ) {
+     fs.unlinkSync(
+      tempPath
+     );
+    }
+   } catch (cleanupError) {
+    log.warn(
+     `[Storage] Не удалось удалить временный файл ${tempPath}`,
+     cleanupError
+    );
+   }
+
+   return false;
+  }
  }
  /** Получение конфигурации с гарантийным слиянием недостающих полей */
  getConfig() {

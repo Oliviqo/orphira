@@ -4,7 +4,7 @@
  */
 function showConfirm(title, message, isDanger, callback) {
   const modal = document.getElementById('confirm-modal');
-  if (!modal) return;
+  if (!modal) { if (typeof callback === 'function') callback(false); return; }
   
   document.getElementById('confirm-title').textContent = title;
   document.getElementById('confirm-message').textContent = message;
@@ -160,3 +160,6 @@ function initStars() {
 
   window.createStars();
 }
+// Explicitly expose the shared branded dialog helpers to other renderer modules.
+window.showConfirm = showConfirm;
+window.showPrompt = showPrompt;

@@ -12,6 +12,28 @@ const log = require('electron-log');
 let mainWindow = null;
 let currentThumbarIsPlaying = false; // Память текущего состояния кнопок панели задач Windows
 
+let thumbarRestoreTimer = null; // Отложенное восстановление Thumbar после изменения нативного состояния окна
+
+function scheduleThumbarRestore(delay = 150) {
+ if (process.platform !== 'win32' || !mainWindow || mainWindow.isDestroyed()) {
+ return;
+ }
+
+ if (thumbarRestoreTimer) {
+ clearTimeout(thumbarRestoreTimer);
+ }
+
+ thumbarRestoreTimer = setTimeout(() => {
+ thumbarRestoreTimer = null;
+
+ if (!mainWindow || mainWindow.isDestroyed()) {
+ return;
+ }
+
+ setupThumbarButtons(currentThumbarIsPlaying);
+ }, delay);
+}
+
 /**
  * Создание главного окна приложения BrowserWindow
  * @returns {Electron.BrowserWindow}
@@ -28,14 +50,20 @@ function createWindow() {
  title: APP_NAME,
  frame: false,
  transparent: false,
- backgroundColor: '#1b0a33',
+ backgroundColor: '#020305',
  icon: getAppIcon(),
  webPreferences: {
  nodeIntegration: false,
  contextIsolation: true,
+ backgroundThrottling: false,
  preload: path.join(__dirname, '../preload/preload.js')
  }
  });
+ // The startup preference uses the normal OS maximized state (not F11 fullscreen).
+ // When disabled, the existing saved window size and placement remain unchanged.
+ if (config.startMaximized === true) {
+  mainWindow.maximize();
+ }
  mainWindow.loadFile(path.join(__dirname, '../renderer/index.html'));
 
  // Открытие ВСЕХ внешних ссылок строго в системном браузере по умолчанию
@@ -57,12 +85,32 @@ function createWindow() {
  mainWindow.setResizable(true);
  mainWindow.setMinimumSize(960, 540);
  });
+
+  mainWindow.webContents.on('did-finish-load', () => {
+ scheduleThumbarRestore(200);
+ });
+ 
  mainWindow.on('focus', () => mainWindow.webContents.send('window-focus'));
  mainWindow.on('blur', () => mainWindow.webContents.send('window-blur'));
+
+ mainWindow.on('restore', () => {
+ scheduleThumbarRestore();
+ });
+
+ mainWindow.on('maximize', () => {
+ scheduleThumbarRestore();
+ });
+
+ mainWindow.on('unmaximize', () => {
+ scheduleThumbarRestore();
+ });
+
+ mainWindow.on('minimize', () => {
+ scheduleThumbarRestore(250);
+ });
+
  mainWindow.on('show', () => {
- setTimeout(() => {
- setupThumbarButtons(currentThumbarIsPlaying);
- }, 100);
+ scheduleThumbarRestore(100);
  });
  mainWindow.on('close', (event) => {
  const latestConfig = storage.getConfig();
@@ -70,8 +118,13 @@ function createWindow() {
  event.preventDefault();
  mainWindow.hide();
  } else {
- const bounds = mainWindow.getBounds();
- if (bounds.width >= 960 && bounds.height >= 540) {
+ // getBounds() returns the maximized rectangle while maximized. Persist the
+ // last normal windowed geometry instead, so disabling Start Maximized restores
+ // the user's previous normal size rather than a monitor-sized window.
+ const bounds = (mainWindow.isMaximized?.() || mainWindow.isFullScreen?.())
+  ? mainWindow.getNormalBounds()
+  : mainWindow.getBounds();
+ if (bounds && bounds.width >= 960 && bounds.height >= 540) {
  latestConfig.lastState = latestConfig.lastState || {};
  latestConfig.lastState.width = bounds.width;
  latestConfig.lastState.height = bounds.height;
@@ -81,9 +134,12 @@ function createWindow() {
  });
  mainWindow.on('enter-full-screen', () => {
  mainWindow.webContents.send('window-fullscreen-change', true);
+ scheduleThumbarRestore(250);
  });
+
  mainWindow.on('leave-full-screen', () => {
  mainWindow.webContents.send('window-fullscreen-change', false);
+ scheduleThumbarRestore(250);
  });
  mainWindow.once('ready-to-show', () => {
  setupThumbarButtons(false);

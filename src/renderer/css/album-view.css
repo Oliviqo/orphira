@@ -27,7 +27,10 @@
  --album-accent-rgb: 129, 140, 248;
  --album-accent-text: #ffffff;
  --album-ambient: var(--accent-glow);
-  --album-panel-gap: clamp(6px, 0.55vw, 10px);
+ --album-panel-gap: clamp(6px, 0.55vw, 10px);
+
+ /* Серая обводка обложки */
+ --album-cover-ring: #6b6b6b;
 
  transition:
  opacity 0.16s cubic-bezier(0.16, 1, 0.3, 1),
@@ -40,22 +43,22 @@
 }
 
 .album-ambient-light {
-  position: absolute;
-  top: -8%;
-  left: 4%;
-  width: min(48vw, 720px);
-  height: min(70vh, 720px);
-  border-radius: 50%;
-  background:
-    radial-gradient(
-      circle,
-      var(--album-ambient) 0%,
-      transparent 70%
-    );
-  filter: blur(85px);
-  opacity: 0.92;
-  pointer-events: none;
-  z-index: 0;
+ position: absolute;
+ top: -8%;
+ left: 4%;
+ width: min(48vw, 720px);
+ height: min(70vh, 720px);
+ border-radius: 50%;
+ background:
+  radial-gradient(
+   circle,
+   var(--album-ambient) 0%,
+   transparent 70%
+  );
+ filter: blur(85px);
+ opacity: 0.92;
+ pointer-events: none;
+ z-index: 0;
 }
 
 .album-top-bar {
@@ -83,7 +86,9 @@
  justify-content: center;
  cursor: pointer;
  flex-shrink: 0;
- transition: background 0.2s ease, transform 0.2s ease;
+ transition:
+  background 0.2s ease,
+  transform 0.2s ease;
 }
 
 .album-back-btn:hover {
@@ -188,7 +193,9 @@
  z-index: 5;
  flex: 0 1 auto;
  display: grid;
- grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+ grid-template-columns:
+  minmax(0, 1fr)
+  minmax(0, 2fr);
  gap: clamp(6px, 0.45vw, 9px);
  width: min(90vw, 1480px);
  height: min(68vh, 650px);
@@ -233,6 +240,10 @@
  pointer-events: none;
 }
 
+/* ==========================================================================
+ ALBUM COVER
+ ========================================================================== */
+
 .album-cover-box {
  position: relative;
  z-index: 1;
@@ -241,13 +252,21 @@
  aspect-ratio: 1 / 1;
  align-self: center;
  border-radius: var(--radius-md);
+
+ /* Старая внутренняя рамка отключена */
+ border: 0;
+
  background-size: cover;
  background-position: center;
  background-repeat: no-repeat;
  background-color: var(--glass-border);
+
+ /* Серая внешняя рамка 5px */
  box-shadow:
+  0 0 0 5px var(--album-cover-ring),
   0 18px 45px rgba(0, 0, 0, 0.34),
   0 0 34px rgba(var(--album-color-rgb), 0.10);
+
  margin-bottom: clamp(16px, 2.2vh, 24px);
  flex-shrink: 0;
  overflow: hidden;
@@ -306,7 +325,8 @@
  overflow: hidden;
  backdrop-filter: blur(20px);
  -webkit-backdrop-filter: blur(20px);
- box-shadow: 0 20px 55px rgba(0, 0, 0, 0.14);
+ box-shadow:
+  0 20px 55px rgba(0, 0, 0, 0.14);
 }
 
 .album-tracklist-container {
@@ -432,11 +452,11 @@
 
 @media (max-width: 1250px), (max-height: 680px) {
  #album-overlay {
- padding:
- clamp(15px, 2.7vh, 26px)
- clamp(18px, 2.6vw, 36px)
- clamp(16px, 2.7vh, 28px)
- clamp(18px, 2.6vw, 36px);
+  padding:
+   clamp(15px, 2.7vh, 26px)
+   clamp(18px, 2.6vw, 36px)
+   clamp(16px, 2.7vh, 28px)
+   clamp(18px, 2.6vw, 36px);
  }
 
  .album-top-bar {
@@ -445,7 +465,9 @@
  }
 
  .album-body-grid {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  grid-template-columns:
+   minmax(0, 1fr)
+   minmax(0, 2fr);
   gap: clamp(14px, 1.8vw, 24px);
  }
 
@@ -480,12 +502,14 @@
 
 @media (max-width: 1050px) {
  #album-overlay {
- padding-left: 18px;
- padding-right: 18px;
+  padding-left: 18px;
+  padding-right: 18px;
  }
 
  .album-body-grid {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  grid-template-columns:
+   minmax(0, 1fr)
+   minmax(0, 2fr);
   gap: 14px;
  }
 
@@ -538,8 +562,13 @@
  margin: auto;
  align-self: center;
  display: grid;
- grid-template-columns: minmax(250px, 1fr) minmax(0, 2fr);
- gap: var(--album-panel-gap, clamp(6px, 0.55vw, 10px));
+ grid-template-columns:
+  minmax(250px, 1fr)
+  minmax(0, 2fr);
+ gap: var(
+  --album-panel-gap,
+  clamp(6px, 0.55vw, 10px)
+ );
  align-items: stretch;
  min-width: 0;
  min-height: 0;
@@ -594,7 +623,9 @@
  .album-grid-layout {
   width: min(97vw, 1560px);
   height: min(78vh, 720px);
-  grid-template-columns: minmax(220px, 1fr) minmax(0, 2fr);
+  grid-template-columns:
+   minmax(220px, 1fr)
+   minmax(0, 2fr);
   gap: 6px;
  }
 
@@ -611,7 +642,9 @@
 @media (max-width: 1050px) {
  .album-grid-layout {
   width: 100%;
-  grid-template-columns: minmax(210px, 1fr) minmax(0, 2fr);
+  grid-template-columns:
+   minmax(210px, 1fr)
+   minmax(0, 2fr);
   gap: 5px;
  }
 
@@ -642,8 +675,10 @@
    rgba(var(--album-color-rgb), 0.025) 72%,
    transparent 88%
   );
- border-color: rgba(var(--album-accent-rgb), 0.20);
+ border-color:
+  rgba(var(--album-accent-rgb), 0.20);
 }
+
 #album-overlay.album-has-cover-palette .album-left-panel::before {
  background:
   radial-gradient(
@@ -660,28 +695,31 @@
 }
 
 #album-overlay.album-has-cover-palette .album-ambient-light {
-  top: -22%;
-  left: -8%;
-  width: min(82vw, 1380px);
-  height: min(88vh, 920px);
-  border-radius: 42% 58% 64% 36% / 48% 38% 62% 52%;
-  background:
-    radial-gradient(
-      ellipse at 34% 30%,
-      rgba(var(--album-ambient-rgb), 0.52) 0%,
-      rgba(var(--album-ambient-rgb), 0.32) 20%,
-      rgba(var(--album-ambient-rgb), 0.15) 43%,
-      transparent 72%
-    );
-  filter: blur(78px);
-  opacity: 0.96;
-  transform: translate3d(0, 0, 0);
-  pointer-events: none;
-  z-index: 0;
+ top: -22%;
+ left: -8%;
+ width: min(82vw, 1380px);
+ height: min(88vh, 920px);
+ border-radius:
+  42% 58% 64% 36% /
+  48% 38% 62% 52%;
+ background:
+  radial-gradient(
+   ellipse at 34% 30%,
+   rgba(var(--album-ambient-rgb), 0.52) 0%,
+   rgba(var(--album-ambient-rgb), 0.32) 20%,
+   rgba(var(--album-ambient-rgb), 0.15) 43%,
+   transparent 72%
+  );
+ filter: blur(78px);
+ opacity: 0.96;
+ transform: translate3d(0, 0, 0);
+ pointer-events: none;
+ z-index: 0;
 }
 
 #album-overlay.album-has-cover-palette .album-cover-box {
  box-shadow:
+  0 0 0 5px var(--album-cover-ring),
   0 18px 45px rgba(0, 0, 0, 0.34),
   0 0 50px rgba(var(--album-color-rgb), 0.13);
 }
@@ -697,7 +735,8 @@
 }
 
 #album-overlay.album-has-cover-palette .album-track-row.playing {
- background: rgba(var(--album-accent-rgb), 0.13);
+ background:
+  rgba(var(--album-accent-rgb), 0.13);
 }
 
 #album-overlay.album-has-cover-palette .album-action-btn:hover {
@@ -711,7 +750,13 @@
  color: var(--album-accent-text);
 }
 
-:is([data-theme="warm"], [data-theme="soft"], [data-theme="warm-ivory"]) #album-overlay.album-has-cover-palette .album-left-panel {
+:is(
+ [data-theme="warm"],
+ [data-theme="soft"],
+ [data-theme="warm-ivory"]
+)
+#album-overlay.album-has-cover-palette
+.album-left-panel {
  background:
   linear-gradient(
    145deg,
@@ -720,48 +765,77 @@
    rgba(var(--album-panel-rgb), 0.97) 100%
   ),
   var(--album-panel);
- border-color: rgba(var(--album-accent-rgb), 0.14);
+ border-color:
+  rgba(var(--album-accent-rgb), 0.14);
 }
 
-[data-theme="light"] #album-overlay.album-has-cover-palette .album-ambient-light,
-:is([data-theme="warm"], [data-theme="soft"], [data-theme="warm-ivory"]) #album-overlay.album-has-cover-palette .album-ambient-light {
+[data-theme="light"]
+#album-overlay.album-has-cover-palette
+.album-ambient-light,
+:is(
+ [data-theme="warm"],
+ [data-theme="soft"],
+ [data-theme="warm-ivory"]
+)
+#album-overlay.album-has-cover-palette
+.album-ambient-light {
  opacity: 0.58;
 }
 
 /* ==========================================================================
  ALBUM VIEW - SUBTLE SURFACE DEPTH
- Почти незаметные тени панелей и локальный ambient вокруг обложки
  ========================================================================== */
 
 #album-overlay .album-left-panel,
-#album-overlay.album-has-cover-palette .album-left-panel {
+#album-overlay.album-has-cover-palette
+ .album-left-panel {
  box-shadow:
   0 7px 22px rgba(0, 0, 0, 0.045),
   0 1px 3px rgba(0, 0, 0, 0.025);
 }
 
 #album-overlay .album-right-panel,
-#album-overlay.album-has-cover-palette .album-right-panel {
+#album-overlay.album-has-cover-palette
+ .album-right-panel {
  box-shadow:
   0 7px 22px rgba(0, 0, 0, 0.04),
   0 1px 3px rgba(0, 0, 0, 0.02);
 }
 
+/*
+ В этих правилах рамка тоже сохранена,
+ чтобы промежуточные переопределения её не удаляли.
+ */
 #album-overlay .album-cover-box {
  box-shadow:
+  0 0 0 5px var(--album-cover-ring),
   0 7px 18px rgba(0, 0, 0, 0.09);
 }
 
-#album-overlay.album-has-cover-palette .album-cover-box {
+#album-overlay.album-has-cover-palette
+ .album-cover-box {
  box-shadow:
+  0 0 0 5px var(--album-cover-ring),
   0 7px 18px rgba(0, 0, 0, 0.075),
   0 0 34px rgba(var(--album-color-rgb), 0.075);
 }
 
-[data-theme="light"] #album-overlay .album-left-panel,
-[data-theme="light"] #album-overlay .album-right-panel,
-:is([data-theme="warm"], [data-theme="soft"], [data-theme="warm-ivory"]) #album-overlay .album-left-panel,
-:is([data-theme="warm"], [data-theme="soft"], [data-theme="warm-ivory"]) #album-overlay .album-right-panel {
+[data-theme="light"]
+#album-overlay .album-left-panel,
+[data-theme="light"]
+#album-overlay .album-right-panel,
+:is(
+ [data-theme="warm"],
+ [data-theme="soft"],
+ [data-theme="warm-ivory"]
+)
+#album-overlay .album-left-panel,
+:is(
+ [data-theme="warm"],
+ [data-theme="soft"],
+ [data-theme="warm-ivory"]
+)
+#album-overlay .album-right-panel {
  box-shadow:
   0 7px 22px rgba(30, 41, 59, 0.035),
   0 1px 3px rgba(30, 41, 59, 0.018);
@@ -769,7 +843,6 @@
 
 /* ==========================================================================
  ALBUM VIEW - COVER COLOR FLOW & PLAYING INDICATOR
- Локализуем цвет возле обложки и упрощаем подсветку активного трека
  ========================================================================== */
 
 #album-overlay.album-has-cover-palette .album-left-panel {
@@ -791,7 +864,8 @@
   var(--album-panel);
 }
 
-#album-overlay.album-has-cover-palette .album-left-panel::before {
+#album-overlay.album-has-cover-palette
+ .album-left-panel::before {
  background:
   linear-gradient(
    155deg,
@@ -806,8 +880,10 @@
 }
 
 .album-track-row.playing,
-#album-overlay.album-has-cover-palette .album-track-row.playing {
- background: rgba(var(--album-accent-rgb), 0.035);
+#album-overlay.album-has-cover-palette
+ .album-track-row.playing {
+ background:
+  rgba(var(--album-accent-rgb), 0.035);
 }
 
 .album-track-row.playing::before {
@@ -827,7 +903,9 @@
  color: var(--album-accent);
 }
 
-[data-theme="light"] #album-overlay.album-has-cover-palette .album-left-panel {
+[data-theme="light"]
+#album-overlay.album-has-cover-palette
+.album-left-panel {
  background:
   radial-gradient(
    ellipse 105% 68% at 50% 20%,
@@ -848,72 +926,116 @@
 
 /* ==========================================================================
  ALBUM VIEW - PASTEL COVER TOOLBAR
- Пастельная локальная палитра всех действий альбома
  ========================================================================== */
 
-#album-overlay.album-has-cover-palette .album-actions-group .album-action-btn {
- background: rgba(var(--album-accent-rgb), 0.10);
- border-color: rgba(var(--album-accent-rgb), 0.24);
+#album-overlay.album-has-cover-palette
+.album-actions-group
+.album-action-btn {
+ background:
+  rgba(var(--album-accent-rgb), 0.10);
+ border-color:
+  rgba(var(--album-accent-rgb), 0.24);
  color: var(--album-accent);
 }
 
-#album-overlay.album-has-cover-palette .album-actions-group .album-action-btn:hover {
- background: rgba(var(--album-accent-rgb), 0.18);
- border-color: rgba(var(--album-accent-rgb), 0.42);
+#album-overlay.album-has-cover-palette
+.album-actions-group
+.album-action-btn:hover {
+ background:
+  rgba(var(--album-accent-rgb), 0.18);
+ border-color:
+  rgba(var(--album-accent-rgb), 0.42);
  color: var(--album-accent);
 }
 
-#album-overlay.album-has-cover-palette .album-actions-group .album-action-btn.primary {
+#album-overlay.album-has-cover-palette
+.album-actions-group
+.album-action-btn.primary {
  background: var(--album-accent);
  border-color: var(--album-accent);
  color: var(--album-accent-text);
 }
 
-#album-overlay.album-has-cover-palette .album-actions-group .album-action-btn.primary:hover {
+#album-overlay.album-has-cover-palette
+.album-actions-group
+.album-action-btn.primary:hover {
  background: var(--album-accent);
  border-color: var(--album-accent);
  color: var(--album-accent-text);
  filter: brightness(1.04);
 }
 
-#album-overlay.album-has-cover-palette .album-btn-group {
- background: rgba(var(--album-accent-rgb), 0.08);
- border-color: rgba(var(--album-accent-rgb), 0.22);
+#album-overlay.album-has-cover-palette
+.album-btn-group {
+ background:
+  rgba(var(--album-accent-rgb), 0.08);
+ border-color:
+  rgba(var(--album-accent-rgb), 0.22);
 }
 
-#album-overlay.album-has-cover-palette .album-btn-group .album-action-btn {
+#album-overlay.album-has-cover-palette
+.album-btn-group
+.album-action-btn {
  background: transparent;
- border-right-color: rgba(var(--album-accent-rgb), 0.20);
+ border-right-color:
+  rgba(var(--album-accent-rgb), 0.20);
 }
 
-#album-overlay.album-has-cover-palette .album-btn-group .album-action-btn:hover {
- background: rgba(var(--album-accent-rgb), 0.16);
+#album-overlay.album-has-cover-palette
+.album-btn-group
+.album-action-btn:hover {
+ background:
+  rgba(var(--album-accent-rgb), 0.16);
 }
 
-[data-theme="light"] #album-overlay.album-has-cover-palette .album-actions-group .album-action-btn:not(.primary),
-:is([data-theme="warm"], [data-theme="soft"], [data-theme="warm-ivory"]) #album-overlay.album-has-cover-palette .album-actions-group .album-action-btn:not(.primary) {
- background: rgba(var(--album-accent-rgb), 0.12);
- border-color: rgba(var(--album-accent-rgb), 0.30);
+[data-theme="light"]
+#album-overlay.album-has-cover-palette
+.album-actions-group
+.album-action-btn:not(.primary),
+:is(
+ [data-theme="warm"],
+ [data-theme="soft"],
+ [data-theme="warm-ivory"]
+)
+#album-overlay.album-has-cover-palette
+.album-actions-group
+.album-action-btn:not(.primary) {
+ background:
+  rgba(var(--album-accent-rgb), 0.12);
+ border-color:
+  rgba(var(--album-accent-rgb), 0.30);
 }
 
-[data-theme="light"] #album-overlay.album-has-cover-palette .album-actions-group .album-action-btn:not(.primary):hover,
-:is([data-theme="warm"], [data-theme="soft"], [data-theme="warm-ivory"]) #album-overlay.album-has-cover-palette .album-actions-group .album-action-btn:not(.primary):hover {
- background: rgba(var(--album-accent-rgb), 0.20);
- border-color: rgba(var(--album-accent-rgb), 0.46);
+[data-theme="light"]
+#album-overlay.album-has-cover-palette
+.album-actions-group
+.album-action-btn:not(.primary):hover,
+:is(
+ [data-theme="warm"],
+ [data-theme="soft"],
+ [data-theme="warm-ivory"]
+)
+#album-overlay.album-has-cover-palette
+.album-actions-group
+.album-action-btn:not(.primary):hover {
+ background:
+  rgba(var(--album-accent-rgb), 0.20);
+ border-color:
+  rgba(var(--album-accent-rgb), 0.46);
 }
 
 /* ==========================================================================
  ALBUM VIEW - FAST OPACITY LIFECYCLE
- Быстрое проявление/исчезновение без движения геометрии
  ========================================================================== */
+
 #album-overlay {
  opacity: 0;
  visibility: hidden;
  pointer-events: none;
  transition:
- opacity 0.13s ease,
- visibility 0.13s allow-discrete,
- padding-right 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  opacity 0.13s ease,
+  visibility 0.13s allow-discrete,
+  padding-right 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 #album-overlay.album-open:not(.hidden) {
@@ -930,14 +1052,14 @@
 
 @starting-style {
  #album-overlay.album-open:not(.hidden) {
- opacity: 0;
+  opacity: 0;
  }
 }
 
 /* ==========================================================================
  ALBUM VIEW - SYMMETRIC OVERLAY LIFECYCLE
- Симметричный вход/выход без масштабирования геометрии основного интерфейса
  ========================================================================== */
+
 #album-overlay {
  transform: translate3d(0, 10px, 0);
  opacity: 0;
@@ -945,9 +1067,9 @@
  pointer-events: none;
  will-change: transform, opacity;
  transition:
- transform 0.16s cubic-bezier(0.16, 1, 0.3, 1),
- opacity 0.16s ease,
- visibility 0.16s allow-discrete;
+  transform 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+  opacity 0.16s ease,
+  visibility 0.16s allow-discrete;
 }
 
 #album-overlay.album-opening:not(.hidden) {
@@ -973,22 +1095,28 @@
 
 /* ==========================================================================
  ALBUM VIEW - ANCHORED LEFT EDGE / QUEUE-CONTROLLED RIGHT EDGE
- Левая граница закреплена, Queue сокращает исключительно правую панель
  ========================================================================== */
+
 .album-grid-layout {
  --album-layout-width: min(94vw, 1560px);
- --album-effective-gap: var(--album-panel-gap, 8px);
- --album-left-width: calc(
- (var(--album-layout-width) - var(--album-effective-gap)) / 3
- );
- --album-outer-left: calc(
- (100% - var(--album-layout-width)) / 2
- );
+ --album-effective-gap:
+  var(--album-panel-gap, 8px);
+
+ --album-left-width:
+  calc(
+   (var(--album-layout-width) - var(--album-effective-gap)) / 3
+  );
+
+ --album-outer-left:
+  calc(
+   (100% - var(--album-layout-width)) / 2
+  );
 
  width: var(--album-layout-width);
+
  grid-template-columns:
- var(--album-left-width)
- minmax(0, 1fr);
+  var(--album-left-width)
+  minmax(0, 1fr);
 
  align-self: flex-start;
  margin-top: auto;
@@ -997,53 +1125,46 @@
  margin-right: 0;
 
  transition:
- width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.workspace:has(.queue-panel:not(.hidden)) #album-overlay .album-grid-layout {
- width: calc(
- var(--album-layout-width)
- - max(
- 0px,
- calc(
- 280px
-  + (var(--album-effective-gap) * 2)
-  - ((100% - var(--album-layout-width)) / 2)
- )
- )
- );
- margin-left: var(--album-outer-left);
- margin-right: 0;
+  width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @media (max-width: 1250px), (max-height: 680px) {
  .album-grid-layout {
- --album-layout-width: min(97vw, 1560px);
- --album-effective-gap: 6px;
- --album-left-width: calc(
- (var(--album-layout-width) - var(--album-effective-gap)) / 3
- );
- --album-outer-left: calc(
- (100% - var(--album-layout-width)) / 2
- );
+  --album-layout-width:
+   min(97vw, 1560px);
+
+  --album-effective-gap: 6px;
+
+  --album-left-width:
+   calc(
+    (var(--album-layout-width) - var(--album-effective-gap)) / 3
+   );
+
+  --album-outer-left:
+   calc(
+    (100% - var(--album-layout-width)) / 2
+   );
  }
 }
 
 @media (max-width: 1050px) {
  .album-grid-layout {
- --album-layout-width: 100%;
- --album-effective-gap: 5px;
- --album-left-width: calc(
- (var(--album-layout-width) - var(--album-effective-gap)) / 3
- );
- --album-outer-left: 0px;
+  --album-layout-width: 100%;
+  --album-effective-gap: 5px;
+
+  --album-left-width:
+   calc(
+    (var(--album-layout-width) - var(--album-effective-gap)) / 3
+   );
+
+  --album-outer-left: 0px;
  }
 }
 
 /* ==========================================================================
  ALBUM VIEW - QUEUE ACTION ICONS
- Компактные семантические кнопки Play Next / Add to Queue
  ========================================================================== */
+
 .album-queue-action-btn {
  width: 38px;
  min-width: 38px;
@@ -1058,8 +1179,8 @@
  fill: none !important;
  stroke: currentColor !important;
  transition:
- transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
- opacity 0.18s ease;
+  transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+  opacity 0.18s ease;
 }
 
 .album-queue-action-btn:hover .icon {
@@ -1072,8 +1193,8 @@
 
 /* ==========================================================================
  ALBUM VIEW - BOTTOM ACTION TOOLBAR
- Действия перенесены вниз, панели подняты, сортировка закреплена справа
  ========================================================================== */
+
 .album-grid-layout {
  transform: translateY(-18px);
 }
@@ -1089,7 +1210,9 @@
  justify-content: flex-start;
 }
 
-.album-right-col > .album-actions-group .album-sort-wrapper {
+.album-right-col
+ > .album-actions-group
+ .album-sort-wrapper {
  position: absolute;
  right: 0;
  top: 50%;
@@ -1123,8 +1246,8 @@
 
 /* ==========================================================================
  ALBUM VIEW - VERTICAL METADATA HIERARCHY
- Спокойная вертикальная структура альбома без badge-плашек
  ========================================================================== */
+
 #album-overlay .album-meta-stack {
  gap: 0;
 }
@@ -1158,13 +1281,14 @@
  margin-top: 8px;
  color: var(--text-muted);
  opacity: 0.78;
- font-size: clamp(10.5px, 1.15vh, 12px);
+ font-size:
+  clamp(10.5px, 1.15vh, 12px);
 }
 
 /* ==========================================================================
  ALBUM VIEW - MISSING COVER ACTION
- Локальное действие поиска обложки для релиза без изображения
  ========================================================================== */
+
 .album-find-cover-btn {
  align-self: center;
  display: inline-flex;
@@ -1184,10 +1308,10 @@
  font-weight: 600;
  cursor: pointer;
  transition:
- background 0.18s ease,
- color 0.18s ease,
- border-color 0.18s ease,
- transform 0.18s ease;
+  background 0.18s ease,
+  color 0.18s ease,
+  border-color 0.18s ease,
+  transform 0.18s ease;
 }
 
 .album-find-cover-btn:hover {
@@ -1206,31 +1330,33 @@
 
 /* ==========================================================================
  ALBUM COVER INTERACTION
- Индикация кликабельной обложки внутри Album View
  ========================================================================== */
 
-#album-overlay .album-cover-box:not(.default-cover) {
+#album-overlay
+ .album-cover-box:not(.default-cover) {
  cursor: pointer;
  transition:
- filter 0.2s ease,
- transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
- box-shadow 0.2s ease;
+  filter 0.2s ease,
+  transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+  box-shadow 0.2s ease;
 }
 
-#album-overlay .album-cover-box:not(.default-cover):hover {
+#album-overlay
+ .album-cover-box:not(.default-cover):hover {
  filter: brightness(0.82);
  transform: scale(0.995);
 }
 
-#album-overlay .album-cover-box:not(.default-cover):active {
+#album-overlay
+ .album-cover-box:not(.default-cover):active {
  filter: brightness(0.72);
  transform: scale(0.985);
 }
 
 /* ==========================================================================
  ORPHIRA - ALBUM SINGLETON SURFACE LIFECYCLE
- Фактический z-index назначается EntitySurfaceManager.
  ========================================================================== */
+
 #album-overlay.entity-surface-visible {
  visibility: visible;
 }
@@ -1245,11 +1371,102 @@
 
 /* ==========================================================================
  ORPHIRA - ALBUM ABOVE ACTIVE FULLSCREEN
- EntitySurfaceManager назначает этот режим только для поверхности,
- открытой или поднятой после Fullscreen Player.
  ========================================================================== */
+
 body.entity-surface-elevated
  #album-overlay.entity-surface-visible.entity-over-fullscreen {
  display: flex !important;
  pointer-events: auto !important;
 }
+
+/* ==========================================================================
+ ORPHIRA - ALBUM COVER 2PX GRAY RING
+ Постоянная серая внешняя обводка вокруг обложки альбома.
+ ========================================================================== */
+
+#album-overlay .album-cover-box {
+ border: 0 !important;
+
+ box-shadow:
+  0 0 0 2px #6b6b6b,
+  0 7px 18px rgba(0, 0, 0, 0.09) !important;
+}
+
+#album-overlay.album-has-cover-palette
+ .album-cover-box {
+ border: 0 !important;
+
+ box-shadow:
+  0 0 0 2px #6b6b6b,
+  0 7px 18px rgba(0, 0, 0, 0.075),
+  0 0 34px rgba(var(--album-color-rgb), 0.075) !important;
+}
+
+/* ==========================================================================
+ ALBUM COVER - SPACIOUS LAYOUT
+ ========================================================================== */
+
+#album-overlay .album-grid-layout .album-cover-box {
+ /* Обложка чуть компактнее */
+ width: min(82%, 39vh);
+ max-width: 400px;
+ max-height: 39vh;
+ aspect-ratio: 1 / 1;
+
+ align-self: center;
+
+ /* Воздух вокруг обложки */
+ margin-top: 10px;
+ margin-left: auto;
+ margin-right: auto;
+ margin-bottom: 30px;
+
+ border: 0 !important;
+
+ /* Серая обводка 2px */
+ box-shadow:
+  0 0 0 2px #6b6b6b,
+  0 7px 18px rgba(0, 0, 0, 0.09) !important;
+}
+
+#album-overlay.album-has-cover-palette
+ .album-grid-layout .album-cover-box {
+ box-shadow:
+  0 0 0 2px #6b6b6b,
+  0 7px 18px rgba(0, 0, 0, 0.075),
+  0 0 34px rgba(var(--album-color-rgb), 0.075) !important;
+}
+
+/* Чуть больше пространства для метаданных */
+#album-overlay .album-meta-stack {
+ padding-left: 2px;
+ padding-right: 2px;
+ box-sizing: border-box;
+}
+
+/* Artist → следующий блок */
+#album-overlay .album-artist-text {
+ margin-top: 7px;
+ margin-bottom: 16px;
+}
+
+/* ==========================================================================
+ COMPACT SCREENS
+ ========================================================================== */
+
+@media (max-width: 1250px), (max-height: 680px) {
+ #album-overlay .album-grid-layout .album-cover-box {
+  width: min(82%, 34vh);
+  max-height: 34vh;
+  margin-top: 6px;
+  margin-bottom: 22px;
+ }
+}
+
+/* Скрытие изображения без источника после удаления обложки в viewer */
+.album-cover-viewer-image:not([src]),
+.album-cover-viewer-image[src=""] {
+    opacity: 0;
+    pointer-events: none;
+}
+

@@ -180,6 +180,49 @@ class OrphiraUpdateUI {
  return;
  }
 
+ const aboutCard =
+ aboutGroup.querySelector(
+ '.about-placeholder-card'
+ );
+
+ if (!aboutCard) {
+ return;
+ }
+
+ let updateHeader =
+ aboutGroup.querySelector(
+ '#orphira-update-header'
+ );
+
+ if (!updateHeader) {
+ updateHeader =
+ document.createElement(
+ 'div'
+ );
+
+ updateHeader.id =
+ 'orphira-update-header';
+
+ updateHeader.className =
+ 'settings-group-header orphira-update-header';
+
+ updateHeader.innerHTML = `
+ <span class="settings-group-title">
+ <span data-i18n="update_available_title">${window.escapeHTML(
+ this._translate(
+ 'update_available_title',
+ 'Application Update'
+ )
+ )}</span>
+ </span>
+ `;
+
+ aboutCard.insertAdjacentElement(
+ 'afterend',
+ updateHeader
+ );
+ }
+
  let card =
  aboutGroup.querySelector(
  '#orphira-update-card'
@@ -190,20 +233,34 @@ class OrphiraUpdateUI {
  document.createElement(
  'div'
  );
+
  card.id =
  'orphira-update-card';
+
  card.className =
  'settings-card orphira-update-card';
 
- aboutGroup.insertBefore(
- card,
- aboutGroup.firstChild
+ updateHeader.insertAdjacentElement(
+ 'afterend',
+ card
+ );
+ } else if (
+ card.previousElementSibling !==
+ updateHeader
+ ) {
+ updateHeader.insertAdjacentElement(
+ 'afterend',
+ card
  );
  }
 
  this._renderCardContent(
  card
  );
+
+ if (window.i18n) {
+ window.i18n.updateDOM();
+ }
  }
 
  _renderCardContent(card) {

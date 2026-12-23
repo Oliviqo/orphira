@@ -4,206 +4,201 @@
  */
 class StateManager {
  async init() {
- window.SplashProgress?.setStage(
- 'splash_starting',
- 5
- );
+  window.SplashProgress?.setStage(
+   'splash_starting',
+   5
+  );
+  window.SplashProgress?.setStage(
+   'splash_config',
+   12
+  );
 
- window.SplashProgress?.setStage(
- 'splash_config',
- 12
- );
+  let loadedConfig = null;
 
- let loadedConfig = null;
+  try {
+   loadedConfig =
+    await window.api.db.getConfig();
+  } catch (error) {
+   console.error(
+    '[StateManager] Не удалось загрузить конфигурацию:',
+    error
+   );
+  }
 
- try {
- loadedConfig =
- await window.api.db.getConfig();
- } catch (error) {
- console.error(
- '[StateManager] Не удалось загрузить конфигурацию:',
- error
- );
- }
+  if (
+   !loadedConfig ||
+   typeof loadedConfig !== 'object' ||
+   Array.isArray(loadedConfig)
+  ) {
+   loadedConfig = {
+    lastState: {}
+   };
+  }
+
+  if (
+   !loadedConfig.lastState ||
+   typeof loadedConfig.lastState !== 'object'
+  ) {
+   loadedConfig.lastState = {};
+  }
+
+  window.state.config =
+   loadedConfig;
+
+  this.applyConfig(
+   window.state.config
+  );
+
+  if (window.api?.app?.getIdentity) {
+   try {
+    window.state.appIdentity =
+     await window.api.app.getIdentity();
+    window.state.appVersion =
+     window.state.appIdentity?.version ||
+     '';
+   } catch (error) {
+    console.warn(
+     '[StateManager] Не удалось получить идентичность приложения:',
+     error
+    );
+   }
+  } else if (window.api?.app?.getVersion) {
+   try {
+    window.state.appVersion =
+     await window.api.app.getVersion();
+   } catch (error) {
+    console.warn(
+     '[StateManager] Не удалось получить версию приложения:',
+     error
+    );
+   }
+  }
+
+  window.SplashProgress?.setStage(
+   'splash_library',
+   25
+  );
+
+  try {
+   const library =
+    await window.api.db.getLibrary();
+
+   window.state.library =
+    Array.isArray(library)
+     ? library
+     : [];
+  } catch (error) {
+   console.error(
+    '[StateManager] Не удалось загрузить библиотеку:',
+    error
+   );
+   window.state.library = [];
+  }
+
+  window.SplashProgress?.setStage(
+   'splash_playlists',
+   52
+  );
+
+  try {
+   const playlists =
+    await window.api.db.getPlaylists();
+
+   window.state.playlists =
+    Array.isArray(playlists)
+     ? playlists
+     : [];
+  } catch (error) {
+   console.error(
+    '[StateManager] Не удалось загрузить плейлисты:',
+    error
+   );
+   window.state.playlists = [];
+  }
+
+  window.SplashProgress?.setStage(
+   'splash_interface',
+   62
+  );
+
+  window.state.currentList =
+   [...window.state.library];
+  window.state.playbackList =
+   [...window.state.library];
+  window.state.playbackSource =
+   'library';
+
+  const remember =
+   window.state.config?.rememberQueue ??
+   true;
+  const savedQueue =
+   window.state.config?.lastState?.queue;
+  const savedQueueId =
+   window.state.config?.lastState?.currentQueueId;
+
+  if (
+   remember &&
+   Array.isArray(savedQueue) &&
+   savedQueue.length > 0
+  ) {
+   window.state.queue =
+    savedQueue
+     .map(item => {
+      const targetId =
+       typeof item === 'object' &&
+       item !== null
+        ? item.id
+        : item;
+      const targetQueueId =
+       typeof item === 'object' &&
+       item !== null
+        ? item.queueId
+        : null;
+      const isPlayed =
+       typeof item === 'object' &&
+       item !== null
+        ? Boolean(item.played)
+        : false;
+      const track =
+       window.state.library.find(
+        t => t.id === targetId
+       );
+
+      if (!track) {
+       return null;
+      }
+
+      return {
+       ...track,
+       queueId:
+        targetQueueId ||
+        (
+         'q_' +
+         Math.random()
+          .toString(36)
+          .substring(2, 9) +
+         '_' +
+         Date.now()
+        ),
+       played: isPlayed
+      };
+     })
+     .filter(Boolean);
+
+   window.state.currentQueueId =
+    savedQueueId || null;
+  } else {
+   window.state.queue = [];
+   window.state.currentQueueId = null;
+  }
+
+ const playbackSessionRestored =
+ this.restorePlaybackSession();
 
  if (
- !loadedConfig ||
- typeof loadedConfig !== 'object' ||
- Array.isArray(loadedConfig)
+ window.state.shuffle &&
+ !playbackSessionRestored
  ) {
- loadedConfig = {
- lastState: {}
- };
- }
-
- if (
- !loadedConfig.lastState ||
- typeof loadedConfig.lastState !== 'object'
- ) {
- loadedConfig.lastState = {};
- }
-
- window.state.config =
- loadedConfig;
-
- this.applyConfig(
- window.state.config
- );
-
- if (window.api?.app?.getIdentity) {
- try {
- window.state.appIdentity =
- await window.api.app.getIdentity();
-
- window.state.appVersion =
- window.state.appIdentity?.version ||
- '';
- } catch (error) {
- console.warn(
- '[StateManager] Не удалось получить идентичность приложения:',
- error
- );
- }
- } else if (window.api?.app?.getVersion) {
- try {
- window.state.appVersion =
- await window.api.app.getVersion();
- } catch (error) {
- console.warn(
- '[StateManager] Не удалось получить версию приложения:',
- error
- );
- }
- }
-
- window.SplashProgress?.setStage(
- 'splash_library',
- 25
- );
-
- window.state.library =
- await window.api.db.getLibrary();
-
- if (
- window.api?.shuffleDiagnostics
- ?.writeLibrary
- ) {
- const analyticsLibrary =
- window.state.library.map(
- track => ({
- ...track,
- analyticsArtistCredits:
- window.ArtistIdentity
- ?.getTrackCredits(
- track
- )
- ?.map(
- credit =>
- credit.name
- ) || [
- track.artist ||
- 'Unknown Artist'
- ]
- })
- );
-
- window.api.shuffleDiagnostics
- .writeLibrary(
- analyticsLibrary
- );
-
- }
-
- window.SplashProgress?.setStage(
- 'splash_playlists',
- 52
- );
-
- window.state.playlists =
- await window.api.db.getPlaylists();
-
- window.SplashProgress?.setStage(
- 'splash_interface',
- 62
- );
-
- window.state.currentList =
- [...window.state.library];
-
- window.state.playbackList =
- [...window.state.library];
-
- window.state.playbackSource =
- 'library';
-
- const remember =
- window.state.config?.rememberQueue ??
- true;
-
- const savedQueue =
- window.state.config?.lastState?.queue;
-
- const savedQueueId =
- window.state.config?.lastState?.currentQueueId;
-
- if (
- remember &&
- Array.isArray(savedQueue) &&
- savedQueue.length > 0
- ) {
- window.state.queue =
- savedQueue
- .map(item => {
- const targetId =
- typeof item === 'object' &&
- item !== null
- ? item.id
- : item;
-
- const targetQueueId =
- typeof item === 'object' &&
- item !== null
- ? item.queueId
- : null;
-
- const isPlayed =
- typeof item === 'object' &&
- item !== null
- ? Boolean(item.played)
- : false;
-
- const track =
- window.state.library.find(
- t => t.id === targetId
- );
-
- if (!track) return null;
-
- return {
- ...track,
- queueId:
- targetQueueId ||
- (
- 'q_' +
- Math.random()
- .toString(36)
- .substring(2, 9) +
- '_' +
- Date.now()
- ),
- played: isPlayed
- };
- })
- .filter(Boolean);
-
- window.state.currentQueueId =
- savedQueueId || null;
- } else {
- window.state.queue = [];
- window.state.currentQueueId = null;
- }
-
- if (window.state.shuffle) {
  this.generateShuffledList();
  }
 
@@ -213,44 +208,299 @@ class StateManager {
  );
  }
 
-  saveQueueToConfig() {
-    if (!window.state?.config) return;
-    window.state.config.lastState = window.state.config.lastState || {};
-    const remember = window.state.config?.rememberQueue ?? true;
-    if (remember) {
-      window.state.config.lastState.queue = (window.state.queue || []).map(t => ({
-        id: t.id,
-        queueId: t.queueId,
-        played: Boolean(t.played)
-      })).filter(item => item && item.id);
-      window.state.config.lastState.currentQueueId = window.state.currentQueueId || null;
-    } else {
-      window.state.config.lastState.queue = [];
-      window.state.config.lastState.currentQueueId = null;
-    }
-    window.api.db.saveConfig(window.state.config);
-  }
+  restorePlaybackSession() {
+ const session =
+ window.state?.config
+ ?.lastState
+ ?.playbackSession;
+
+ if (
+ !session ||
+ typeof session !== 'object'
+ ) {
+ return false;
+ }
+
+ const library =
+ Array.isArray(
+ window.state.library
+ )
+ ? window.state.library
+ : [];
+ const byId =
+ new Map(
+ library
+ .filter(track => track?.id)
+ .map(track => [
+ track.id,
+ track
+ ])
+ );
+
+ const resolveIds =
+ ids => (
+ Array.isArray(ids)
+ ? ids
+ .map(id => byId.get(id))
+ .filter(Boolean)
+ : []
+ );
+
+ let playbackList =
+ resolveIds(
+ session.playbackTrackIds
+ );
+
+ if (
+ playbackList.length === 0
+ ) {
+ playbackList =
+ [...library];
+ }
+
+ window.state.playbackSource =
+ session.playbackSource ||
+ 'library';
+ window.state.playbackList =
+ playbackList;
+
+ const currentTrackId =
+ window.state.config
+ ?.lastState
+ ?.trackId ||
+ session.currentTrackId ||
+ null;
+ const currentPlaybackIndex =
+ currentTrackId
+ ? playbackList.findIndex(
+ track =>
+ track.id ===
+ currentTrackId
+ )
+ : -1;
+
+ window.state.playbackIndex =
+ currentPlaybackIndex !== -1
+ ? currentPlaybackIndex
+ : (
+ Number.isInteger(
+ session.playbackIndex
+ ) &&
+ session.playbackIndex >= 0 &&
+ session.playbackIndex <
+ playbackList.length
+ ? session.playbackIndex
+ : -1
+ );
+
+ const shuffledList =
+ resolveIds(
+ session.shuffledTrackIds
+ );
+
+ if (
+ window.state.shuffle &&
+ shuffledList.length > 0
+ ) {
+ window.state.playbackShuffledList =
+ shuffledList;
+
+ const currentShuffleIndex =
+ currentTrackId
+ ? shuffledList.findIndex(
+ track =>
+ track.id ===
+ currentTrackId
+ )
+ : -1;
+
+ window.state.playbackShuffledIndex =
+ currentShuffleIndex !== -1
+ ? currentShuffleIndex
+ : (
+ Number.isInteger(
+ session.playbackShuffledIndex
+ ) &&
+ session.playbackShuffledIndex >= 0 &&
+ session.playbackShuffledIndex <
+ shuffledList.length
+ ? session.playbackShuffledIndex
+ : 0
+ );
+ } else {
+ window.state.playbackShuffledList =
+ [];
+ window.state.playbackShuffledIndex =
+ -1;
+ }
+
+ if (
+ window.PlaybackContext &&
+ typeof window.PlaybackContext.restore ===
+ 'function'
+ ) {
+ window.PlaybackContext.restore(
+ session.temporaryContext
+ );
+ }
+
+ return true;
+ }
+
+ savePlaybackSession() {
+ if (!window.state?.config) {
+ return;
+ }
+
+ window.state.config.lastState =
+ window.state.config.lastState ||
+ {};
+
+ const toIds =
+ list => (
+ Array.isArray(list)
+ ? list
+ .map(track => track?.id)
+ .filter(Boolean)
+ : []
+ );
+
+ window.state.config.lastState
+ .playbackSession = {
+ playbackSource:
+ window.state.playbackSource ||
+ 'library',
+ playbackTrackIds:
+ toIds(
+ window.state.playbackList
+ ),
+ playbackIndex:
+ Number.isInteger(
+ window.state.playbackIndex
+ )
+ ? window.state.playbackIndex
+ : -1,
+ currentTrackId:
+ window.state.currentTrackId ||
+ null,
+ shuffledTrackIds:
+ toIds(
+ window.state.playbackShuffledList
+ ),
+ playbackShuffledIndex:
+ Number.isInteger(
+ window.state.playbackShuffledIndex
+ )
+ ? window.state.playbackShuffledIndex
+ : -1,
+ temporaryContext:
+ window.PlaybackContext &&
+ typeof window.PlaybackContext.serialize ===
+ 'function'
+ ? window.PlaybackContext.serialize()
+ : null
+ };
+ }
+
+ saveQueueToConfig() {
+ if (!window.state?.config) return;
+
+ window.state.config.lastState =
+ window.state.config.lastState ||
+ {};
+
+ this.savePlaybackSession();
+
+ const remember =
+ window.state.config?.rememberQueue ??
+ true;
+
+ if (remember) {
+ window.state.config.lastState.queue =
+ (window.state.queue || [])
+ .map(
+ t => ({
+ id: t.id,
+ queueId: t.queueId,
+ played:
+ Boolean(t.played)
+ })
+ )
+ .filter(
+ item =>
+ item &&
+ item.id
+ );
+
+ window.state.config.lastState.currentQueueId =
+ window.state.currentQueueId ||
+ null;
+ } else {
+ window.state.config.lastState.queue =
+ [];
+ window.state.config.lastState.currentQueueId =
+ null;
+ }
+
+ window.api.db.saveConfig(
+ window.state.config
+ );
+ }
  
-  applyConfig(config) {
-    document.documentElement.setAttribute('data-theme', config.theme || 'dark');
-    window.applyFont(config.font || 'outfit');
-    if (config.fontSize) {
-      document.documentElement.style.zoom = `${config.fontSize / 100}`;
-    }
-    const savedSpeed = config.lastState?.playbackRate ?? 1.0;
-    const speedInput = document.getElementById('ui-speed');
-    const speedBtn = document.getElementById('btn-speed-text');
-    if (speedInput) speedInput.value = savedSpeed;
-    if (speedBtn) speedBtn.textContent = `${savedSpeed.toFixed(2).replace(/\.00$/, '.0')}x`;
-    if (window.AudioEngine) window.AudioEngine.setPlaybackRate(savedSpeed);
-    const vol = config.lastState?.volume ?? 50;
-    const volInput = document.getElementById('ui-volume');
-    if (volInput) volInput.value = vol;
-    if (window.AudioEngine) window.AudioEngine.setVolume(vol / 100);
-    window.state.shuffle = config.lastState?.shuffle || false;
-    window.state.repeat = config.lastState?.repeat || 0;
-    this.updateModeUI();
-  }
+ applyConfig(config) {
+document.documentElement.setAttribute('data-theme', config.theme || 'cosmic');
+
+window.applyFont(config.font || 'outfit');
+
+ // Размеры библиотеки применяются до появления основного интерфейса.
+ if (window.LibrarySizing) {
+ window.LibrarySizing.applyConfig(
+ config
+ );
+ }
+
+ const savedSpeed = config.lastState?.playbackRate ?? 1.0;
+ const speedInput = document.getElementById('ui-speed');
+ const speedBtn = document.getElementById('btn-speed-text');
+
+ if (speedInput) {
+ speedInput.value = savedSpeed;
+ }
+
+ if (speedBtn) {
+ speedBtn.textContent = `${savedSpeed.toFixed(2).replace(/\.00$/, '.0')}x`;
+ }
+
+ if (window.AudioEngine) {
+ window.AudioEngine.setPlaybackRate(
+ savedSpeed
+ );
+ }
+
+ const vol = config.lastState?.volume ?? 50;
+ const volInput = document.getElementById('ui-volume');
+
+ if (volInput) {
+ volInput.value = vol;
+ }
+
+ if (window.AudioEngine) {
+ window.AudioEngine.setVolume(
+ vol / 100
+ );
+ }
+
+ window.state.shuffle =
+ config.lastState?.shuffle ||
+ false;
+
+ window.state.repeat =
+ config.lastState?.repeat ||
+ 0;
+
+ this.updateModeUI();
+ }
+ 
  // Инициализация отображения кнопок Shuffle и Repeat
  updateModeUI() {
  if (window.FullscreenPlayer && typeof window.FullscreenPlayer.syncModeButtons === 'function') {
@@ -439,6 +689,11 @@ class StateManager {
 
     // Очередь полностью воспроизведена -> выход из очереди в основной список (playbackList)
     window.state.currentQueueId = null;
+
+    // When the user queue is empty, VOIDWAVE supplies the next local track.
+    if (window.Voidwave?.shouldHandleNext?.()) {
+      return window.Voidwave.playNext();
+    }
 
  if (
  window.PlaybackContext
@@ -691,6 +946,11 @@ class StateManager {
  ? String(newSourceId)
  : '';
 
+ // A manually selected library, playlist, album or folder source ends the active VOIDWAVE session.
+ if (normalizedSourceId) {
+   window.Voidwave?.notifyExternalPlayback?.(normalizedSourceId);
+ }
+
  const isTemporarySource =
  normalizedSourceId.startsWith(
  'album:'
@@ -792,6 +1052,7 @@ class StateManager {
     window.state.currentIndex = window.state.currentList.findIndex(t => t.id === track.id);
     window.state.currentTrackId = track.id;
     window.state.currentQueueId = isFromQueue ? (track.queueId || null) : null;
+    window.PlaybackSourceBanner?.sync?.();
     // Сохранение положения в колоде Shuffle
     if (window.state.shuffle && !isFromQueue) {
       if (!window.state.playbackShuffledList || window.state.playbackShuffledList.length === 0) {
@@ -816,9 +1077,18 @@ class StateManager {
       await window.AudioEngine.loadTrack(track.path, true, useCrossfade);
     }
  this.loadTrackToUI(track, true);
- if (window.Tracklist) window.Tracklist.render();
+ if (
+ window.Tracklist &&
+ typeof window.Tracklist
+ .syncPlaybackState ===
+ 'function'
+ ) {
+ window.Tracklist
+ .syncPlaybackState();
+ }
  if (window.QueuePanel) window.QueuePanel.update();
  if (window.AlbumView) window.AlbumView.syncPlayingState();
+ window.PlaybackSourceBanner?.sync?.();
 
  if (
  window.ArtistView &&
@@ -863,6 +1133,11 @@ class StateManager {
           return this.playTrack(targetTrack);
         }
       }
+    }
+
+    // Previous/next navigation inside VOIDWAVE must follow its local stream history.
+    if (window.Voidwave?.shouldHandleNext?.()) {
+      return window.Voidwave.playPrev();
     }
 
     // 2. Обычный режим воспроизведения (колода Shuffle или стандартный список)
@@ -1028,6 +1303,24 @@ class StateManager {
     if (window.QueuePanel) {
       window.QueuePanel.update();
     }
+
+ if (
+ window.AlbumPlaybackState
+ ) {
+ window.AlbumPlaybackState
+ .syncAll();
+ }
+
+ if (
+ window.Tracklist &&
+ typeof window.Tracklist
+ .syncPlaybackState ===
+ 'function'
+ ) {
+ window.Tracklist
+ .syncPlaybackState();
+ }
+
     const btnPlay = document.getElementById('btn-play-pause');
     if (!btnPlay) return;
     const isPlaying = window.AudioEngine?.isPlaying;
@@ -1037,6 +1330,7 @@ class StateManager {
       document.body.classList.add('is-paused-state');
     }
     btnPlay.classList.toggle('is-playing', !!isPlaying);
+    window.Playlists?.updatePlayingHighlight?.();
   }
 }
 window.State = new StateManager();

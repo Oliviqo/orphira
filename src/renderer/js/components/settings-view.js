@@ -5,6 +5,10 @@
 class SettingsViewManager {
  constructor() {
  this.currentCat = 'all';
+ this.lastManualCat = 'all';
+ this.renderSequence = 0;
+ this.categoryTransitionSequence = 0;
+ this.categoryTransitionAnimation = null;
 
  this.categoryRegistry = [
  {
@@ -22,6 +26,10 @@ class SettingsViewManager {
  {
  id: 'queue',
  build: config => this._buildQueueGroup(config)
+ },
+ {
+ id: 'hotkeys',
+ build: () => this._buildHotkeysGroup()
  },
  {
  id: 'karaoke',
@@ -42,6 +50,10 @@ class SettingsViewManager {
  {
  id: 'stats',
  build: () => this._buildStatsGroup()
+ },
+ {
+ id: 'lastfm',
+ build: () => this._buildLastFmGroup()
  },
  {
  id: 'plugins',
@@ -88,7 +100,7 @@ class SettingsViewManager {
  const cat =
  item.dataset.settingsCat ||
  'all';
-
+ this.lastManualCat = cat;
  this.renderCategory(cat);
  });
  });
@@ -155,137 +167,126 @@ class SettingsViewManager {
  }
  }
 
- async renderCategory(cat = 'all') {
- const normalizedCat =
- cat === 'all' ||
- this.categoryRegistry.some(
- category =>
- category.id === cat
- )
- ? cat
- : 'all';
-
- this.currentCat =
- normalizedCat;
-
- const container =
- document.getElementById(
- 'settings-view-container'
- );
-
- if (!container) {
- return;
+ getRememberedCategory() {
+  const saved = String(window.state?.config?.settingsLastCategory || 'all');
+  const valid = saved === 'all' || this.categoryRegistry.some(category => category.id === saved);
+  const category = valid ? saved : 'all';
+  this.currentCat = category;
+  this.lastManualCat = category;
+  return category;
  }
 
- container.innerHTML = '';
-
- const closeBtn =
- document.createElement(
- 'button'
- );
-
- closeBtn.className =
- 'settings-close-btn';
-
- closeBtn.id =
- 'btn-close-settings';
-
- closeBtn.setAttribute(
- 'data-i18n-tooltip',
- 'btn_close'
- );
-
- closeBtn.innerHTML = `
- <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
- <line x1="18" y1="6" x2="6" y2="18"/>
- <line x1="6" y1="6" x2="18" y2="18"/>
- </svg>
- `;
-
- closeBtn.addEventListener(
- 'click',
- () => {
- if (
- typeof window.exitSettings ===
- 'function'
- ) {
- window.exitSettings();
+ _persistCategory(category) {
+  const config = window.state?.config;
+  if (!config) return;
+  config.settingsLastCategory = category;
+  window.api?.db?.saveConfig?.(config)?.catch?.(error => console.warn('[SettingsView] Could not save selected category:', error));
  }
+
+ _categoryDirection(fromCategory, toCategory) {
+  const ids = ['all', ...this.categoryRegistry.map(category => category.id)];
+  const from = ids.indexOf(fromCategory);
+  const to = ids.indexOf(toCategory);
+  return to >= from ? -1 : 1;
  }
- );
 
- container.appendChild(
- closeBtn
- );
+ async renderCategory(cat = 'all', options = {}) {
+ const normalizedCat = cat === 'all' || this.categoryRegistry.some(category => category.id === cat) ? cat : 'all';
+ const previousCategory = this.currentCat || 'all';
+ const persist = options.persist !== false;
+ const container = document.getElementById('settings-view-container');
+ if (persist) {
+  this.lastManualCat = normalizedCat;
+  this._persistCategory(normalizedCat);
+ }
 
- const config =
- window.state?.config ||
- {};
+ const shouldAnimate = persist && previousCategory !== normalizedCat && Boolean(container?.childElementCount) &&
+  !document.body.classList.contains('no-transitions') &&
+  !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches &&
+  typeof container?.animate === 'function';
 
- const categories =
- normalizedCat === 'all'
- ? this.categoryRegistry
- : this.categoryRegistry.filter(
- category =>
- category.id ===
- normalizedCat
- );
+ this.currentCat = normalizedCat;
+ if (shouldAnimate) return this._animateCategoryChange(previousCategory, normalizedCat, container);
+ return this._renderCategoryContent(normalizedCat);
+ }
+
+ async _animateCategoryChange(previousCategory, nextCategory, container) {
+  const sequence = ++this.categoryTransitionSequence;
+  const previousIndex = this.categoryRegistry.findIndex(item => item.id === previousCategory);
+  const nextIndex = this.categoryRegistry.findIndex(item => item.id === nextCategory);
+  const direction = nextIndex >= previousIndex ? -1 : 1;
+
+  try {
+   this.categoryTransitionAnimation?.cancel?.();
+   container.getAnimations?.().forEach(animation => animation.cancel());
+   const outgoing = container.animate([
+    { opacity: 1, transform: 'translate3d(0,0,0)' },
+    { opacity: .18, transform: `translate3d(0,${direction * 9}px,0)` }
+   ], {
+    duration: 105,
+    easing: 'cubic-bezier(.4,0,.7,.2)',
+    fill: 'both'
+   });
+   this.categoryTransitionAnimation = outgoing;
+   await outgoing.finished.catch(() => undefined);
+   if (sequence !== this.categoryTransitionSequence) return;
+
+   outgoing.cancel();
+   await this._renderCategoryContent(nextCategory);
+   if (sequence !== this.categoryTransitionSequence || !container.isConnected) return;
+   await new Promise(resolve => requestAnimationFrame(() => resolve()));
+
+   const incoming = container.animate([
+    { opacity: .18, transform: `translate3d(0,${-direction * 8}px,0)` },
+    { opacity: 1, transform: 'translate3d(0,0,0)' }
+   ], {
+    duration: 205,
+    easing: 'cubic-bezier(.16,1,.3,1)',
+    fill: 'both'
+   });
+   this.categoryTransitionAnimation = incoming;
+   await incoming.finished.catch(() => undefined);
+   incoming.cancel();
+  } catch (error) {
+   console.warn('[SettingsView] Category transition fallback:', error);
+   if (sequence === this.categoryTransitionSequence) await this._renderCategoryContent(nextCategory);
+  } finally {
+   if (sequence === this.categoryTransitionSequence) this.categoryTransitionAnimation = null;
+  }
+ }
+
+ async _renderCategoryContent(normalizedCat) {
+ const renderSequence = ++this.renderSequence;
+ this.currentCat = normalizedCat;
+ const container = document.getElementById('settings-view-container');
+ if (!container) return;
+ container.replaceChildren();
+
+ const config = window.state?.config || {};
+ const categories = normalizedCat === 'all'
+  ? this.categoryRegistry
+  : this.categoryRegistry.filter(category => category.id === normalizedCat);
 
  for (const category of categories) {
- try {
- const node =
- await category.build(
- config
- );
-
- if (
- this.currentCat !==
- normalizedCat
- ) {
- return;
+  try {
+   const node = await category.build(config);
+   if (this.currentCat !== normalizedCat || renderSequence !== this.renderSequence) return;
+   if (!node) continue;
+   node.dataset.settingsCategory = category.id;
+   container.appendChild(node);
+  } catch (error) {
+   console.warn(`[SettingsView] Unable to build category "${category.id}":`, error);
+  }
  }
 
- if (!node) {
- continue;
+ if (this.currentCat !== normalizedCat || renderSequence !== this.renderSequence) return;
+ if ((normalizedCat === 'about' || normalizedCat === 'all') && window.UpdateUI) {
+  window.UpdateUI.renderAboutCard();
+ }
+ if (window.i18n) window.i18n.updateDOM();
+ if (window.SettingsEnhancements) window.SettingsEnhancements.enhanceCurrentView();
  }
 
- node.dataset.settingsCategory =
- category.id;
-
- container.appendChild(
- node
- );
- } catch (error) {
- console.warn(
- `[SettingsView] Unable to build category "${category.id}":`,
- error
- );
- }
- }
-
- if (
- this.currentCat !==
- normalizedCat
- ) {
- return;
- }
-
- if (
- (
- normalizedCat === 'about' ||
- normalizedCat === 'all'
- ) &&
- window.UpdateUI
- ) {
- window.UpdateUI.renderAboutCard();
- }
-
- if (window.i18n) {
- window.i18n.updateDOM();
- }
- }
-
-  
   _bindCustomDropdown(group, dropdownId, onSelect) {
     const dropdown = group.querySelector(`#${dropdownId}`);
     if (!dropdown) return;
@@ -415,6 +416,18 @@ class SettingsViewManager {
         </div>
         <div class="settings-row">
           <div class="settings-info">
+            <span class="settings-label" data-i18n="settings_start_maximized">Open maximized on startup</span>
+            <span class="settings-desc" data-i18n="settings_start_maximized_desc">Start Orphira maximized to the available desktop area. Disabled keeps the current startup size.</span>
+          </div>
+          <div class="settings-control">
+            <label class="toggle-switch">
+              <input type="checkbox" id="set-start-maximized" ${config.startMaximized === true ? 'checked' : ''}>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+        <div class="settings-row">
+          <div class="settings-info">
             <span class="settings-label" data-i18n="debug_title">Developer & Diagnostics</span>
             <span class="settings-desc" data-i18n="btn_open_debug">Open internal real-time event logger</span>
           </div>
@@ -425,16 +438,24 @@ class SettingsViewManager {
       </div>
     `;
     setTimeout(() => {
-      this._bindCustomDropdown(group, 'set-dropdown-lang', (val) => {
+      this._bindCustomDropdown(group, 'set-dropdown-lang', async (val) => {
+        const prevLang = window.state.config.language || 'en';
         window.state.config.language = val;
         window.api.db.saveConfig(window.state.config);
-        if (window.i18n) {
-          window.i18n.setLanguage(val);
-          this.renderCategory(this.currentCat);
+        if (window.i18n && val !== prevLang) {
+          // Ждем завершения CSS-анимации закрытия дропдауна перед перерисовкой категории
+          await window.i18n.setLanguage(val);
+          setTimeout(() => {
+            this.renderCategory(this.currentCat);
+          }, 160);
         }
       });
       group.querySelector('#set-check-tooltips')?.addEventListener('change', (e) => {
         window.state.config.tooltipsEnabled = e.target.checked;
+        window.api.db.saveConfig(window.state.config);
+      });
+      group.querySelector('#set-start-maximized')?.addEventListener('change', (e) => {
+        window.state.config.startMaximized = e.target.checked;
         window.api.db.saveConfig(window.state.config);
       });
       group.querySelector('#set-btn-open-debug')?.addEventListener('click', () => {
@@ -452,8 +473,8 @@ class SettingsViewManager {
     group.innerHTML = `
       <div class="settings-group-header">
         <span class="settings-group-title">
-          <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 11.99 14 9.5 14z"/></svg>
-          <span data-i18n="set_search_title">SEARCH SETTINGS</span>
+ <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+           <span data-i18n="set_search_title">SEARCH SETTINGS</span>
         </span>
       </div>
       <div class="settings-card">
@@ -488,7 +509,7 @@ class SettingsViewManager {
     group.className = 'settings-group-block';
     const keepPlayed = config.queueKeepPlayed || false;
     const rememberQueue = config.rememberQueue ?? true;
-    const crossfadeVal = config.crossfadeDuration || 2;
+    const crossfadeVal = config.crossfadeDuration ?? 2;
 
      const taskbarTrackProgress =
   config.taskbarTrackProgress ??
@@ -617,121 +638,266 @@ class SettingsViewManager {
  group.querySelector('#set-range-crossfade')?.addEventListener('input', (e) => {
  const val = parseInt(e.target.value, 10);
 
+ if (window.AudioSettingsController) {
+ window.AudioSettingsController.set('crossfade', val);
+ } else {
  window.state.config.crossfadeDuration = val;
  window.state.config.crossfadeEnabled = val > 0;
+ window.api.db.saveConfig(window.state.config);
+ }
 
  group.querySelector('#val-crossfade').textContent = `${val}s`;
-
- window.api.db.saveConfig(window.state.config);
  });
     }, 0);
 
+    // Синхронизация открытых настроек с Audio Control Center.
+    const syncCrossfade = (event) => {
+      if (event.detail?.id !== 'crossfade') {
+        return;
+      }
+
+      if (!group.isConnected) {
+        document.removeEventListener(
+          'orphira:audio-setting-changed',
+          syncCrossfade
+        );
+        return;
+      }
+
+      const value = event.detail.value;
+
+      const slider = group.querySelector('#set-range-crossfade');
+      const label = group.querySelector('#val-crossfade');
+
+      if (slider) {
+        slider.value = value;
+      }
+
+      if (label) {
+        label.textContent = `${value}s`;
+      }
+    };
+
+    document.addEventListener(
+      'orphira:audio-setting-changed',
+      syncCrossfade
+    );
+
     return group;
   }
 
-  _buildAppearanceGroup(config) {
-    const group = document.createElement('div');
-    group.className = 'settings-group-block';
-    const themeVal = config.theme || 'dark';
-    const fontVal = config.font || 'outfit';
-    const fontSizeVal = config.fontSize || 100;
-    const getThemeLabel = (t) => {
-      if (t === 'dark') return window.i18n?.t('theme_dark') || 'Classic Dark';
-      if (t === 'warm') return window.i18n?.t('theme_warm') || 'Warm Ivory';
-      if (t === 'light') return window.i18n?.t('theme_light') || 'Dawn Light';
-      return window.i18n?.t('theme_cosmic') || 'Space Dark';
-    };
-    const fonts = window.FONT_CATALOG || {};
-    const fontLabel = fonts[fontVal]?.name || 'Outfit (Space)';
-    group.innerHTML = `
-      <div class="settings-group-header">
-        <span class="settings-group-title">
-          <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L4.35 19.4c-.39.39-.39 1.02 0 1.41.39.39 1.02.39 1.41 0l1.9-1.9C9.22 19.57 10.57 20 12 20c4.97 0 9-4.03 9-9s-4.03-9-9-9zm0 15c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6z"/></svg>
-          <span data-i18n="set_appearance_title">APPEARANCE</span>
-        </span>
-      </div>
-      <div class="settings-card">
-        <div class="settings-row">
-          <div class="settings-info">
-            <span class="settings-label" data-i18n="set_theme">Theme</span>
-            <span class="settings-desc" data-i18n="set_theme_desc">Choose color scheme for Orphira</span>
-          </div>
-          <div class="settings-control">
-            <div class="custom-dropdown settings-dropdown" id="set-dropdown-theme">
-              <div class="dropdown-selected">
-                <span>${getThemeLabel(themeVal)}</span>
-                <svg class="caret-icon" viewBox="0 0 24 24"><polygon points="5,8 19,8 12,16" fill="currentColor"/></svg>
-              </div>
-              <div class="dropdown-options">
-                <div class="dropdown-option ${themeVal === 'cosmic' ? 'active' : ''}" data-value="cosmic">${window.i18n?.t('theme_cosmic') || 'Space Dark'}</div>
-                <div class="dropdown-option ${themeVal === 'dark' ? 'active' : ''}" data-value="dark">${window.i18n?.t('theme_dark') || 'Classic Dark'}</div>
-                <div class="dropdown-option ${themeVal === 'warm' ? 'active' : ''}" data-value="warm">${window.i18n?.t('theme_warm') || 'Warm Ivory'}</div>
-                <div class="dropdown-option ${themeVal === 'light' ? 'active' : ''}" data-value="light">${window.i18n?.t('theme_light') || 'Dawn Light'}</div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="settings-row">
-          <div class="settings-info">
-            <span class="settings-label" data-i18n="set_font">Font Family</span>
-            <span class="settings-desc" data-i18n="set_font_desc">Select main typography font from Google Fonts</span>
-          </div>
-          <div class="settings-control">
-            <div class="custom-dropdown settings-dropdown" id="set-dropdown-font">
-              <div class="dropdown-selected">
-                <span>${fontLabel}</span>
-                <svg class="caret-icon" viewBox="0 0 24 24"><polygon points="5,8 19,8 12,16" fill="currentColor"/></svg>
-              </div>
-              <div class="dropdown-options">
-                ${Object.keys(fonts).map(k => `
-                  <div class="dropdown-option ${fontVal === k ? 'active' : ''}" data-value="${k}">${fonts[k].name}</div>
-                `).join('')}
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="settings-row">
-          <div class="settings-info">
-            <span class="settings-label" data-i18n="set_font_size">Overall UI Font Size</span>
-            <span class="settings-desc" data-i18n="set_font_size_desc">Scale text size across the entire application</span>
-          </div>
-          <div class="settings-control settings-slider-wrapper">
-            <input type="range" id="set-range-font-size" min="80" max="120" step="5" value="${fontSizeVal}">
-            <span class="settings-slider-val" id="val-font-size">${fontSizeVal}%</span>
-            <button class="custom-btn" id="btn-apply-font-size" style="padding: 4px 10px; font-size: 11px; margin-left: 6px;" data-i18n="btn_apply">Apply</button>
-          </div>
-        </div>
-      </div>
-    `;
-    setTimeout(() => {
-      this._bindCustomDropdown(group, 'set-dropdown-theme', (val) => {
-        window.state.config.theme = val;
-        document.documentElement.setAttribute('data-theme', val);
-        window.api.db.saveConfig(window.state.config);
-      });
-      this._bindCustomDropdown(group, 'set-dropdown-font', (val) => {
-        window.state.config.font = val;
-        if (window.applyFont) window.applyFont(val);
-        window.api.db.saveConfig(window.state.config);
-      });
-      group.querySelector('#set-range-font-size')?.addEventListener('input', (e) => {
-        const val = parseInt(e.target.value, 10);
-        group.querySelector('#val-font-size').textContent = `${val}%`;
-      });
-      group.querySelector('#btn-apply-font-size')?.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const slider = group.querySelector('#set-range-font-size');
-        if (!slider) return;
-        const val = parseInt(slider.value, 10);
-        window.state.config.fontSize = val;
-        document.documentElement.style.zoom = `${val / 100}`;
-        window.api.db.saveConfig(window.state.config);
-        if (window.Toast) window.Toast.info(`UI Scale updated to ${val}%`);
-      });
-    }, 0);
-    return group;
-  }
+ _buildAppearanceGroup(config) {
+ const group = document.createElement('div');
+ group.className = 'settings-group-block';
+ const themeVal = config.theme || 'cosmic';
+
+ const fontVal = config.font || 'outfit';
+
+ const listItemSizeVal =
+ window.LibrarySizing
+ ? window.LibrarySizing.getListSize(
+ config
+ )
+ : 45;
+
+ const gridItemSizeVal =
+ window.LibrarySizing
+ ? window.LibrarySizing.getGridSize(
+ config
+ )
+ : 240;
+
+ const getThemeLabel = (t) => {
+ if (t === 'dark') return window.i18n?.t('theme_dark') || 'Classic Dark';
+ if (t === 'warm') return window.i18n?.t('theme_warm') || 'Warm Ivory';
+ if (t === 'light') return window.i18n?.t('theme_light') || 'Dawn Light';
+ return window.i18n?.t('theme_cosmic') || 'Space Dark';
+ };
+
+ const fonts = window.FONT_CATALOG || {};
+ const fontLabel = fonts[fontVal]?.name || 'Outfit (Space)';
+
+ group.innerHTML = `
+ <div class="settings-group-header">
+ <span class="settings-group-title">
+ <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L4.35 19.4c-.39.39-.39 1.02 0 1.41.39.39 1.02.39 1.41 0l1.9-1.9C9.22 19.57 10.57 20 12 20c4.97 0 9-4.03 9-9s-4.03-9-9-9zm0 15c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6z"/></svg>
+ <span data-i18n="set_appearance_title">APPEARANCE</span>
+ </span>
+ </div>
+ <div class="settings-card">
+ <div class="settings-row">
+ <div class="settings-info">
+ <span class="settings-label" data-i18n="set_theme">Theme</span>
+ <span class="settings-desc" data-i18n="set_theme_desc">Choose color scheme for Orphira</span>
+ </div>
+ <div class="settings-control">
+ <div class="custom-dropdown settings-dropdown" id="set-dropdown-theme">
+ <div class="dropdown-selected">
+ <span>${getThemeLabel(themeVal)}</span>
+ <svg class="caret-icon" viewBox="0 0 24 24"><polygon points="5,8 19,8 12,16" fill="currentColor"/></svg>
+ </div>
+ <div class="dropdown-options">
+ <div class="dropdown-option ${themeVal === 'cosmic' ? 'active' : ''}" data-value="cosmic">${window.i18n?.t('theme_cosmic') || 'Space Dark'}</div>
+ <div class="dropdown-option ${themeVal === 'dark' ? 'active' : ''}" data-value="dark">${window.i18n?.t('theme_dark') || 'Classic Dark'}</div>
+ <div class="dropdown-option ${themeVal === 'warm' ? 'active' : ''}" data-value="warm">${window.i18n?.t('theme_warm') || 'Warm Ivory'}</div>
+ <div class="dropdown-option ${themeVal === 'light' ? 'active' : ''}" data-value="light">${window.i18n?.t('theme_light') || 'Dawn Light'}</div>
+ </div>
+ </div>
+ </div>
+ </div>
+ <div class="settings-row">
+ <div class="settings-info">
+ <span class="settings-label" data-i18n="set_font">Font Family</span>
+ <span class="settings-desc" data-i18n="set_font_desc">Select main typography font from Google Fonts</span>
+ </div>
+ <div class="settings-control">
+ <div class="custom-dropdown settings-dropdown" id="set-dropdown-font">
+ <div class="dropdown-selected">
+ <span>${fontLabel}</span>
+ <svg class="caret-icon" viewBox="0 0 24 24"><polygon points="5,8 19,8 12,16" fill="currentColor"/></svg>
+ </div>
+ <div class="dropdown-options">
+ ${Object.keys(fonts).map(k => `
+ <div class="dropdown-option ${fontVal === k ? 'active' : ''}" data-value="${k}">${fonts[k].name}</div>
+ `).join('')}
+ </div>
+ </div>
+ </div>
+ </div>
+ <div class="settings-row">
+ <div class="settings-info">
+ <span class="settings-label" data-i18n="set_library_list_size">List View Item Size</span>
+ <span class="settings-desc" data-i18n="set_library_list_size_desc">Adjust tracks, albums, artists and folders together in list view</span>
+ </div>
+ <div class="settings-control settings-slider-wrapper">
+ <input type="range" id="set-range-library-list-size" min="28" max="128" step="1" value="${listItemSizeVal}">
+  <span class="settings-slider-val" id="val-library-list-size">${listItemSizeVal}px</span>
+ </div>
+ </div>
+ <div class="settings-row">
+ <div class="settings-info">
+ <span class="settings-label" data-i18n="set_library_grid_size">Minimum Grid Card Size</span>
+ <span class="settings-desc" data-i18n="set_library_grid_size_desc">Adjust the minimum width and density of album, artist and folder cards</span>
+ </div>
+ <div class="settings-control settings-slider-wrapper">
+ <input type="range" id="set-range-library-grid-size" min="120" max="720" step="10" value="${gridItemSizeVal}">
+  <span class="settings-slider-val" id="val-library-grid-size">${gridItemSizeVal}px</span>
+ </div>
+ </div>
+ </div>
+ `;
+
+ setTimeout(() => {
+ this._bindCustomDropdown(group, 'set-dropdown-theme', (val) => {
+ window.state.config.theme = val;
+ document.documentElement.setAttribute('data-theme', val);
+
+ if (
+ window.CoverColor &&
+ typeof window.CoverColor.refreshThemeAwarePalettes === 'function'
+ ) {
+ window.CoverColor.refreshThemeAwarePalettes();
+ }
+
+ window.api.db.saveConfig(window.state.config);
+ });
+
+ this._bindCustomDropdown(group, 'set-dropdown-font', (val) => {
+ window.state.config.font = val;
+ if (window.applyFont) window.applyFont(val);
+ window.api.db.saveConfig(window.state.config);
+ });
+
+ const listSizeSlider =
+ group.querySelector(
+ '#set-range-library-list-size'
+ );
+
+ const listSizeLabel =
+ group.querySelector(
+ '#val-library-list-size'
+ );
+
+ listSizeSlider?.addEventListener(
+ 'input',
+ e => {
+ if (!window.LibrarySizing) {
+ return;
+ }
+
+ const value =
+ window.LibrarySizing.applyListSize(
+ e.target.value,
+ {
+ preserveScroll: true,
+ renderTracklist: true
+ }
+ );
+
+ window.state.config.libraryListItemSize =
+ value;
+
+ if (listSizeLabel) {
+ listSizeLabel.textContent =
+ `${value}px`;
+ }
+ }
+ );
+
+ listSizeSlider?.addEventListener(
+ 'change',
+ () => {
+ window.api.db.saveConfig(
+ window.state.config
+ );
+ }
+ );
+
+ const gridSizeSlider =
+ group.querySelector(
+ '#set-range-library-grid-size'
+ );
+
+ const gridSizeLabel =
+ group.querySelector(
+ '#val-library-grid-size'
+ );
+
+ gridSizeSlider?.addEventListener(
+ 'input',
+ e => {
+ if (!window.LibrarySizing) {
+ return;
+ }
+
+ const value =
+ window.LibrarySizing.applyGridSize(
+ e.target.value
+ );
+
+ window.state.config.libraryGridItemMinWidth =
+ value;
+
+ if (gridSizeLabel) {
+ gridSizeLabel.textContent =
+ `${value}px`;
+ }
+ }
+ );
+
+ gridSizeSlider?.addEventListener(
+ 'change',
+ () => {
+ window.api.db.saveConfig(
+ window.state.config
+ );
+ }
+ );
+
+ }, 0);
+
+ return group;
+ }
 
   _buildAnimationsGroup(config) {
     const group = document.createElement('div');
@@ -1235,290 +1401,158 @@ class SettingsViewManager {
   }
 
  _buildStatsGroup() {
- const group =
- document.createElement('div');
-
- group.className =
- 'settings-group-block';
-
- const libCount =
- window.state?.library?.length || 0;
-
- const plCount =
- window.state?.playlists?.length || 0;
-
- group.innerHTML = `
- <div class="settings-group-header">
- <span class="settings-group-title">
- <svg class="icon icon-sm" viewBox="0 0 24 24">
- <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zM7 10h2v7H7zm4-3h2v10h-2zm4 6h2v4h-2z"/>
- </svg>
- <span data-i18n="set_stats_title">LIBRARY STATISTICS</span>
- </span>
- </div>
-
- <div class="settings-stats-grid">
- <div class="settings-stat-card">
- <span class="settings-stat-value" id="stats-tracks">${libCount}</span>
- <span class="settings-stat-label" data-i18n="stats_tracks">Tracks</span>
- </div>
-
- <div class="settings-stat-card">
- <span class="settings-stat-value" id="stats-artists">—</span>
- <span class="settings-stat-label" data-i18n="stats_artists">Artists</span>
- </div>
-
- <div class="settings-stat-card">
- <span class="settings-stat-value" id="stats-albums">—</span>
- <span class="settings-stat-label" data-i18n="stats_albums">Albums</span>
- </div>
-
- <div class="settings-stat-card">
- <span class="settings-stat-value" id="stats-playlists">${plCount}</span>
- <span class="settings-stat-label" data-i18n="stats_playlists">Playlists</span>
- </div>
- </div>
-
- <div class="settings-group-header settings-stats-subheader">
- <span class="settings-group-title" data-i18n="stats_distribution_title">LIBRARY DISTRIBUTION</span>
- </div>
-
- <div class="settings-card">
- <div class="settings-row">
- <div class="settings-info">
- <span class="settings-label" data-i18n="stats_top_artist">Most Represented Artist</span>
- <span class="settings-desc" data-i18n="stats_top_artist_desc">Artist with the largest number of tracks in your indexed library.</span>
- </div>
- <div class="settings-stat-inline">
- <strong id="stats-top-artist">—</strong>
- <span id="stats-top-artist-share"></span>
- </div>
- </div>
-
- <div class="settings-row">
- <div class="settings-info">
- <span class="settings-label" data-i18n="stats_top_five">Top 5 Artist Share</span>
- <span class="settings-desc" data-i18n="stats_top_five_desc">Percentage of the library occupied by your five most represented artists. A high value makes them naturally appear more often in random Shuffle.</span>
- </div>
- <div class="settings-stat-inline">
- <strong id="stats-top-five">—</strong>
- </div>
- </div>
-
- <div class="settings-row">
- <div class="settings-info">
- <span class="settings-label" data-i18n="stats_diversity">Library Diversity</span>
- <span class="settings-desc" data-i18n="stats_diversity_desc">Measures how evenly tracks are distributed between artists. 100% means a very even library; a lower value means a few artists dominate it.</span>
- </div>
- <div class="settings-stat-inline">
- <strong id="stats-diversity">—</strong>
- </div>
- </div>
- </div>
-
- <div class="settings-group-header settings-stats-subheader">
- <span class="settings-group-title" data-i18n="stats_shuffle_title">SHUFFLE ANALYSIS</span>
- </div>
-
- <div class="settings-card">
- <div class="settings-row">
- <div class="settings-info">
- <span class="settings-label" data-i18n="stats_shuffle_decks">Shuffle Decks Observed</span>
- <span class="settings-desc" data-i18n="stats_shuffle_decks_desc">Number of random decks generated by Orphira and included in local analysis.</span>
- </div>
- <div class="settings-stat-inline">
- <strong id="stats-shuffle-decks">0</strong>
- </div>
- </div>
-
- <div class="settings-row">
- <div class="settings-info">
- <span class="settings-label" data-i18n="stats_artist_return">Average Artist Return</span>
- <span class="settings-desc" data-i18n="stats_artist_return_desc">Average number of positions between two tracks credited to the same primary artist. Larger values generally feel more varied.</span>
- </div>
- <div class="settings-stat-inline">
- <strong id="stats-artist-return">—</strong>
- </div>
- </div>
-
- <div class="settings-row">
- <div class="settings-info">
- <span class="settings-label" data-i18n="stats_closest_repeat">Closest Artist Repeat</span>
- <span class="settings-desc" data-i18n="stats_closest_repeat_desc">Smallest observed distance between two tracks by the same primary artist in generated Shuffle decks.</span>
- </div>
- <div class="settings-stat-inline">
- <strong id="stats-closest-repeat">—</strong>
- </div>
- </div>
-
- <div class="settings-row">
- <div class="settings-info">
- <span class="settings-label" data-i18n="stats_artist_streak">Longest Artist Streak</span>
- <span class="settings-desc" data-i18n="stats_artist_streak_desc">Largest number of adjacent tracks credited to the same primary artist observed in Shuffle.</span>
- </div>
- <div class="settings-stat-inline">
- <strong id="stats-artist-streak">—</strong>
- </div>
- </div>
-
- <div class="settings-stats-note">
- <span data-i18n="stats_local_note">Statistics are calculated locally from your library and generated Shuffle decks. No listening data is sent anywhere.</span>
- </div>
- </div>
- `;
-
- setTimeout(
- async () => {
- if (
- !window.api
- ?.shuffleDiagnostics
- ?.getAnalytics
- ) {
- return;
+   const group = document.createElement('div');
+   group.className = 'settings-group-block';
+   const listeningPanel = document.createElement('div');
+   listeningPanel.className = 'settings-listening-statistics-wrap';
+   group.appendChild(listeningPanel);
+   window.ListeningStatistics?.renderSettings(listeningPanel);
+   return group;
  }
 
- try {
- const analytics =
- await window.api
- .shuffleDiagnostics
- .getAnalytics();
-
- if (
- !analytics ||
- !group.isConnected
- ) {
- return;
+ _buildLastFmGroup() {
+  const group = document.createElement('div');
+  group.className = 'settings-group-block lastfm-settings';
+  const t = (key, fallback = '') => {
+    const value = window.i18n?.t?.(key);
+    return value && value !== key ? value : (fallback || key);
+  };
+  group.innerHTML = `
+    <div class="settings-group-header"><span class="settings-group-title">${t('lastfm_section_title', 'LAST.FM INTEGRATION')}</span></div>
+    <div class="settings-card lastfm-card">
+      <div class="lastfm-intro">
+        <div class="lastfm-brand-mark" aria-hidden="true"><span>last</span><b>.fm</b></div>
+        <div class="lastfm-intro-copy"><strong>${t('lastfm_intro_title', 'Connect your listening history')}</strong><p>${t('lastfm_intro_desc', 'Scrobble tracks, show Now Playing, fetch artist biographies and discover similar music from your local library.')}</p></div>
+      </div>
+      <section class="lastfm-credentials" aria-label="${t('lastfm_credentials_title', 'API credentials')}">
+        <label class="lastfm-field" for="lastfm-api-key">
+          <span class="settings-label">${t('lastfm_api_key_label', 'API key')}</span>
+          <small>${t('lastfm_api_key_desc', 'Use your own Last.fm API key.')}</small>
+          <input id="lastfm-api-key" class="settings-text-input" type="text" autocomplete="off" placeholder="${t('lastfm_api_key_placeholder', 'API key')}" aria-label="${t('lastfm_api_key_label', 'API key')}">
+        </label>
+        <label class="lastfm-field" for="lastfm-api-secret">
+          <span class="settings-label">${t('lastfm_api_secret_label', 'API secret')}</span>
+          <small>${t('lastfm_api_secret_desc', 'Stored encrypted by the operating system; never exposed back to the interface.')}</small>
+          <input id="lastfm-api-secret" class="settings-text-input" type="password" autocomplete="new-password" placeholder="${t('lastfm_api_secret_placeholder', 'API secret')}" aria-label="${t('lastfm_api_secret_label', 'API secret')}">
+        </label>
+      </section>
+      <div class="lastfm-actions">
+        <button class="custom-btn" id="lastfm-connect">${t('lastfm_connect', 'Connect with Last.fm')}</button>
+        <button class="custom-btn" id="lastfm-finish" disabled>${t('lastfm_finish', 'Finish authorization')}</button>
+        <button class="custom-btn danger-btn" id="lastfm-disconnect" disabled>${t('lastfm_disconnect', 'Disconnect')}</button>
+        <a class="lastfm-docs-link" id="lastfm-open-developer" href="https://www.last.fm/api" target="_blank" rel="noopener noreferrer">${t('lastfm_open_api', 'Last.fm API documentation')} ↗</a>
+      </div>
+      <div class="lastfm-status-row"><span class="lastfm-status-dot" aria-hidden="true"></span><div class="lastfm-status" id="lastfm-status" role="status" aria-live="polite">${t('lastfm_checking', 'Checking connection…')}</div></div>
+      <section class="lastfm-sync-card">
+        <div class="lastfm-sync-copy"><strong>${t('lastfm_sync_label', 'Last.fm sync')}</strong><span>${t('lastfm_sync_desc', 'Send eligible tracks to your profile and update Now Playing. Failed scrobbles are queued locally and retried when online.')}</span></div>
+        <label class="toggle-switch lastfm-sync-toggle"><input type="checkbox" id="lastfm-enabled" checked><span class="toggle-slider"></span></label>
+      </section>
+      <div class="lastfm-queue-status" id="lastfm-queue-status" aria-live="polite">${t('lastfm_pending', 'Pending scrobbles: {count}').replace('{count}', '0')}</div>
+      <div class="lastfm-note">${t('lastfm_smart_radio_note', 'Smart Radio uses Last.fm similarity metadata to create a playback deck from tracks already in your local library. Last.fm does not provide the audio streams.')}</div>
+    </div>`;
+  const statusEl = group.querySelector('#lastfm-status');
+  const queueStatusEl = group.querySelector('#lastfm-queue-status');
+  const connectBtn = group.querySelector('#lastfm-connect');
+  const finishBtn = group.querySelector('#lastfm-finish');
+  const disconnectBtn = group.querySelector('#lastfm-disconnect');
+  const enabledToggle = group.querySelector('#lastfm-enabled');
+  const renderStatus = async () => {
+    try {
+      const status = await window.api.lastfm.status();
+      const statusRow = statusEl.closest('.lastfm-status-row');
+      if (statusRow) {
+        statusRow.classList.toggle('is-connected', Boolean(status.connected));
+        statusRow.classList.toggle('has-credentials', Boolean(status.hasApiKey && !status.connected));
+        statusRow.dataset.state = status.connected ? 'connected' : status.hasApiKey ? 'pending' : 'disconnected';
+      }
+      statusEl.textContent = status.connected
+        ? t('lastfm_connected_as', 'Connected as {username}').replace('{username}', status.username || '')
+        : (status.hasApiKey ? t('lastfm_credentials_saved', 'API credentials saved. Authorization is not complete.') : t('lastfm_not_connected', 'Not connected'));
+      if (queueStatusEl) queueStatusEl.textContent = t('lastfm_pending', 'Pending scrobbles: {count}').replace('{count}', String(Number(status.pendingScrobbles) || 0));
+      enabledToggle.checked = status.enabled !== false;
+      enabledToggle.disabled = status.canStoreSettings === false;
+      disconnectBtn.disabled = !status.hasApiKey;
+      finishBtn.disabled = !status.pendingAuthorization;
+      connectBtn.textContent = status.connected ? t('lastfm_reconnect', 'Reconnect account') : t('lastfm_connect', 'Connect with Last.fm');
+    } catch (error) { statusEl.textContent = error.message || t('lastfm_unavailable', 'Last.fm is unavailable'); }
+  };
+  connectBtn.addEventListener('click', async () => {
+    const apiKey = group.querySelector('#lastfm-api-key').value.trim();
+    const apiSecret = group.querySelector('#lastfm-api-secret').value.trim();
+    if (!apiKey || !apiSecret) { statusEl.textContent = t('lastfm_enter_credentials', 'Enter both API credentials first.'); return; }
+    connectBtn.disabled = true;
+    try { const result = await window.api.lastfm.beginAuth({ apiKey, apiSecret }); statusEl.textContent = result.message; finishBtn.disabled = false; }
+    catch (error) { statusEl.textContent = error.message || t('lastfm_could_not_start', 'Could not start Last.fm authorization.'); }
+    finally { connectBtn.disabled = false; await renderStatus(); }
+  });
+  finishBtn.addEventListener('click', async () => {
+    finishBtn.disabled = true;
+    try { const status = await window.api.lastfm.completeAuth(); statusEl.textContent = t('lastfm_connected_as', 'Connected as {username}').replace('{username}', status.username || ''); await renderStatus(); window.api.lastfm.retryPending().catch(() => {}); }
+    catch (error) { statusEl.textContent = error.message || t('lastfm_auth_failed', 'Authorization could not be completed. Start again if the token expired.'); }
+    finally { await renderStatus(); }
+  });
+  enabledToggle.addEventListener('change', async () => {
+    const requestedValue = Boolean(enabledToggle.checked);
+    enabledToggle.disabled = true;
+    try {
+      const status = await window.api.lastfm.setEnabled(requestedValue);
+      enabledToggle.checked = status.enabled !== false;
+      if (status.enabled && status.connected) {
+        const state = window.state;
+        const track = state?.library?.find(item => item.id === state.currentTrackId)
+          || state?.playbackList?.find(item => item.id === state.currentTrackId)
+          || state?.queue?.find(item => item.id === state.currentTrackId);
+        if (track) window.LastFmIntegration?.onTrackStart?.(track);
+        window.api.lastfm.retryPending().catch(() => {});
+      }
+    } catch (error) {
+      enabledToggle.checked = !requestedValue;
+      statusEl.textContent = error.message || t('lastfm_unavailable', 'Last.fm is unavailable');
+    } finally {
+      await renderStatus();
+    }
+  });
+  disconnectBtn.addEventListener('click', async () => {
+    try { await window.api.lastfm.disconnect(); await renderStatus(); statusEl.textContent = t('lastfm_disconnected', 'Disconnected. Encrypted credentials removed.'); }
+    catch (error) { statusEl.textContent = error.message; }
+  });
+  group.querySelector('#lastfm-open-developer').addEventListener('click', event => { event.preventDefault(); window.api.os.openExternal('https://www.last.fm/api'); });
+  renderStatus();
+  return group;
  }
 
- const library =
- analytics.library || {};
-
- const shuffle =
- analytics.shuffle || {};
-
- const setText = (
- id,
- value
- ) => {
- const element =
- group.querySelector(
- `#${id}`
- );
-
- if (element) {
- element.textContent =
- String(value);
- }
- };
-
- setText(
- 'stats-tracks',
- library.tracks ??
- libCount
- );
-
- setText(
- 'stats-artists',
- library.artists ?? 0
- );
-
- setText(
- 'stats-albums',
- library.albums ?? 0
- );
-
- setText(
- 'stats-top-artist',
- library.topArtist ||
- '—'
- );
-
- setText(
- 'stats-top-artist-share',
- library.topArtist
- ? `${library.topArtistTracks || 0} · ${library.topArtistShare || 0}%`
- : ''
- );
-
- setText(
- 'stats-top-five',
- `${library.topFiveArtistShare || 0}%`
- );
-
- setText(
- 'stats-diversity',
- `${library.diversityScore || 0}%`
- );
-
- setText(
- 'stats-shuffle-decks',
- shuffle.decksGenerated || 0
- );
-
- const returnTemplate =
- window.i18n?.t(
- 'stats_tracks_apart'
- ) ||
- '{count} tracks apart';
-
- setText(
- 'stats-artist-return',
- shuffle.artistReturnsAnalyzed > 0
- ? returnTemplate.replace(
- '{count}',
- String(
- shuffle.averageSameArtistDistance
- )
- )
- : '—'
- );
-
- setText(
- 'stats-closest-repeat',
- shuffle.shortestSameArtistDistance > 0
- ? returnTemplate.replace(
- '{count}',
- String(
- shuffle.shortestSameArtistDistance
- )
- )
- : '—'
- );
-
- const streakTemplate =
- window.i18n?.t(
- 'stats_tracks_streak'
- ) ||
- '{count} tracks';
-
- setText(
- 'stats-artist-streak',
- shuffle.longestSameArtistStreak > 0
- ? streakTemplate.replace(
- '{count}',
- String(
- shuffle.longestSameArtistStreak
- )
- )
- : '—'
- );
- } catch (error) {
- console.warn(
- '[Statistics] Analytics unavailable:',
- error
- );
- }
- },
- 0
- );
-
- return group;
+ _buildHotkeysGroup() {
+   const group = document.createElement('div');
+   group.className = 'settings-group-block hotkeys-settings-group';
+   const t = (key, fallback) => window.i18n?.t?.(key) || fallback;
+   const actions = window.Hotkeys?.getActionDefinitions?.() || [];
+   const rows = actions.map(action => `
+     <div class="settings-row hotkey-setting-row">
+       <div class="settings-info">
+         <span class="settings-label">${window.escapeHTML(t(action.labelKey, action.label))}</span>
+         <span class="settings-desc">${window.escapeHTML(t(action.descriptionKey, action.description || ''))}</span>
+       </div>
+       <button type="button" class="hotkey-capture-btn" data-hotkey-capture="${window.escapeHTML(action.id)}">
+         <span data-hotkey-value="${window.escapeHTML(action.id)}">${window.escapeHTML(window.Hotkeys?.formatBinding?.(action.id) || '—')}</span>
+         <small>${window.escapeHTML(t('hotkeys_change', 'Change'))}</small>
+       </button>
+     </div>`).join('');
+   group.innerHTML = `
+     <div class="settings-group-header"><span class="settings-group-title">${window.escapeHTML(t('set_hotkeys', 'Keyboard shortcuts'))}</span></div>
+     <div class="settings-card hotkeys-settings-card">
+       <div class="settings-row"><div class="settings-info"><span class="settings-label">${window.escapeHTML(t('hotkeys_intro', 'Control ORPHIRA from the keyboard'))}</span><span class="settings-desc">${window.escapeHTML(t('hotkeys_intro_desc', 'Select a shortcut and press the key combination you want to use.'))}</span></div><button type="button" class="custom-btn" data-hotkeys-reset>${window.escapeHTML(t('hotkeys_reset', 'Restore defaults'))}</button></div>
+       ${rows}
+     </div>`;
+   return group;
  }
 
-  _buildAboutGroup() {
-    const group = document.createElement('div');
-    group.className = 'settings-group-block';
-    const appName =
+ _buildAboutGroup() {
+ const group = document.createElement('div');
+ group.className = 'settings-group-block';
+ const aboutTitle =
+ window.i18n?.t('set_about') ||
+ 'About';
+ const appName =
       window.state?.appIdentity?.name ||
       'Orphira';
  const currentVersion =
@@ -1572,8 +1606,16 @@ class SettingsViewManager {
         'about_lrclib'
       ) ||
       'LRCLIB — runtime lyrics (no disk cache)';
-    group.innerHTML = `
-      <div class="about-placeholder-card">
+    const lastFmText = window.i18n?.t('about_lastfm') || 'Last.fm — optional scrobbling and Now Playing';
+    const lastFmDescription = window.i18n?.t('about_lastfm_desc') || 'Optional account connection for scrobbling and listening status. VOIDWAVE works independently without Last.fm.';
+ group.innerHTML = `
+ <div class="settings-group-header">
+ <span class="settings-group-title">
+ <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M11 17h2v-6h-2v6zm1-15C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-.55 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"/></svg>
+ <span data-i18n="set_about">${window.escapeHTML(aboutTitle)}</span>
+ </span>
+ </div>
+ <div class="about-placeholder-card">
         <div class="about-logo-title">${window.escapeHTML(appName.toUpperCase())}</div>
         <div style="font-size: 12px; opacity: 0.7;">${window.escapeHTML(formattedVersionText)}</div>
         <div style="font-size: 11px; opacity: 0.5; margin-top: 6px;">${window.escapeHTML(copyrightText)}</div>
@@ -1616,6 +1658,12 @@ class SettingsViewManager {
             <span class="settings-desc">lrclib.net</span>
           </div>
         </div>
+        <div class="settings-row">
+          <div class="settings-info">
+            <span class="settings-label" data-i18n="about_lastfm">${window.escapeHTML(lastFmText)}</span>
+            <span class="settings-desc" data-i18n="about_lastfm_desc">${window.escapeHTML(lastFmDescription)}</span>
+          </div>
+        </div>
       </div>
     `;
     return group;
@@ -1624,11 +1672,11 @@ class SettingsViewManager {
   filterSettings(rawQuery) {
     const q = rawQuery ? rawQuery.trim().toLowerCase() : '';
     if (!q) {
-      this.renderCategory(this.currentCat || 'app');
+      this.renderCategory(this.lastManualCat || this.currentCat || 'app', { persist: false });
       return;
     }
     if (this.currentCat !== 'all') {
-      this.renderCategory('all');
+      this.renderCategory('all', { persist: false });
     }
     const container = document.getElementById('settings-view-container');
     if (!container) return;
@@ -1682,10 +1730,16 @@ class SettingsViewManager {
       }
       noResultEl.textContent = `No settings found for "${q}"`;
       noResultEl.style.display = 'block';
-    } else if (noResultEl) {
-      noResultEl.style.display = 'none';
-    }
-  }
-}
+ } else if (noResultEl) {
+ noResultEl.style.display = 'none';
+ }
 
+ if (
+ window.SettingsEnhancements
+ ) {
+ window.SettingsEnhancements
+ .notifyFilterChanged();
+ }
+ }
+}
 window.SettingsView = new SettingsViewManager();

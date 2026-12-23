@@ -10,11 +10,24 @@ contextBridge.exposeInMainWorld('api', {
  onBlurAnim: (cb) => ipcRenderer.on('window-blur-anim', cb),
  onFocus: (cb) => ipcRenderer.on('window-focus', cb),
  onFullscreenChange: (cb) => ipcRenderer.on('window-fullscreen-change', (e, isFS) => cb(isFS)),
+
  setTitle: (title) => ipcRenderer.invoke('window-set-title', title)
  },
+ system: {
+ sleep: () => ipcRenderer.invoke('system:sleep'),
+ quit: () => ipcRenderer.invoke('app:quit-app')
+ }, 
+
  os: {
  selectFolder: () => ipcRenderer.invoke('dialog-select-folder'),
- showItem: (path) => ipcRenderer.invoke('os-show-item', path),
+  showItem: (path) => {
+    if (Array.isArray(path)) {
+      return ipcRenderer.invoke('os-show-items', path);
+    }
+    return ipcRenderer.invoke('os-show-item', path);
+  },
+  showItems: (paths) => ipcRenderer.invoke('os-show-items', paths),
+  openFolder: (folderPath) => ipcRenderer.invoke('os-open-folder', folderPath),
   openExternal: (url) => ipcRenderer.invoke('os-open-external', url),
  trashItem: (path) => ipcRenderer.invoke('os-trash-item', path),
  validatePaths: (paths) => ipcRenderer.invoke('os-validate-paths', paths),
@@ -34,7 +47,7 @@ contextBridge.exposeInMainWorld('api', {
     searchInLyrics: (data) => ipcRenderer.invoke('search-in-lyrics', data),
  
  readLyrics: (path) => ipcRenderer.invoke('read-lyrics', path),
-  resolveTrackLyrics: (track) => ipcRenderer.invoke('resolve-track-lyrics', track),
+    resolveTrackLyrics: (track, sourceMode = 'auto') => ipcRenderer.invoke('resolve-track-lyrics', track, sourceMode),
  fetchOnlineLyrics: (artist, title, path) => ipcRenderer.invoke('fetch-online-lyrics', { artist, title, path }),
  getPathForFile: (file) => {
  try {
@@ -43,6 +56,9 @@ contextBridge.exposeInMainWorld('api', {
  return file.path || '';
  }
  }
+ },
+ library: {
+  exportTrackList: payload => ipcRenderer.invoke('library:export-track-list', payload || {})
  },
  db: {
  getConfig: () => ipcRenderer.invoke('db-get-config'),
@@ -53,6 +69,89 @@ contextBridge.exposeInMainWorld('api', {
  savePlaylists: (p) => ipcRenderer.invoke('db-save-playlists', p),
  clearCacheSelective: (options) => ipcRenderer.invoke('db:clear-cache-selective', options)
  },
+
+  artistInfo: {
+ get: (
+ artist,
+ language
+ ) =>
+ ipcRenderer.invoke(
+ 'artist-info:get',
+ artist,
+ language
+ )
+ },
+
+ listeningStats: {
+  trackStarted: payload => ipcRenderer.invoke('stats:track-started', payload),
+  addListening: payload => ipcRenderer.invoke('stats:add-listening', payload),
+  finishTrack: payload => ipcRenderer.invoke('stats:finish-track', payload),
+  getSummary: options => ipcRenderer.invoke('stats:get-summary', options || {}),
+  getEntityDetails: options => ipcRenderer.invoke('stats:get-entity-details', options || {}),
+  getStorageInfo: () => ipcRenderer.invoke('stats:get-storage-info'),
+  getBackupInfo: () => ipcRenderer.invoke('stats:get-backup-info'),
+  openBackupFolder: () => ipcRenderer.invoke('stats:open-backup-folder'),
+  setBackupSettings: settings => ipcRenderer.invoke('stats:set-backup-settings', settings || {}),
+  restoreBackup: name => ipcRenderer.invoke('stats:restore-backup', name),
+  exportFile: () => ipcRenderer.invoke('stats:export-file'),
+  importFile: () => ipcRenderer.invoke('stats:import-file'),
+  clear: () => ipcRenderer.invoke('stats:clear')
+ },
+ lastfm: {
+  status: () => ipcRenderer.invoke('lastfm:status'),
+  beginAuth: credentials => ipcRenderer.invoke('lastfm:begin-auth', credentials),
+  completeAuth: () => ipcRenderer.invoke('lastfm:complete-auth'),
+  setEnabled: enabled => ipcRenderer.invoke('lastfm:set-enabled', enabled),
+  disconnect: () => ipcRenderer.invoke('lastfm:disconnect'),
+  updateNowPlaying: track => ipcRenderer.invoke('lastfm:now-playing', track),
+  scrobble: track => ipcRenderer.invoke('lastfm:scrobble', track),
+  artistInfo: payload => ipcRenderer.invoke('lastfm:artist-info', payload),
+  similarTrack: payload => ipcRenderer.invoke('lastfm:similar-track', payload),
+  similarArtist: payload => ipcRenderer.invoke('lastfm:similar-artist', payload),
+  retryPending: () => ipcRenderer.invoke('lastfm:retry-pending')
+ },
+
+ artistArtwork: {
+ get: (artistKey) =>
+ ipcRenderer.invoke(
+ 'artist-artwork:get',
+ artistKey
+ ),
+ getAll: () =>
+ ipcRenderer.invoke(
+ 'artist-artwork:get-all'
+ ),
+ find: (artist) =>
+ ipcRenderer.invoke(
+ 'artist-artwork:find',
+ artist
+ ),
+ candidates: (artist) =>
+ ipcRenderer.invoke(
+ 'artist-artwork:candidates',
+ artist
+ ),
+ preview: (previewUrl) =>
+ ipcRenderer.invoke(
+ 'artist-artwork:preview',
+ previewUrl
+ ),
+ select: (
+ artist,
+ fileTitle
+ ) =>
+ ipcRenderer.invoke(
+ 'artist-artwork:select',
+ artist,
+ fileTitle
+ ),
+ remove: (artistKey) =>
+ ipcRenderer.invoke(
+ 'artist-artwork:remove',
+ artistKey
+ )
+ },
+
  batch: {
  getStats: (trackIds) => ipcRenderer.invoke('batch:get-stats', trackIds),
  getStatus: () => ipcRenderer.invoke('batch:get-status'),
@@ -76,12 +175,12 @@ contextBridge.exposeInMainWorld('api', {
   media: {
     syncState: (isPlaying) => ipcRenderer.send('sync-play-state', isPlaying),
     
-     syncTaskbarProgress: (progress, enabled) =>
-  ipcRenderer.send(
-   'taskbar:set-progress',
-   progress,
-   enabled
-  ),
+ syncTaskbarProgress: (progress, enabled) =>
+ ipcRenderer.send(
+ 'taskbar:set-progress',
+ progress,
+ enabled
+ ),
 
     syncTrayState: (state) => ipcRenderer.send('tray:sync-state', state),
     syncTrayTrack: (track) => ipcRenderer.send('tray:sync-track', track),
@@ -169,9 +268,10 @@ contextBridge.exposeInMainWorld('api', {
  callback(state)
  )
  },
-  events: {
+ events: {
  onExternalFile: (cb) => ipcRenderer.on('open-external-file', (e, path) => cb(path)),
- onPowerSuspend: (cb) => ipcRenderer.on('power-suspend', () => cb())
+ onPowerSuspend: (cb) => ipcRenderer.on('power-suspend', () => cb()),
+ onPowerResume: (cb) => ipcRenderer.on('power-resume', () => cb())
  },
  logError: (msg) => ipcRenderer.send('log-error', msg)
 

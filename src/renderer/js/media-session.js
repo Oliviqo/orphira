@@ -251,11 +251,11 @@ class CosmicMediaSessionManager {
        )
      : 0;
 
-   window.api.media
-    .syncTaskbarProgress(
-     progress,
-     taskbarEnabled
-    );
+ window.api.media
+ .syncTaskbarProgress(
+ progress,
+ taskbarEnabled
+ );
   }
 
   if (
@@ -321,3 +321,53 @@ class CosmicMediaSessionManager {
 }
 
 window.MediaSession = new CosmicMediaSessionManager();
+
+// Независимая синхронизация Windows Taskbar по фактической позиции активного audio-элемента.
+function syncWindowsTaskbarProgress() {
+ const audio =
+ window.AudioEngine?.audioElement;
+
+ const enabled =
+ window.state?.config
+ ?.taskbarTrackProgress ??
+ true;
+
+ if (
+ !audio ||
+ !Number.isFinite(audio.duration) ||
+ audio.duration <= 0
+ ) {
+ window.api?.media
+ ?.syncTaskbarProgress?.(
+ 0,
+ enabled
+ );
+ return;
+ }
+
+ const currentTime =
+ Number(audio.currentTime) || 0;
+
+ const progress =
+ Math.min(
+ 1,
+ Math.max(
+ 0,
+ currentTime /
+ audio.duration
+ )
+ );
+
+ window.api?.media
+ ?.syncTaskbarProgress?.(
+ progress,
+ enabled
+ );
+}
+
+// Системному индикатору не нужна частота визуального timeline:
+// двух обновлений в секунду достаточно для плавной панели задач Windows.
+setInterval(
+ syncWindowsTaskbarProgress,
+ 500
+);

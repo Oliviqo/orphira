@@ -503,8 +503,87 @@ class CoverColorExtractor {
  }
 
  clearCache() {
-  this.cache.clear();
+ this.cache.clear();
+ }
+
+ /**
+  * Пересчитывает локальные палитры открытых поверхностей
+  * после изменения глобальной темы приложения.
+  */
+ async refreshThemeAwarePalettes() {
+ const refreshTasks = [];
+ const albumOverlay =
+ document.getElementById(
+ 'album-overlay'
+ );
+ const artistOverlay =
+ document.getElementById(
+ 'artist-overlay'
+ );
+ const albumVisible =
+ Boolean(
+ albumOverlay &&
+ (
+ window.AlbumView?.isOpen ||
+ albumOverlay.classList.contains(
+ 'entity-surface-visible'
+ )
+ )
+ );
+ const artistVisible =
+ Boolean(
+ artistOverlay &&
+ (
+ window.ArtistView?.isOpen ||
+ artistOverlay.classList.contains(
+ 'entity-surface-visible'
+ )
+ )
+ );
+
+ // Открытые поверхности сразу получают палитру новой темы,
+ // а закрытые освобождаются от inline-палитры предыдущей темы.
+ if (
+ albumVisible &&
+ typeof window.AlbumView
+ ?.refreshThemePalette ===
+ 'function'
+ ) {
+ refreshTasks.push(
+ window.AlbumView
+ .refreshThemePalette()
+ );
+ } else if (
+ typeof window.AlbumView
+ ?._resetAlbumPalette ===
+ 'function'
+ ) {
+ window.AlbumView
+ ._resetAlbumPalette();
+ }
+
+ if (
+ artistVisible &&
+ typeof window.ArtistView
+ ?.refreshThemePalette ===
+ 'function'
+ ) {
+ refreshTasks.push(
+ window.ArtistView
+ .refreshThemePalette()
+ );
+ } else if (
+ typeof window.ArtistView
+ ?._resetArtistPalette ===
+ 'function'
+ ) {
+ window.ArtistView
+ ._resetArtistPalette();
+ }
+
+ await Promise.allSettled(
+ refreshTasks
+ );
  }
 }
-
 window.CoverColor = new CoverColorExtractor();

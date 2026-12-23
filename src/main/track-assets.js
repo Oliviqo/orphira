@@ -540,70 +540,92 @@ function readLyricsAsset(filePath) {
 }
 
 function resolveBestLyricsAsset(
- track,
- downloadedLyricsPath = null
+  track,
+  downloadedLyricsPath = null,
+  preferredSource = 'auto'
 ) {
- const candidates = [
-  {
-   type: 'external',
-   priority: 3,
-   path:
-    track?.externalLyricsPath
-  },
-  {
-   type: 'embedded',
-   priority: 2,
-   path:
-    track?.embeddedLyricsPath
-  },
-  {
-   type: 'downloaded',
-   priority: 1,
-   path:
-    downloadedLyricsPath ||
-    track?.downloadedLyricsPath
-  }
- ];
-
- const available =
-  candidates
-   .map(candidate => {
-    const asset =
-     readLyricsAsset(
-      candidate.path
-     );
-
+  // Режим 1: Использовать исключительно внешний файл рядом с аудиофайлом
+  if (preferredSource === 'file') {
+    const extPath = track?.externalLyricsPath || findExternalLyrics(track?.path);
+    const asset = readLyricsAsset(extPath);
     if (!asset) {
-     return null;
+      return null;
     }
-
     return {
-     ...candidate,
-     ...asset
+      type: 'external',
+      ...asset
     };
-   })
-   .filter(Boolean);
-
- if (available.length === 0) {
-  return null;
- }
-
- available.sort(
-  (a, b) => {
-   if (a.synced !== b.synced) {
-    return a.synced
-     ? -1
-     : 1;
-   }
-
-   return (
-    b.priority -
-    a.priority
-   );
   }
- );
 
- return available[0];
+  // Режим 2: Использовать исключительно вшитый в теги аудиофайла текст
+  if (preferredSource === 'embedded') {
+    const embPath = track?.embeddedLyricsPath;
+    const asset = readLyricsAsset(embPath);
+    if (!asset) {
+      return null;
+    }
+    return {
+      type: 'embedded',
+      ...asset
+    };
+  }
+
+  // Режим 3: Автоматический выбор (файл -> вшитый -> кэш загрузки)
+  const candidates = [
+    {
+      type: 'external',
+      priority: 3,
+      path:
+        track?.externalLyricsPath ||
+        findExternalLyrics(track?.path)
+    },
+    {
+      type: 'embedded',
+      priority: 2,
+      path:
+        track?.embeddedLyricsPath
+    },
+    {
+      type: 'downloaded',
+      priority: 1,
+      path:
+        downloadedLyricsPath ||
+        track?.downloadedLyricsPath
+    }
+  ];
+  const available =
+    candidates
+      .map(candidate => {
+        const asset =
+          readLyricsAsset(
+            candidate.path
+          );
+        if (!asset) {
+          return null;
+        }
+        return {
+          ...candidate,
+          ...asset
+        };
+      })
+      .filter(Boolean);
+  if (available.length === 0) {
+    return null;
+  }
+  available.sort(
+    (a, b) => {
+      if (a.synced !== b.synced) {
+        return a.synced
+          ? -1
+          : 1;
+      }
+      return (
+        b.priority -
+        a.priority
+      );
+    }
+  );
+  return available[0];
 }
 
 function resolveActiveLyricsPath(

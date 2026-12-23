@@ -1,0 +1,2476 @@
+/* =====================================================================
+   ORPHIRA 1.3.0 — REFINEMENT OVERRIDES
+   Visual fixes for grid/list, fullscreen, settings, statistics and VOIDWAVE.
+   Theme-aware: surfaces use the active theme's design tokens.
+   ===================================================================== */
+
+/* 1 — Grid entity tiles: remove the card/backplate behind the artwork. */
+.library-grid-view .grid-card,
+.library-grid-view .grid-card.album-card,
+.library-grid-view .grid-card.artist-card,
+.library-grid-view .grid-card.folder-card {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 0 0 8px !important;
+  border-radius: 0 !important;
+  overflow: visible !important;
+}
+.library-grid-view .grid-card:hover,
+.library-grid-view .grid-card.album-card:hover,
+.library-grid-view .grid-card.artist-card:hover,
+.library-grid-view .grid-card.folder-card:hover {
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: translateY(-2px);
+}
+.library-grid-view .grid-card-cover,
+.library-grid-view .grid-card .grid-card-cover,
+.library-grid-view .folder-browser-cover {
+  border-radius: 12px !important;
+  overflow: hidden;
+  box-shadow: 0 7px 22px rgba(0,0,0,.13);
+}
+.library-grid-view .grid-card-meta { padding: 0 2px; }
+
+/* Clean list rows without hairline separators, centered numeric columns. */
+.tracklist-body > .track-row,
+.library-list-body > .library-list-row,
+.album-tracks-list > .album-track-row,
+.artist-track-list > .artist-track-row,
+.folder-browser-tracklist > .folder-browser-track,
+.track-row,
+.library-list-row,
+.album-track-row,
+.artist-track-row,
+.folder-browser-track {
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  box-shadow: none;
+}
+/* Alternating row fills are intentionally disabled; only hover/playing states add emphasis. */
+.track-row:nth-child(odd),
+.library-list-row:nth-child(odd),
+.album-track-row:nth-child(odd),
+.artist-track-row:nth-child(odd),
+.folder-browser-track:nth-child(odd) { background: transparent; }
+.track-row:hover,.library-list-row:hover,.album-track-row:hover,.artist-track-row:hover,.folder-browser-track:hover {
+  background: var(--track-row-hover) !important;
+}
+.track-row.playing,.library-list-row.playing,.album-track-row.playing,.artist-track-row.playing {
+  background: color-mix(in srgb, var(--accent-pink) 8%, var(--track-playing-bg)) !important;
+}
+.tracklist-header .col-index,
+.track-row .col-index,
+.library-list-header .col-index,
+.library-list-row .col-index,
+.track-row .col-count,
+.library-list-row .col-count,
+.library-list-row .col-track-count,
+.library-list-row .col-total,
+.library-list-columns-albums .col-album,
+.library-list-columns-artists .col-artist,
+.library-list-columns-artists .col-album,
+.library-list-columns-artists .col-time,
+.library-list-columns-folders .col-album,
+.library-list-columns-folders .col-time,
+.library-list-header .col-album,
+.library-list-header .col-artist,
+.library-list-header .col-time,
+.album-track-row .col-index,
+.artist-track-row .col-index,
+.folder-browser-track .folder-track-index {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  font-variant-numeric: tabular-nums;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* Play/pause button geometry and animation remain owned by the original player and library styles. */
+#library-grid-view.library-list-mode { transition: opacity .16s ease, transform .16s ease; }
+
+/* 4 + 13 — Sidebar tools and titlebar controls are icon-only, never boxed. */
+.sidebar-mode-btn.sidebar-stats-btn,
+.sidebar-mode-btn.sidebar-sleep-btn,
+.titlebar-controls .window-btn,
+.fullscreen-window-controls .window-btn {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: 0;
+}
+.sidebar-mode-btn.sidebar-stats-btn:hover,
+.sidebar-mode-btn.sidebar-sleep-btn:hover,
+.titlebar-controls .window-btn:hover,
+.fullscreen-window-controls .window-btn:hover {
+  background: color-mix(in srgb, var(--text-primary) 6%, transparent) !important;
+  box-shadow: none !important;
+}
+
+/* 5 — Restore the fullscreen player's original clean stage and keep its own stars. */
+body:has(#fullscreen-overlay:not(.hidden)) #stars-layer {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+#fullscreen-overlay .fs-stars-canvas { opacity: .76 !important; visibility: visible !important; }
+#fullscreen-overlay .fullscreen-player-box {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  overflow: visible !important;
+}
+#fullscreen-overlay .fullscreen-lyrics-panel,
+#fullscreen-overlay .lyrics-panel {
+  border: 0 !important;
+  border-radius: 18px !important;
+  background: color-mix(in srgb, #080a12 72%, transparent) !important;
+  box-shadow: 0 18px 55px rgba(0,0,0,.24) !important;
+  backdrop-filter: blur(16px) saturate(115%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(115%) !important;
+}
+
+/* 9 + 14 — Statistics: softer glass, no clipped cards or horizontal overflow. */
+.settings-listening-statistics-wrap,
+.settings-listening-statistics-wrap * { min-width: 0; box-sizing: border-box; }
+.settings-listening-statistics-wrap { width: 100%; max-width: 100%; overflow: hidden; }
+.settings-listening-statistics-wrap .listening-statistics,
+.settings-listening-statistics-wrap .ls-panel,
+.settings-listening-statistics-wrap .ls-kpi,
+.settings-listening-statistics-wrap .ls-storage-panel {
+  background: color-mix(in srgb, var(--glass-card) 66%, transparent) !important;
+  border-color: color-mix(in srgb, var(--text-primary) 9%, transparent) !important;
+  box-shadow: 0 10px 28px rgba(0,0,0,.075), inset 0 1px 0 color-mix(in srgb, var(--text-primary) 5%, transparent) !important;
+  backdrop-filter: blur(12px) saturate(120%) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(120%) !important;
+}
+.settings-listening-statistics-wrap .ls-kpis,
+.settings-listening-statistics-wrap .ls-grid,
+.settings-listening-statistics-wrap .ls-panels { grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); }
+.settings-view-container .ls-panel,
+.settings-view-container .ls-kpi { max-width: 100%; }
+
+/* 10 — Settings pages: remove the extra divider and square tile backplates. */
+#sidebar-settings-view .settings-nav > .playlists-divider { display: none !important; }
+.settings-view-container .settings-group-header::before,
+.settings-view-container .settings-group-header::after,
+.settings-view-container .settings-group-title::before,
+.settings-view-container .settings-group-title::after { content: none !important; display: none !important; }
+.settings-view-container .settings-group-header { border: 0 !important; box-shadow: none !important; background: transparent !important; }
+.settings-view-container .settings-card,
+.settings-view-container .settings-group-block > .settings-card,
+.settings-view-container .settings-group-block > .about-placeholder-card {
+  border-color: color-mix(in srgb, var(--text-primary) 10%, transparent) !important;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--glass-card) 74%, transparent), color-mix(in srgb, var(--glass-bg) 72%, transparent)) !important;
+  box-shadow: 0 12px 30px rgba(0,0,0,.075), inset 0 1px 0 color-mix(in srgb, var(--text-primary) 6%, transparent) !important;
+  backdrop-filter: blur(18px) saturate(125%);
+  -webkit-backdrop-filter: blur(18px) saturate(125%);
+}
+.settings-view-container .settings-card::before,
+.settings-view-container .settings-card::after,
+.settings-view-container .settings-row::before,
+.settings-view-container .settings-row::after { box-shadow: none !important; }
+#settings-view-container { overflow-x: hidden; min-width: 0; }
+
+/* 11 — About card is glass, not a flat gray slab. */
+.about-placeholder-card {
+  border: 1px solid color-mix(in srgb, var(--text-primary) 11%, transparent) !important;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--glass-card) 72%, var(--accent-pink) 5%), color-mix(in srgb, var(--glass-bg) 75%, transparent)) !important;
+  box-shadow: 0 14px 36px rgba(0,0,0,.09), inset 0 1px 0 color-mix(in srgb, var(--text-primary) 8%, transparent) !important;
+  backdrop-filter: blur(22px) saturate(135%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(135%) !important;
+}
+
+/* 12 — Last.fm uses the app's coral accent rather than its logo red. */
+.lastfm-brand-mark {
+  color: var(--accent-pink) !important;
+  background: color-mix(in srgb, var(--accent-pink) 9%, var(--glass-bg)) !important;
+  border-color: color-mix(in srgb, var(--accent-pink) 22%, var(--glass-border)) !important;
+}
+
+
+
+/* 19 — EQ controls and active indicator only for audible changes. */
+#btn-eq-toggle:not(.eq-modified),
+#fs-btn-eq:not(.eq-modified) { color: var(--text-secondary) !important; filter: none !important; box-shadow: none !important; }
+#btn-eq-toggle.active:not(.eq-modified),
+#fs-btn-eq.active:not(.eq-modified) { background: transparent !important; color: var(--text-secondary) !important; box-shadow: none !important; }
+#eq-modal .eq-modal-content {
+  border: 1px solid color-mix(in srgb, var(--text-primary) 12%, transparent) !important;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--glass-card) 84%, transparent), color-mix(in srgb, var(--glass-bg) 80%, transparent)) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 24px 70px rgba(0,0,0,.25), inset 0 1px 0 color-mix(in srgb, var(--text-primary) 7%, transparent) !important;
+  backdrop-filter: blur(24px) saturate(135%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(135%) !important;
+}
+
+/* 20 — Glass splash, smooth logo, and progress capsule. */
+.cosmic-loading {
+  background:
+    radial-gradient(ellipse at 18% 82%, color-mix(in srgb, var(--accent-pink) 23%, transparent), transparent 38%),
+    radial-gradient(ellipse at 84% 18%, color-mix(in srgb, var(--accent-cyan) 15%, transparent), transparent 35%),
+    linear-gradient(145deg, #090a12 0%, #11101c 52%, #080a12 100%) !important;
+  overflow: hidden;
+}
+.cosmic-loading::before,
+.cosmic-loading::after { content: ""; position: absolute; pointer-events: none; border-radius: 50%; filter: blur(2px); }
+.cosmic-loading::before { width: min(58vw, 680px); aspect-ratio: 1; left: -13%; bottom: -43%; border: 1px solid rgba(255,255,255,.09); box-shadow: 0 0 0 28px rgba(255,255,255,.018), 0 0 0 64px rgba(255,255,255,.014), 0 0 130px color-mix(in srgb,var(--accent-pink) 24%,transparent); animation: splash-orbit 24s linear infinite; }
+.cosmic-loading::after { width: min(44vw, 520px); aspect-ratio: 1; right: -9%; top: -34%; border: 1px solid rgba(255,255,255,.07); box-shadow: 0 0 0 32px rgba(255,255,255,.014), 0 0 110px color-mix(in srgb,var(--accent-cyan) 15%,transparent); }
+.cosmic-word { letter-spacing: .3em; text-shadow: 0 2px 24px color-mix(in srgb,var(--accent-pink) 24%,transparent); }
+.orbit-dot { background: var(--accent-pink) !important; box-shadow: 0 0 12px color-mix(in srgb,var(--accent-pink) 80%,transparent) !important; }
+.progress-track { position: relative; z-index: 1; height: 3px; width: 210px; margin-top: 28px; border: 1px solid rgba(255,255,255,.12); border-radius: 99px; background: rgba(255,255,255,.09); overflow: hidden; }
+.progress-fill { border-radius: inherit; background: linear-gradient(90deg, var(--accent-pink), var(--accent-cyan)) !important; box-shadow: 0 0 14px color-mix(in srgb,var(--accent-pink) 34%,transparent); }
+.loading-text { position: relative; z-index: 1; color: rgba(255,255,255,.55) !important; letter-spacing: .12em; }
+@keyframes splash-orbit { to { transform: rotate(360deg); } }
+
+/* 22 + 27 — distinct selected state and custom compact navigation mark. */
+#nav-voidwave {
+  position: relative;
+  gap: 11px;
+  border-radius: 10px;
+  color: var(--sidebar-text, var(--text-secondary));
+  letter-spacing: .015em;
+  font-size: 12px;
+  font-weight: 650;
+}
+#nav-voidwave .vw-nav-mark { width: 18px; height: 18px; display: grid; place-items: center; color: var(--text-secondary); }
+#nav-voidwave .vw-nav-mark svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+#nav-voidwave.active {
+  background: var(--sidebar-active-bg, color-mix(in srgb,var(--accent-pink) 12%,transparent)) !important;
+  color: var(--sidebar-active-text, var(--text-primary)) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--accent-pink) 15%,transparent) !important;
+}
+#nav-voidwave.active .vw-nav-mark { color: var(--accent-pink); }
+
+/* 24 + 26 — reduce VOIDWAVE density, polish cards, and use real artwork. */
+.vw-page-content { width: min(1240px,100%); padding: 16px clamp(16px,2.4vw,32px) 28px; }
+.vw-hero { min-height: 132px; padding: 18px 24px; grid-template-columns: minmax(0,1fr) 150px; border-radius: 18px; }
+.vw-hero h1 { font-size: clamp(36px,4.3vw,48px); margin-top: 7px; }
+.vw-hero-tagline { font-size: 11px; margin-top: 5px; }
+.vw-hero-description,.vw-hero-meta { display: none !important; }
+.vw-orbit-art { width: 145px; opacity: .55; }
+.vw-section,.vw-builder-section { margin-top: 18px; }
+.vw-section-heading { margin-bottom: 9px; }
+.vw-section-heading h2 { font-size: 15px; }
+.vw-section-heading p { display: none; }
+.vw-preset-grid { grid-template-columns: repeat(auto-fit,minmax(170px,1fr)); gap: 8px; }
+.vw-preset-card { min-height: 60px; padding: 9px 10px; border-radius: 12px; }
+.vw-preset-symbol { width: 29px; height: 29px; border-radius: 9px; font-size: 15px; }
+.vw-preset-copy strong { font-size: 10px; }
+.vw-preset-copy small { font-size: 8px; -webkit-line-clamp: 1; }
+.vw-builder-card,.vw-now-card,.vw-preset-card {
+  background: linear-gradient(145deg, color-mix(in srgb,var(--glass-card) 74%,transparent), color-mix(in srgb,var(--glass-bg) 70%,transparent)) !important;
+  border-color: color-mix(in srgb,var(--text-primary) 10%,transparent) !important;
+  box-shadow: 0 10px 28px rgba(0,0,0,.075), inset 0 1px 0 color-mix(in srgb,var(--text-primary) 7%,transparent) !important;
+  backdrop-filter: blur(20px) saturate(130%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(130%) !important;
+}
+.vw-now-card { margin-top: 11px; padding: 13px 15px 44px; border-radius: 15px; }
+.vw-now-art { position: relative; border-radius: 11px; background: color-mix(in srgb,var(--glass-card) 78%,transparent); overflow: hidden; }
+.vw-now-art::before,.vw-now-art::after,.vw-now-art-ring,.vw-now-art-eq { display: none !important; }
+.vw-now-cover { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity .18s ease; }
+.vw-now-cover.is-loaded { opacity:1; }
+.vw-now-art-letter { position:relative; z-index:1; }
+.vw-now-art-letter.is-hidden { opacity:0; }
+.vw-live-dot { display:none !important; }
+.vw-now-mode { gap:8px; margin-top:7px; }
+.vw-feedback-row { bottom:7px; }
+.vw-builder-top { padding:11px 15px; }
+.vw-builder-top>div { gap:8px; }
+.vw-builder-live-mark { width:26px; height:26px; }
+.vw-builder-grid { grid-template-columns:minmax(205px,.68fr) minmax(0,1.32fr); gap:18px; padding:14px 16px; }
+.vw-control-column { gap:8px; }
+.vw-control-label { margin-bottom:2px; font-size:9px; }
+.vw-control-field { display:flex; flex-direction:column; gap:5px; min-width:0; }
+.vw-custom-select { position:relative; width:100%; min-width:0; }
+.vw-select-trigger { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; min-height:36px; padding:8px 11px; border:1px solid color-mix(in srgb,var(--text-primary) 12%,transparent); border-radius:10px; background:color-mix(in srgb,var(--glass-bg) 75%,transparent); color:var(--text-primary); font:inherit; font-size:10px; cursor:pointer; transition:border-color .15s,background .15s,box-shadow .15s; }
+.vw-select-trigger:hover,.vw-custom-select.is-open .vw-select-trigger { border-color:color-mix(in srgb,var(--accent-pink) 42%,var(--glass-border)); background:color-mix(in srgb,var(--glass-hover) 80%,transparent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent-pink) 7%,transparent); }
+.vw-select-trigger svg { flex:none; width:14px; height:14px; opacity:.65; transition:transform .16s; }
+.vw-custom-select.is-open .vw-select-trigger svg { transform:rotate(180deg); }
+.vw-dropdown-menu { position:absolute; z-index:60; top:calc(100% + 6px); left:0; right:0; display:none; max-height:220px; overflow:auto; padding:5px; border:1px solid color-mix(in srgb,var(--text-primary) 13%,transparent); border-radius:12px; background:color-mix(in srgb,var(--main-surface) 82%,#10131c 18%); box-shadow:0 18px 42px rgba(0,0,0,.24); backdrop-filter:blur(24px) saturate(140%); -webkit-backdrop-filter:blur(24px) saturate(140%); }
+.vw-custom-select.is-open .vw-dropdown-menu { display:flex; flex-direction:column; gap:2px; animation:vw-dropdown-in .14s ease both; }
+.vw-dropdown-option { width:100%; padding:8px 9px; border:0; border-radius:7px; background:transparent; color:var(--text-secondary); text-align:left; font:inherit; font-size:10px; cursor:pointer; }
+.vw-dropdown-option:hover,.vw-dropdown-option.is-selected { background:color-mix(in srgb,var(--accent-pink) 11%,transparent); color:var(--text-primary); }
+.vw-switch-row { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; padding:8px 0 0; border:0; background:transparent; color:var(--text-primary); text-align:left; cursor:pointer; }
+.vw-switch-row>span { display:flex; flex-direction:column; gap:3px; }
+.vw-switch-row strong { font-size:9px; font-weight:650; }
+.vw-switch-row small { color:var(--text-muted); font-size:8px; }
+.vw-switch-track { width:31px; height:18px; flex:none; padding:2px; border:1px solid var(--glass-border); border-radius:99px; background:color-mix(in srgb,var(--text-primary) 10%,transparent); transition:background .16s,border-color .16s; }
+.vw-switch-track b { display:block; width:12px; height:12px; border-radius:50%; background:var(--text-secondary); transition:transform .16s,background .16s; }
+.vw-switch-row.is-enabled .vw-switch-track { border-color:color-mix(in srgb,var(--accent-pink) 46%,transparent); background:color-mix(in srgb,var(--accent-pink) 30%,transparent); }
+.vw-switch-row.is-enabled .vw-switch-track b { transform:translateX(12px); background:var(--accent-pink); }
+.vw-genre-columns { gap:14px; }
+.vw-genre-group { padding:10px; border:1px solid color-mix(in srgb,var(--text-primary) 8%,transparent); border-radius:12px; background:color-mix(in srgb,var(--glass-bg) 45%,transparent); }
+.vw-genre-heading { margin-bottom:7px; }
+.vw-genre-heading small { display:none; }
+.vw-genre-chips { gap:5px; max-height:116px; }
+.vw-genre-chip { padding:6px 9px; border-radius:99px; font-size:9px; background:color-mix(in srgb,var(--glass-bg) 70%,transparent); }
+.vw-data-note { display:none; }
+.vw-builder-footer { padding:11px 15px; }
+.vw-save-profile-field input { border-radius:9px; background:color-mix(in srgb,var(--glass-bg) 74%,transparent); }
+.vw-builder-actions .vw-primary-button,.vw-builder-actions .vw-secondary-button { border-radius:9px; }
+@keyframes vw-dropdown-in { from { opacity:0; transform:translateY(-4px) scale(.99); } to { opacity:1; transform:translateY(0) scale(1); } }
+
+/* 6 + 7 + 18 — keep transitions snappy and prevent transform residue/jitter. */
+.main-header-bar,.main-content { will-change:opacity,transform; }
+#library-grid-view { transition:opacity .16s ease, transform .16s ease; }
+#library-grid-view.grid-mode-switching { opacity:.76; transform:translateY(5px); }
+
+/* Statistics and settings rows never expand the content beyond their viewport. */
+.settings-listening-statistics-wrap .ls-heading,
+.settings-listening-statistics-wrap .ls-actions,
+.settings-listening-statistics-wrap .ls-storage-panel { flex-wrap:wrap; }
+.settings-listening-statistics-wrap .ls-storage-copy { overflow-wrap:anywhere; }
+.hotkey-setting-row { align-items:center; gap:14px; }
+.hotkey-capture-btn { display:flex; align-items:center; justify-content:space-between; gap:12px; min-width:160px; padding:8px 10px; border:1px solid var(--settings-control-border,var(--glass-border)); border-radius:9px; background:color-mix(in srgb,var(--glass-bg) 75%,transparent); color:var(--text-primary); cursor:pointer; }
+.hotkey-capture-btn small { color:var(--text-muted); font-size:9px; }
+.hotkey-capture-btn.is-capturing { border-color:var(--accent-pink); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent-pink) 10%,transparent); }
+
+@media (max-width: 820px) {
+  .vw-builder-grid { grid-template-columns:1fr; }
+  .vw-hero { grid-template-columns:1fr 100px; }
+  .vw-orbit-art { width:100px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #settings-view-container.settings-category-enter,
+  .cosmic-loading::before,
+  .vw-custom-select.is-open .vw-dropdown-menu { animation:none !important; }
+}
+
+
+/* Precise follow-up: the folder browser uses its own tile class, not .grid-card. */
+.folder-browser-grid .folder-browser-card {
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  overflow: visible !important;
+}
+.folder-browser-grid .folder-browser-card:hover {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.folder-browser-grid .folder-browser-open,
+.folder-browser-grid .folder-browser-card-meta {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.folder-browser-grid .folder-browser-card-meta { padding: 9px 2px 3px !important; }
+
+/* Remove the glass slab from settings section wrappers; individual tiles keep their glass. */
+.settings-view-container > .settings-group-block,
+.settings-view-container .settings-group-block,
+.settings-view-container .settings-section {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.settings-view-container .settings-content-group-header {
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+}
+
+
+
+/* =====================================================================
+   FOLLOW-UP REFINEMENT — restore original interaction and surface hierarchy
+   ===================================================================== */
+
+/* Grid artwork floats on the workspace again. The old redesign added a glass
+   slab to .main-content; grid/folder views must remain transparent. */
+.main-content:has(#library-grid-view:not(.hidden):not(.library-list-mode)),
+.main-content:has(#library-grid-view:not(.hidden):not(.library-list-mode) .folder-browser-grid),
+.main-content:has(#library-grid-view:not(.hidden):not(.library-list-mode)) {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+#library-grid-view,
+#library-grid-view.library-grid-view,
+#library-grid-view .library-grid-view,
+.folder-browser-grid,
+.folder-browser {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.library-grid-view .grid-card,
+.library-grid-view .grid-card.album-card,
+.library-grid-view .grid-card.artist-card,
+.library-grid-view .grid-card.folder-card,
+.folder-browser-grid .folder-browser-card {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* The track view gets a slightly deeper surface; keep the active theme's hue. */
+.main-content:has(#tracklist-view:not(.hidden)) {
+  background: color-mix(in srgb, var(--main-surface) 94%, #000 6%) !important;
+  border-color: color-mix(in srgb, var(--main-surface-border) 92%, #000 8%) !important;
+}
+
+.track-row:nth-child(odd),
+.library-list-row:nth-child(odd),
+.album-track-row:nth-child(odd),
+.artist-track-row:nth-child(odd),
+.folder-browser-track:nth-child(odd),
+.folder-browser-track:nth-of-type(odd),
+.ls-history-row:nth-child(odd) {
+  background: transparent !important;
+}
+.track-row:hover,
+.library-list-row:hover,
+.album-track-row:hover,
+.artist-track-row:hover,
+.folder-browser-track:hover,
+.ls-history-row:hover {
+  background: var(--track-row-hover, var(--glass-hover)) !important;
+}
+.tracklist-body > .track-row,
+.library-list-body > .library-list-row,
+.album-tracks-list > .album-track-row,
+.artist-track-list > .artist-track-row,
+.folder-browser-tracklist > .folder-browser-track,
+.track-row,
+.library-list-row,
+.album-track-row,
+.artist-track-row,
+.folder-browser-track {
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Folder tiles: square artwork, aligned metadata, consistent action buttons. */
+.folder-browser-grid {
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)) !important;
+  align-items: start !important;
+  gap: 18px !important;
+}
+.folder-browser-grid .folder-browser-card {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  transform: none !important;
+}
+.folder-browser-grid .folder-browser-open {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: inherit !important;
+  text-align: left !important;
+  box-shadow: none !important;
+}
+.folder-browser-grid .folder-browser-cover {
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 1 / 1 !important;
+  flex: 0 0 auto !important;
+  border-radius: 13px !important;
+  overflow: hidden !important;
+  background-size: cover !important;
+  background-position: center !important;
+  box-shadow: 0 8px 26px rgba(0,0,0,.12) !important;
+}
+.folder-browser-grid .folder-browser-card-meta {
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 10px 2px 2px !important;
+  background: transparent !important;
+}
+.folder-browser-grid .folder-browser-card-title { font-size: 12px !important; line-height: 1.35 !important; }
+.folder-browser-grid .folder-browser-card-subtitle { margin-top: 2px !important; font-size: 10px !important; }
+.folder-browser-card-actions {
+  top: 9px !important;
+  right: 9px !important;
+  gap: 7px !important;
+  pointer-events: none !important;
+}
+.folder-browser-card-actions .folder-browser-play,
+.folder-browser-card-more {
+  display: grid !important;
+  place-items: center !important;
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  padding: 0 !important;
+  border: 1px solid rgba(255,255,255,.2) !important;
+  border-radius: 50% !important;
+  background: rgba(15,17,25,.76) !important;
+  color: #fff !important;
+  box-shadow: 0 5px 16px rgba(0,0,0,.24) !important;
+  opacity: .94 !important;
+  visibility: visible !important;
+  transform: none !important;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  transition: background .16s ease, border-color .16s ease, color .16s ease, transform .16s ease, box-shadow .16s ease !important;
+}
+.folder-browser-card-actions .folder-browser-play:hover,
+.folder-browser-card-more:hover {
+  background: var(--accent-pink) !important;
+  border-color: var(--accent-pink) !important;
+  color: #fff !important;
+  transform: scale(1.07) !important;
+  box-shadow: 0 7px 20px color-mix(in srgb,var(--accent-pink) 28%,transparent) !important;
+}
+.folder-browser-card-actions .folder-browser-play:active,
+.folder-browser-card-more:active { transform: scale(.94) !important; }
+.folder-browser-card-actions .folder-browser-play { font-size: 0 !important; line-height: 0 !important; }
+.folder-browser-card-actions .folder-browser-play svg,
+.folder-browser-card-more svg { width: 15px !important; height: 15px !important; display: block !important; fill: currentColor; }
+.folder-browser-card-actions button:focus-visible { outline: 2px solid var(--accent-pink) !important; outline-offset: 3px !important; }
+
+/* Let the original player own the play button's elastic play/pause animation. */
+.control-btn.play-btn { display: flex !important; align-items: center !important; justify-content: center !important; }
+.control-btn.play-btn .play-pause-icon { width: 22px !important; height: 22px !important; display: block !important; overflow: visible !important; }
+.control-btn.play-btn .svg-play-icon,
+.control-btn.play-btn .svg-pause-icon { transition: transform .32s cubic-bezier(.34,1.56,.64,1), opacity .22s cubic-bezier(.16,1,.3,1) !important; }
+
+/* Settings button is an icon, not a glass tile. */
+#btn-mode-settings,
+#btn-mode-settings:hover,
+#btn-mode-settings.active {
+  background: transparent !important;
+  background-color: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+#btn-mode-settings:hover { color: var(--text-primary) !important; }
+#btn-mode-settings.active { color: var(--accent-pink) !important; }
+
+/* The search field itself has no square focus border; the rounded parent owns focus. */
+#search-input,
+#search-input:hover,
+#search-input:focus,
+#search-input:focus-visible {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+.search-container:focus-within { outline: 0 !important; }
+
+/* The currently playing source and the selected destination are distinct but calm. */
+#sidebar-music-view .nav-item.playing-source,
+#sidebar-music-view .playlist-item.playing-source {
+  position: relative !important;
+  background: var(--sidebar-playing-bg, color-mix(in srgb,var(--accent-pink) 8%,transparent)) !important;
+  border-color: transparent !important;
+  border-left: 3px solid var(--sidebar-playing-border, var(--accent-pink)) !important;
+  color: var(--sidebar-playing-text, var(--text-primary)) !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+#sidebar-music-view .playlist-item.active.playing-source {
+  background: color-mix(in srgb, var(--sidebar-playing-bg, var(--accent-pink)) 88%, var(--sidebar-selected-idle-bg, transparent) 12%) !important;
+  border-left-color: var(--accent-pink) !important;
+  border-top-color: transparent !important;
+  border-right-color: transparent !important;
+  border-bottom-color: transparent !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--accent-pink) 13%,transparent) !important;
+}
+#sidebar-music-view .playlist-item.active:not(.playing-source) {
+  background: var(--sidebar-selected-idle-bg, color-mix(in srgb,var(--text-primary) 4%,transparent)) !important;
+  border: 1px solid var(--sidebar-selected-idle-border, color-mix(in srgb,var(--text-primary) 9%,transparent)) !important;
+  border-left-width: 1px !important;
+  color: var(--text-primary) !important;
+  box-shadow: none !important;
+}
+#sidebar-music-view .playlist-item.playing-source .playing-eq-bars { color: var(--accent-pink) !important; }
+
+/* Settings category changes are driven by WAAPI in SettingsViewManager. */
+#settings-view-container.settings-category-enter,
+#settings-view-container.settings-category-leaving { animation: none !important; filter: none !important; }
+
+/* Hero splash: full-bleed wordmark and restrained orbital light, never a logo card. */
+.cosmic-loading {
+  isolation: isolate !important;
+  background: #070810 !important;
+  background-image:
+    radial-gradient(ellipse at 50% 52%, rgba(116,89,184,.19) 0%, rgba(65,49,105,.09) 24%, transparent 52%),
+    radial-gradient(ellipse at 14% 82%, rgba(232,108,151,.15) 0%, transparent 37%),
+    radial-gradient(ellipse at 88% 18%, rgba(94,159,202,.13) 0%, transparent 34%),
+    linear-gradient(145deg, #080912 0%, #10101b 54%, #070810 100%) !important;
+  overflow: hidden !important;
+}
+.cosmic-loading::before {
+  width: min(78vw, 980px) !important;
+  aspect-ratio: 1 !important;
+  left: 50% !important;
+  top: 50% !important;
+  bottom: auto !important;
+  border: 1px solid rgba(255,255,255,.07) !important;
+  box-shadow: 0 0 0 38px rgba(255,255,255,.012), 0 0 0 88px rgba(255,255,255,.009), 0 0 180px rgba(143,111,205,.13) !important;
+  transform: translate(-50%,-50%) !important;
+  animation: splash-orbit 36s linear infinite !important;
+}
+.cosmic-loading::after {
+  width: min(58vw, 720px) !important;
+  aspect-ratio: 1 !important;
+  right: auto !important;
+  left: 50% !important;
+  top: 50% !important;
+  border: 1px solid rgba(255,255,255,.045) !important;
+  box-shadow: 0 0 0 45px rgba(255,255,255,.008), 0 0 150px rgba(225,126,164,.09) !important;
+  transform: translate(-50%,-50%) !important;
+}
+.cosmic-logo {
+  position: relative !important;
+  z-index: 2 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  animation: logoFade .85s cubic-bezier(.16,1,.3,1) both !important;
+}
+.cosmic-word {
+  display: flex !important;
+  gap: .13em !important;
+  color: rgba(255,255,255,.96) !important;
+  font-size: clamp(42px, 7.6vw, 86px) !important;
+  font-weight: 300 !important;
+  letter-spacing: .16em !important;
+  line-height: 1 !important;
+  text-shadow: 0 8px 60px rgba(149,113,220,.25) !important;
+}
+.cosmic-word > span { display: inline-block; }
+.orbit-dot { display: none !important; }
+.splash-subtitle {
+  display: block !important;
+  margin-top: 22px !important;
+  color: rgba(255,255,255,.38) !important;
+  font-size: 9px !important;
+  font-weight: 650 !important;
+  letter-spacing: .38em !important;
+  text-transform: uppercase !important;
+}
+.progress-track {
+  z-index: 2 !important;
+  width: min(340px, 54vw) !important;
+  height: 2px !important;
+  margin-top: 54px !important;
+  border: 0 !important;
+  border-radius: 99px !important;
+  background: rgba(255,255,255,.10) !important;
+  box-shadow: 0 0 26px rgba(152,115,208,.16) !important;
+}
+.progress-fill {
+  background: linear-gradient(90deg, #d38b9f, #a18bce 58%, #79b4c8) !important;
+  box-shadow: 0 0 18px rgba(170,139,220,.35) !important;
+}
+.loading-text {
+  z-index: 2 !important;
+  margin-top: 20px !important;
+  color: rgba(255,255,255,.48) !important;
+  font-size: 9px !important;
+  letter-spacing: .22em !important;
+}
+.splash-retry {
+  z-index: 3;
+  margin-top: 22px;
+  padding: 9px 16px;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 999px;
+  background: rgba(255,255,255,.07);
+  color: rgba(255,255,255,.88);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.splash-retry:hover { background: rgba(255,255,255,.13); }
+
+@media (max-width: 700px) {
+  .cosmic-word { font-size: clamp(32px, 9vw, 54px) !important; letter-spacing: .1em !important; }
+  .splash-subtitle { letter-spacing: .22em !important; font-size: 8px !important; }
+  .progress-track { margin-top: 40px !important; }
+}
+
+
+/* =====================================================================
+   FINAL POLISH — clean grid surfaces, controls and transitions
+   ===================================================================== */
+
+/* The grid must be an open canvas: no card behind the albums/artists/folders. */
+.main-viewport:has(#library-grid-view:not(.hidden):not(.library-list-mode)),
+.main-content:has(#library-grid-view:not(.hidden):not(.library-list-mode)),
+.main-content:has(#library-grid-view:not(.hidden):not(.library-list-mode) .folder-browser-grid),
+#library-grid-view,
+#library-grid-view.library-grid-view,
+#library-grid-view > .folder-browser,
+#library-grid-view .folder-browser-grid,
+#library-grid-view .folder-browser-card,
+#library-grid-view .grid-card,
+#library-grid-view .grid-card.album-card,
+#library-grid-view .grid-card.artist-card {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+#library-grid-view .grid-card:hover,
+#library-grid-view .grid-card.album-card:hover,
+#library-grid-view .grid-card.artist-card:hover,
+#library-grid-view .folder-browser-card:hover {
+  background: transparent !important;
+  background-color: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+#library-grid-view .grid-card-cover {
+  box-shadow: 0 7px 22px rgba(0,0,0,.13) !important;
+}
+
+/* Track area is deliberately darker than the glass shell while respecting theme hue. */
+.main-content:has(#tracklist-view:not(.hidden)) {
+  background: color-mix(in srgb, var(--main-surface) 88%, #000 12%) !important;
+}
+
+.tracklist-body > .track-row:nth-child(odd),
+.library-list-body > .library-list-row:nth-child(odd),
+.album-tracks-list > .album-track-row:nth-child(odd),
+.artist-track-list > .artist-track-row:nth-child(odd),
+.folder-browser-tracklist > .folder-browser-track:nth-child(odd),
+.folder-browser-track:nth-of-type(odd),
+.ls-history-row:nth-child(odd) {
+  background: transparent !important;
+}
+.tracklist-body > .track-row.playing,
+.library-list-body > .library-list-row.playing,
+.album-tracks-list > .album-track-row.playing,
+.artist-track-list > .artist-track-row.playing {
+  background: color-mix(in srgb, var(--accent-pink) 9%, var(--track-playing-bg, transparent)) !important;
+}
+.tracklist-body > .track-row:hover,
+.library-list-body > .library-list-row:hover,
+.album-tracks-list > .album-track-row:hover,
+.artist-track-list > .artist-track-row:hover,
+.folder-browser-tracklist > .folder-browser-track:hover {
+  background: var(--track-row-hover, var(--glass-hover)) !important;
+}
+.tracklist-body > .track-row,
+.library-list-body > .library-list-row,
+.album-tracks-list > .album-track-row,
+.artist-track-list > .artist-track-row,
+.folder-browser-tracklist > .folder-browser-track {
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Folder tiles: true square artwork, stable card proportions and visible hover actions. */
+.folder-browser-grid {
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)) !important;
+  align-items: start !important;
+  gap: 20px !important;
+}
+.folder-browser-grid > .folder-browser-card {
+  display: flex !important;
+  position: relative !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.folder-browser-grid .folder-browser-open {
+  display: flex !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.folder-browser-grid .folder-browser-cover {
+  display: grid !important;
+  place-items: center !important;
+  position: relative !important;
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 1 / 1 !important;
+  min-height: 0 !important;
+  flex: 0 0 auto !important;
+  border: 1px solid color-mix(in srgb, var(--text-primary) 7%, transparent) !important;
+  border-radius: 13px !important;
+  background-size: cover !important;
+  background-position: center !important;
+  overflow: hidden !important;
+}
+.folder-browser-grid .folder-browser-card-meta {
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 10px 2px 0 !important;
+  background: transparent !important;
+  text-align: left !important;
+}
+.folder-browser-grid .folder-browser-card-title {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  font-size: 12px !important;
+  line-height: 1.35 !important;
+}
+.folder-browser-grid .folder-browser-card-subtitle { margin-top: 3px !important; font-size: 10px !important; }
+.folder-browser-card-actions {
+  display: flex !important;
+  position: absolute !important;
+  top: 9px !important;
+  right: 9px !important;
+  z-index: 8 !important;
+  gap: 7px !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transform: translateY(3px) scale(.96) !important;
+  transition: opacity .18s ease, transform .2s cubic-bezier(.16,1,.3,1), visibility .18s ease !important;
+}
+.folder-browser-card:hover .folder-browser-card-actions,
+.folder-browser-card:focus-within .folder-browser-card-actions {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  transform: translateY(0) scale(1) !important;
+}
+.folder-browser-card-actions .folder-browser-play,
+.folder-browser-card-more {
+  display: grid !important;
+  place-items: center !important;
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  padding: 0 !important;
+  border: 1px solid rgba(255,255,255,.2) !important;
+  border-radius: 50% !important;
+  background: rgba(15,17,25,.82) !important;
+  color: #fff !important;
+  box-shadow: 0 5px 16px rgba(0,0,0,.28) !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  transition: background .16s ease, border-color .16s ease, color .16s ease, transform .16s ease, box-shadow .16s ease !important;
+}
+.folder-browser-card-actions .folder-browser-play:hover,
+.folder-browser-card-more:hover {
+  background: var(--accent-pink) !important;
+  border-color: var(--accent-pink) !important;
+  color: #fff !important;
+  transform: scale(1.07) !important;
+  box-shadow: 0 7px 20px color-mix(in srgb,var(--accent-pink) 28%,transparent) !important;
+}
+.folder-browser-card-actions .folder-browser-play:active,
+.folder-browser-card-more:active { transform: scale(.93) !important; }
+.folder-browser-card-actions .folder-browser-play svg,
+.folder-browser-card-more svg { width: 15px !important; height: 15px !important; display: block !important; fill: currentColor !important; pointer-events: none !important; }
+
+/* Original album/artist Play button: restore elastic show/hide and centre the triangle optically. */
+.library-grid-view .grid-card.album-card .grid-card-play-btn,
+.library-grid-view .grid-card.artist-card .grid-card-play-btn {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  opacity: 0 !important;
+  transform: translate(-50%,-50%) scale(.82) !important;
+  transition: opacity .18s ease, transform .22s cubic-bezier(.05,1.15,.2,1), background .18s ease, box-shadow .18s ease !important;
+}
+.library-grid-view .grid-card.album-card:hover .grid-card-play-btn,
+.library-grid-view .grid-card.artist-card:hover .grid-card-play-btn,
+.library-grid-view .grid-card.album-card.album-current .grid-card-play-btn,
+.library-grid-view .grid-card.artist-card.artist-current .grid-card-play-btn {
+  opacity: 1 !important;
+  transform: translate(-50%,-50%) scale(1) !important;
+}
+.library-grid-view .grid-card.album-card .grid-card-play-btn:hover,
+.library-grid-view .grid-card.artist-card .grid-card-play-btn:hover {
+  transform: translate(-50%,-50%) scale(1.07) !important;
+}
+.library-grid-view .grid-card-play-btn svg { width: 22px !important; height: 22px !important; display: block !important; }
+
+/* Keep sidebar states readable: selected destination != playback source. */
+#sidebar-music-view .nav-item.active:not(.playing-source),
+#sidebar-music-view .playlist-item.active:not(.playing-source) {
+  background: color-mix(in srgb, var(--sidebar-active-bg, var(--glass-hover)) 48%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--text-primary) 9%, transparent) !important;
+  border-left-width: 1px !important;
+  color: var(--text-primary) !important;
+  box-shadow: none !important;
+}
+#sidebar-music-view .nav-item.playing-source:not(.active),
+#sidebar-music-view .playlist-item.playing-source:not(.active) {
+  background: transparent !important;
+  border: 0 !important;
+  border-left: 2px solid var(--accent-pink) !important;
+  color: var(--text-secondary) !important;
+  box-shadow: none !important;
+}
+#sidebar-music-view .nav-item.active.playing-source,
+#sidebar-music-view .playlist-item.active.playing-source {
+  background: color-mix(in srgb, var(--sidebar-active-bg, var(--glass-hover)) 62%, var(--accent-pink) 8%) !important;
+  border: 1px solid color-mix(in srgb, var(--accent-pink) 22%, transparent) !important;
+  border-left: 3px solid var(--accent-pink) !important;
+  color: var(--text-primary) !important;
+  box-shadow: none !important;
+}
+#sidebar-music-view .playing-eq-bars { opacity: .9 !important; color: var(--accent-pink) !important; }
+
+/* Settings category animation is handled by the shared snapshot transition manager. */
+#settings-view-container.settings-category-enter,
+#settings-view-container.settings-category-leaving { animation: none !important; }
+
+/* Make the splash monumental and full-bleed; no centered card or logo tile. */
+.cosmic-loading::before { animation: splash-orbit-centered 34s linear infinite !important; }
+.cosmic-word { font-size: clamp(56px, 9.2vw, 112px) !important; letter-spacing: .19em !important; font-weight: 250 !important; }
+.splash-subtitle { margin-top: 26px !important; color: rgba(255,255,255,.48) !important; letter-spacing: .42em !important; }
+.progress-track { width: min(420px, 58vw) !important; height: 2px !important; margin-top: 64px !important; }
+.loading-text { letter-spacing: .28em !important; }
+@keyframes splash-orbit-centered {
+  from { transform: translate(-50%,-50%) rotate(0deg); }
+  to { transform: translate(-50%,-50%) rotate(360deg); }
+}
+@media (max-width: 700px) {
+  .cosmic-word { font-size: clamp(38px, 10vw, 64px) !important; letter-spacing: .1em !important; }
+  .splash-subtitle { letter-spacing: .2em !important; }
+  .progress-track { margin-top: 42px !important; }
+}
+
+
+/* Last pass: darker Classic Dark workspace without changing light-theme balance. */
+html:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="soft"]):not([data-theme="warm-ivory"]) .main-content:has(#tracklist-view:not(.hidden)) {
+  background: color-mix(in srgb, var(--main-surface) 76%, #08080d 24%) !important;
+  border-color: color-mix(in srgb, var(--main-surface-border) 84%, #000 16%) !important;
+}
+
+/* Settings is a bare icon in the sidebar: no glass tile, including pseudo layers. */
+#btn-mode-settings,
+#btn-mode-settings:hover,
+#btn-mode-settings:focus,
+#btn-mode-settings:focus-visible,
+#btn-mode-settings.active {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+#btn-mode-settings::before,
+#btn-mode-settings::after {
+  content: none !important;
+  display: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Search focus stays a pill; remove any rectangular focus treatment on the input. */
+#search-container-box,
+#search-container-box:hover,
+#search-container-box:focus-within {
+  border-radius: 999px !important;
+  outline: 0 !important;
+}
+#search-container-box:focus-within {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text-primary) 5%, transparent),
+              0 6px 18px rgba(0,0,0,.08) !important;
+}
+#search-container-box #search-input {
+  border: 0 !important;
+  border-radius: 999px !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Three clearly different sidebar states: selected, playing, and both. */
+#sidebar-music-view .nav-item.active:not(.playing-source),
+#sidebar-music-view .playlist-item.active:not(.playing-source) {
+  background: color-mix(in srgb, var(--accent-pink) 9%, var(--sidebar-surface) 91%) !important;
+  border: 1px solid color-mix(in srgb, var(--accent-pink) 22%, transparent) !important;
+  border-left: 1px solid color-mix(in srgb, var(--accent-pink) 22%, transparent) !important;
+  color: var(--text-primary) !important;
+  box-shadow: none !important;
+}
+#sidebar-music-view .nav-item.playing-source:not(.active),
+#sidebar-music-view .playlist-item.playing-source:not(.active) {
+  background: transparent !important;
+  border: 0 !important;
+  border-left: 2px solid var(--accent-pink) !important;
+  color: color-mix(in srgb, var(--text-primary) 78%, var(--accent-pink)) !important;
+  box-shadow: none !important;
+}
+#sidebar-music-view .nav-item.active.playing-source,
+#sidebar-music-view .playlist-item.active.playing-source {
+  background: color-mix(in srgb, var(--accent-pink) 12%, var(--sidebar-surface) 88%) !important;
+  border: 1px solid color-mix(in srgb, var(--accent-pink) 30%, transparent) !important;
+  border-left: 3px solid var(--accent-pink) !important;
+  color: var(--text-primary) !important;
+  box-shadow: none !important;
+}
+
+/* The Last.fm preference switch must remain a full, clickable control. */
+.lastfm-sync-toggle {
+  position: relative !important;
+  display: inline-block !important;
+  width: 44px !important;
+  height: 26px !important;
+  min-width: 44px !important;
+  min-height: 26px !important;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  flex: 0 0 44px !important;
+}
+.lastfm-sync-toggle .toggle-slider { cursor: pointer !important; pointer-events: auto !important; }
+.lastfm-sync-toggle input:disabled + .toggle-slider { cursor: not-allowed !important; }
+
+/* =====================================================================
+   FINAL PASS — restore the original surface hierarchy and refine motion
+   ===================================================================== */
+
+/* Albums, artists and folder tiles float directly on the workspace.
+   The parent glass surface is retained in List mode. */
+.main-viewport:has(#library-grid-view:not(.hidden):not(.library-list-mode)),
+.main-content:has(#library-grid-view:not(.hidden):not(.library-list-mode)),
+.main-content:has(#library-grid-view:not(.hidden):not(.library-list-mode) .folder-browser-grid) {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+#library-grid-view:not(.library-list-mode),
+#library-grid-view:not(.library-list-mode) > .folder-browser,
+#library-grid-view:not(.hidden):not(.library-list-mode) .folder-browser-grid,
+#library-grid-view:not(.library-list-mode) .folder-browser-card,
+#library-grid-view:not(.library-list-mode) .grid-card {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+#library-grid-view.library-list-mode {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.tracklist-body > .track-row:nth-child(odd),
+.library-list-body > .library-list-row:nth-child(odd),
+.album-tracks-list > .album-track-row:nth-child(odd),
+.artist-track-list > .artist-track-row:nth-child(odd),
+.folder-browser-tracklist > .folder-browser-track:nth-child(odd),
+.ls-history-row:nth-child(odd) {
+  background: transparent !important;
+}
+.tracklist-body > .track-row.playing,
+.library-list-body > .library-list-row.playing,
+.album-tracks-list > .album-track-row.playing,
+.artist-track-list > .artist-track-row.playing,
+.tracklist-body > .track-row.selected,
+.library-list-body > .library-list-row.selected,
+.album-tracks-list > .album-track-row.selected,
+.artist-track-list > .artist-track-row.selected {
+  background: color-mix(in srgb, var(--accent-pink) 9%, var(--track-playing-bg, var(--main-surface))) !important;
+}
+.tracklist-body > .track-row:hover,
+.library-list-body > .library-list-row:hover,
+.album-tracks-list > .album-track-row:hover,
+.artist-track-list > .artist-track-row:hover,
+.folder-browser-tracklist > .folder-browser-track:hover {
+  background: var(--track-row-hover, var(--glass-hover)) !important;
+}
+
+/* Keep list mode's glass panel; only grid mode has an open background. */
+.main-content:has(#library-grid-view:not(.hidden).library-list-mode) {
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--main-surface) 91%, var(--text-primary) 1.5%),
+    color-mix(in srgb, var(--main-surface) 96%, transparent)) !important;
+  border: 1px solid color-mix(in srgb, var(--main-surface-border) 85%, var(--text-primary) 4%) !important;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0 !important;
+  box-shadow: 0 -8px 32px rgba(0,0,0,.08), inset 0 1px 0 color-mix(in srgb,var(--text-primary) 7%,transparent) !important;
+  backdrop-filter: blur(28px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(140%) !important;
+}
+
+/* The sorting popup must stack above the content pane instead of behind it. */
+.main-header-bar { position: relative; z-index: 120 !important; overflow: visible !important; }
+.main-header-actions, .sort-dropdown-wrapper, #sort-dropdown-wrapper { position: relative; z-index: 121 !important; overflow: visible !important; }
+#sort-popup-menu, .sort-popup-menu { position: absolute; z-index: 9999 !important; }
+.main-content { position: relative; z-index: 1; }
+
+/* Search caret and focus layer stay above the rounded search glass. */
+#search-container-box { position: relative; isolation: isolate; overflow: visible !important; }
+#search-container-box #search-input {
+  position: relative !important;
+  z-index: 3 !important;
+  caret-color: var(--accent-pink) !important;
+  color: var(--text-primary) !important;
+}
+#search-container-box:focus-within #search-input { opacity: 1 !important; visibility: visible !important; }
+
+/* Connected folders, dropdowns and settings/statistics fields all use theme glass. */
+.settings-view-container .connected-folder-item,
+.settings-view-container .settings-dropdown .dropdown-selected,
+.settings-view-container .settings-dropdown .dropdown-options,
+.settings-view-container .plugin-setting-input,
+.settings-view-container .plugin-native-select,
+.settings-view-container select,
+.settings-view-container input:not([type="checkbox"]):not([type="range"]),
+.settings-view-container textarea,
+.settings-view-container .custom-btn {
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--glass-card) 78%, transparent),
+    color-mix(in srgb, var(--glass-bg) 88%, transparent)) !important;
+  border-color: color-mix(in srgb, var(--text-primary) 12%, var(--glass-border)) !important;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text-primary) 6%, transparent), 0 8px 22px rgba(0,0,0,.045) !important;
+  backdrop-filter: blur(22px) saturate(135%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(135%) !important;
+}
+.settings-view-container .connected-folder-item:hover,
+.settings-view-container .settings-dropdown .dropdown-selected:hover,
+.settings-view-container .settings-dropdown.open .dropdown-selected {
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--glass-hover) 84%, transparent),
+    color-mix(in srgb, var(--glass-card) 88%, transparent)) !important;
+  border-color: color-mix(in srgb, var(--accent-pink) 24%, var(--glass-border)) !important;
+}
+.settings-view-container .settings-dropdown .dropdown-options {
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--glass-card) 88%, transparent),
+    color-mix(in srgb, var(--glass-bg) 94%, transparent)) !important;
+}
+.settings-view-container .settings-dropdown .dropdown-option:hover,
+.settings-view-container .settings-dropdown .dropdown-option.active {
+  background: color-mix(in srgb, var(--accent-pink) 12%, transparent) !important;
+}
+.settings-view-container .settings-group-block,
+.settings-view-container .settings-group-block > .settings-card,
+.settings-listening-statistics-wrap .ls-panel,
+.settings-listening-statistics-wrap .ls-kpi,
+.settings-listening-statistics-wrap .ls-storage-panel {
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--glass-card) 80%, transparent),
+    color-mix(in srgb, var(--glass-bg) 90%, transparent)) !important;
+  border-color: color-mix(in srgb, var(--text-primary) 10%, var(--glass-border)) !important;
+  backdrop-filter: blur(22px) saturate(135%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(135%) !important;
+}
+
+/* Statistics scrolling should return to the shorter nested-scroll grace period. */
+#ls-modal-view { scroll-behavior: auto !important; overscroll-behavior: contain; }
+
+/* Restore the designed VOIDWAVE hierarchy; remove only the unwanted live pulse. */
+.vw-page-content { width: min(1420px,100%) !important; padding: 22px clamp(18px,3vw,40px) 28px !important; }
+.vw-hero { min-height: 238px !important; padding: clamp(24px,3vw,38px) clamp(22px,3vw,42px) 44px !important; grid-template-columns: minmax(0,1.08fr) minmax(230px,.92fr) !important; }
+.vw-hero-description, .vw-hero-meta { display: flex !important; }
+.vw-hero-description { display: block !important; }
+.vw-section, .vw-builder-section { margin-top: 25px !important; }
+.vw-section-heading { margin-bottom: 12px !important; }
+.vw-section-heading h2 { font-size: 18px !important; }
+.vw-section-heading p { display: block !important; }
+.vw-preset-grid { grid-template-columns: repeat(auto-fit,minmax(190px,1fr)) !important; gap: 10px !important; }
+.vw-preset-card { min-height: 72px !important; padding: 11px 13px !important; }
+.vw-preset-symbol { width: 34px !important; height: 34px !important; font-size: 17px !important; }
+.vw-preset-copy strong { font-size: 11px !important; }
+.vw-preset-copy small { font-size: 9px !important; -webkit-line-clamp: 2 !important; }
+.vw-now-art::before, .vw-now-art::after, .vw-now-art-ring, .vw-now-art-eq { display: block !important; }
+.vw-live-dot { display: none !important; }
+.vw-data-note { display: block !important; }
+.vw-builder-grid { grid-template-columns: minmax(220px,.72fr) minmax(0,1.5fr) !important; gap: 22px !important; padding: 18px !important; }
+
+/* Splash: stable wordmark dimensions, no subtitle or transform-jump on first paint. */
+.cosmic-loading {
+  background:
+    radial-gradient(ellipse at 18% 82%, rgba(196,106,180,.34), transparent 39%),
+    radial-gradient(ellipse at 82% 18%, rgba(92,132,203,.3), transparent 37%),
+    radial-gradient(ellipse at 52% 55%, rgba(115,82,171,.17), transparent 55%),
+    linear-gradient(145deg, #070711 0%, #171326 48%, #080912 100%) !important;
+}
+.cosmic-logo {
+  width: max-content !important;
+  max-width: calc(100vw - 32px) !important;
+  flex: 0 0 auto !important;
+  animation: splash-wordmark-fade .55s ease-out both !important;
+  transform: none !important;
+}
+.cosmic-word {
+  display: inline-flex !important;
+  width: max-content !important;
+  max-width: 100% !important;
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+  font-family: var(--font-outfit), Inter, "Segoe UI", sans-serif !important;
+  font-size: clamp(50px, 8vw, 104px) !important;
+  font-weight: 450 !important;
+  font-stretch: normal !important;
+  letter-spacing: .16em !important;
+  line-height: 1 !important;
+  transform: none !important;
+  animation: none !important;
+}
+.cosmic-word > span { flex: 0 0 auto !important; transform: none !important; animation: none !important; }
+.splash-subtitle { display: none !important; }
+.progress-track { margin-top: 58px !important; width: min(420px,58vw) !important; }
+.loading-text { color: rgba(255,255,255,.72) !important; font-weight: 650 !important; letter-spacing: .2em !important; }
+@keyframes splash-wordmark-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* Fullscreen lyrics are text over the starfield, never a dark blurred card. */
+#fullscreen-overlay .fullscreen-lyrics-panel,
+#fullscreen-overlay .lyrics-panel {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Keep the search and sorting layers above the content without clipping. */
+.titlebar, .titlebar-left, .titlebar-center, .search-container { overflow: visible !important; }
+#search-container-box #search-input { z-index: 5 !important; }
+
+
+/* Keep VOIDWAVE's designed glass layout responsive without changing navigation semantics. */
+@media (max-width: 980px) {
+  .vw-hero { grid-template-columns: minmax(0,1fr) !important; }
+  .vw-builder-grid { grid-template-columns: minmax(0,1fr) !important; }
+}
+@media (max-width: 640px) {
+  .vw-page-content { padding: 14px 12px 22px !important; }
+  .vw-preset-grid { grid-template-columns: minmax(0,1fr) !important; }
+  .vw-hero { padding: 20px 18px 30px !important; }
+}
+
+
+/* The lyric text sits directly over the fullscreen scene; never blur a slab beneath it. */
+#fullscreen-overlay .fullscreen-lyrics-panel,
+#fullscreen-overlay .fullscreen-lyrics-content {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+#fullscreen-overlay .fullscreen-lyrics-panel::before,
+#fullscreen-overlay .fullscreen-lyrics-panel::after,
+#fullscreen-overlay .fullscreen-lyrics-content::before,
+#fullscreen-overlay .fullscreen-lyrics-content::after {
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Glass treatment for settings navigation tabs and all statistics controls. */
+#sidebar-settings-view:not(.hidden) .settings-nav .nav-item {
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--glass-card) 58%, transparent),
+    color-mix(in srgb, var(--glass-bg) 76%, transparent)) !important;
+  border-color: color-mix(in srgb, var(--glass-border) 68%, transparent) !important;
+  backdrop-filter: blur(16px) saturate(130%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(130%) !important;
+}
+#sidebar-settings-view:not(.hidden) .settings-nav .nav-item:hover {
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--glass-hover) 84%, transparent),
+    color-mix(in srgb, var(--glass-card) 76%, transparent)) !important;
+  border-color: color-mix(in srgb, var(--accent-pink) 22%, var(--glass-border)) !important;
+}
+#sidebar-settings-view:not(.hidden) .settings-nav .nav-item.active {
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--accent-pink) 15%, var(--glass-card)),
+    color-mix(in srgb, var(--accent-pink) 7%, var(--glass-bg))) !important;
+  border-color: color-mix(in srgb, var(--accent-pink) 28%, var(--glass-border)) !important;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text-primary) 8%, transparent),
+    0 5px 16px rgba(0,0,0,.07) !important;
+}
+.settings-listening-statistics-wrap .ls-modal-tab,
+.settings-listening-statistics-wrap .ls-period-trigger,
+.settings-listening-statistics-wrap .ls-period-options,
+.settings-listening-statistics-wrap .ls-period-options button,
+.settings-listening-statistics-wrap .ls-backup-select-field,
+.settings-listening-statistics-wrap .ls-backup-option-empty,
+.settings-listening-statistics-wrap .ls-stepper-button,
+.settings-listening-statistics-wrap .ls-export-btn,
+.settings-listening-statistics-wrap .ls-modal-close,
+.settings-listening-statistics-wrap .ls-number-stepper {
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--glass-card) 78%, transparent),
+    color-mix(in srgb, var(--glass-bg) 88%, transparent)) !important;
+  border-color: color-mix(in srgb, var(--text-primary) 12%, var(--glass-border)) !important;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text-primary) 6%, transparent),
+    0 6px 18px rgba(0,0,0,.04) !important;
+  backdrop-filter: blur(18px) saturate(130%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(130%) !important;
+}
+.settings-listening-statistics-wrap .ls-modal-tab.active,
+.settings-listening-statistics-wrap .ls-period-options button.active,
+.settings-listening-statistics-wrap .ls-backup-option-empty.active {
+  background: color-mix(in srgb, var(--accent-pink) 14%, var(--glass-card)) !important;
+  border-color: color-mix(in srgb, var(--accent-pink) 30%, var(--glass-border)) !important;
+}
+.settings-listening-statistics-wrap .ls-modal-tab:hover,
+.settings-listening-statistics-wrap .ls-period-trigger:hover,
+.settings-listening-statistics-wrap .ls-stepper-button:hover,
+.settings-listening-statistics-wrap .ls-export-btn:hover,
+.settings-listening-statistics-wrap .ls-modal-close:hover {
+  background: color-mix(in srgb, var(--glass-hover) 86%, transparent) !important;
+}
+
+/* Statistics tiles inside Settings are glass surfaces too, not the flat grey cards. */
+.settings-view-container .settings-stats-grid .settings-stat-card {
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--glass-card) 80%, transparent),
+    color-mix(in srgb, var(--glass-bg) 91%, transparent)) !important;
+  border-color: color-mix(in srgb, var(--text-primary) 10%, var(--glass-border)) !important;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text-primary) 6%, transparent),
+    0 8px 22px rgba(0,0,0,.045) !important;
+  backdrop-filter: blur(20px) saturate(135%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(135%) !important;
+}
+.settings-view-container .settings-stats-grid .settings-stat-card:hover {
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--glass-hover) 84%, transparent),
+    color-mix(in srgb, var(--glass-card) 88%, transparent)) !important;
+  border-color: color-mix(in srgb, var(--accent-pink) 24%, var(--glass-border)) !important;
+}
+.settings-view-container .settings-dropdown .dropdown-option {
+  background: transparent !important;
+  color: var(--settings-description-text) !important;
+}
+.settings-view-container .settings-dropdown .dropdown-option:hover,
+.settings-view-container .settings-dropdown .dropdown-option.active {
+  background: color-mix(in srgb, var(--accent-pink) 12%, transparent) !important;
+  color: var(--settings-title-text) !important;
+}
+
+/* Explicit state class avoids relying on :has() for the open album/artist/folder grid. */
+.main-viewport.library-grid-open,
+.main-content.library-grid-open {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.main-content.library-grid-open {
+  margin-top: 0 !important;
+}
+
+
+/* Zebra fills removed; row hover and playing states remain defined above. */
+/* Keep hover and playing feedback, but do not paint alternating rows. */
+.track-export-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(5, 6, 13, .58);
+  backdrop-filter: blur(18px) saturate(120%);
+  -webkit-backdrop-filter: blur(18px) saturate(120%);
+  animation: trackExportOverlayIn 180ms ease both;
+}
+.track-export-overlay.is-closing { animation: trackExportOverlayOut 160ms ease both; }
+.track-export-dialog {
+  width: min(760px, calc(100vw - 32px));
+  max-height: min(850px, calc(100vh - 40px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--text-primary);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--glass-card) 94%, transparent), color-mix(in srgb, var(--main-surface) 97%, transparent));
+  border: 1px solid color-mix(in srgb, var(--glass-border) 84%, var(--text-primary) 4%);
+  border-radius: 22px;
+  box-shadow: 0 28px 90px rgba(0,0,0,.38), inset 0 1px 0 color-mix(in srgb, var(--text-primary) 9%, transparent);
+  backdrop-filter: blur(28px) saturate(145%);
+  -webkit-backdrop-filter: blur(28px) saturate(145%);
+  animation: trackExportDialogIn 220ms cubic-bezier(.2,.75,.25,1) both;
+}
+.track-export-header { display:flex; align-items:center; gap:15px; padding:22px 24px 18px; border-bottom:1px solid color-mix(in srgb,var(--glass-border) 70%,transparent); }
+.track-export-heading-icon { width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:13px;background:color-mix(in srgb,var(--accent-pink) 13%,var(--glass-card));color:var(--accent-pink); }
+.track-export-heading-icon svg { width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round; }
+.track-export-heading-copy { min-width:0;flex:1; }
+.track-export-eyebrow { display:block;margin-bottom:4px;color:var(--text-muted);font-size:9px;font-weight:800;letter-spacing:.14em; }
+.track-export-heading-copy h2 { margin:0;color:var(--text-primary);font-size:20px;font-weight:700;letter-spacing:-.025em; }
+.track-export-heading-copy p { margin:4px 0 0;color:var(--text-muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.track-export-close { width:34px;height:34px;display:grid;place-items:center;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--text-secondary);font-size:25px;line-height:1;cursor:pointer;transition:background .16s,border-color .16s,color .16s; }
+.track-export-close:hover { background:var(--glass-hover);border-color:var(--glass-border);color:var(--text-primary); }
+.track-export-body { min-height:0;overflow:auto;padding:18px 24px 22px;display:flex;flex-direction:column;gap:15px; }
+.track-export-preview { display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid color-mix(in srgb,var(--glass-border) 72%,transparent);border-radius:13px;background:color-mix(in srgb,var(--glass-bg) 58%,transparent); }
+.track-export-preview-icon { width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:color-mix(in srgb,var(--accent-pink) 10%,transparent);color:var(--accent-pink); }
+.track-export-preview-icon svg { width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round; }
+.track-export-preview strong,.track-export-preview span { display:block; }
+.track-export-preview strong { font-size:12px;color:var(--text-primary); }
+.track-export-preview span { max-width:540px;margin-top:3px;font-size:11px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.track-export-format-label { color:var(--text-secondary);font-size:11px;font-weight:700; }
+.track-export-format-wrap { position:relative; }
+.track-export-format { width:100%;height:42px;padding:0 42px 0 13px;border:1px solid var(--glass-border);border-radius:11px;outline:none;appearance:none;background:color-mix(in srgb,var(--glass-bg) 78%,transparent);color:var(--text-primary);font:inherit;font-size:12px; }
+.track-export-format:focus { border-color:color-mix(in srgb,var(--accent-pink) 55%,var(--glass-border));box-shadow:0 0 0 3px color-mix(in srgb,var(--accent-pink) 12%,transparent); }
+.track-export-format option { background:var(--main-surface);color:var(--text-primary); }
+.track-export-chevron { position:absolute;right:14px;top:50%;transform:translateY(-56%);pointer-events:none;color:var(--text-muted);font-size:17px; }
+.track-export-fields-head { display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-top:2px; }
+.track-export-fields-head strong,.track-export-fields-head span { display:block; }
+.track-export-fields-head strong { font-size:13px;color:var(--text-primary); }
+.track-export-fields-head span { margin-top:4px;font-size:11px;color:var(--text-muted); }
+.track-export-quick-actions { display:flex;gap:6px;flex-shrink:0; }
+.track-export-quick-actions button { padding:6px 9px;border:1px solid var(--glass-border);border-radius:8px;background:color-mix(in srgb,var(--glass-bg) 70%,transparent);color:var(--text-secondary);font-size:10px;cursor:pointer; }
+.track-export-quick-actions button:hover { color:var(--text-primary);background:var(--glass-hover); }
+.track-export-fields-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px; }
+.track-export-field-group { min-width:0;padding:13px;border:1px solid color-mix(in srgb,var(--glass-border) 70%,transparent);border-radius:12px;background:color-mix(in srgb,var(--glass-bg) 42%,transparent); }
+.track-export-field-group h3 { margin:0 0 9px;color:var(--text-muted);font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase; }
+.track-export-field { position:relative;display:flex;align-items:center;gap:9px;min-height:29px;color:var(--text-secondary);font-size:11px;cursor:pointer;user-select:none; }
+.track-export-field input { position:absolute;width:1px;height:1px;opacity:0;pointer-events:none; }
+.track-export-check { width:15px;height:15px;flex:0 0 15px;border:1px solid color-mix(in srgb,var(--text-muted) 50%,var(--glass-border));border-radius:4px;background:transparent;transition:background .14s,border-color .14s,box-shadow .14s; }
+.track-export-field input:checked + .track-export-check { border-color:var(--accent-pink);background:var(--accent-pink);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent-pink) 12%,transparent); }
+.track-export-field input:checked + .track-export-check::after { content:'';display:block;width:7px;height:4px;margin:3px 0 0 3px;border-left:1.5px solid white;border-bottom:1.5px solid white;transform:rotate(-45deg); }
+.track-export-field:has(input:focus-visible) .track-export-check { outline:2px solid var(--accent-pink);outline-offset:2px; }
+.track-export-footer { display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;border-top:1px solid color-mix(in srgb,var(--glass-border) 70%,transparent);background:color-mix(in srgb,var(--glass-bg) 55%,transparent); }
+.track-export-selected-count { color:var(--text-muted);font-size:11px; }
+.track-export-selected-count strong { color:var(--text-primary);font-variant-numeric:tabular-nums; }
+.track-export-footer > div { display:flex;align-items:center;gap:8px; }
+.track-export-cancel,.track-export-save { min-height:37px;padding:0 14px;border-radius:10px;font-size:11px;font-weight:700;cursor:pointer;transition:transform .15s,background .15s,opacity .15s; }
+.track-export-cancel { border:1px solid var(--glass-border);background:transparent;color:var(--text-secondary); }
+.track-export-cancel:hover { background:var(--glass-hover);color:var(--text-primary); }
+.track-export-save { display:inline-flex;align-items:center;gap:8px;border:1px solid color-mix(in srgb,var(--accent-pink) 50%,transparent);background:linear-gradient(135deg,color-mix(in srgb,var(--accent-pink) 86%,white 4%),var(--accent-pink));color:white;box-shadow:0 5px 16px color-mix(in srgb,var(--accent-pink) 20%,transparent); }
+.track-export-save svg { width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round; }
+.track-export-save:hover:not(:disabled) { transform:translateY(-1px); }
+.track-export-save:disabled { opacity:.42;cursor:not-allowed;box-shadow:none; }
+.track-export-save.is-loading { opacity:.7; }
+@keyframes trackExportOverlayIn { from { opacity:0; } to { opacity:1; } }
+@keyframes trackExportOverlayOut { from { opacity:1; } to { opacity:0; } }
+@keyframes trackExportDialogIn { from { opacity:0;transform:translateY(8px) scale(.99); } to { opacity:1;transform:translateY(0) scale(1); } }
+@media (max-width:620px) { .track-export-fields-grid { grid-template-columns:1fr; } .track-export-footer { align-items:flex-start;flex-direction:column; } .track-export-footer>div { width:100%;justify-content:flex-end; } }
+
+/* VOIDWAVE: previously unstyled builder header/toggle and custom select value. */
+.vw-builder-heading { display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0; }
+.vw-builder-toggle { display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:34px;padding:0 12px;border:1px solid var(--glass-border);border-radius:10px;background:color-mix(in srgb,var(--glass-card) 58%,transparent);color:var(--text-secondary);font:inherit;font-size:11px;font-weight:650;cursor:pointer;transition:background .16s,border-color .16s,color .16s,transform .16s; }
+.vw-builder-toggle:hover { background:var(--glass-hover);border-color:color-mix(in srgb,var(--accent-pink) 32%,var(--glass-border));color:var(--text-primary); }
+.vw-builder-toggle:active { transform:scale(.98); }
+.vw-builder-toggle svg { width:14px;height:14px;flex:0 0 14px; }
+.vw-custom-select-value { display:block;min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left; }
+
+/* Sleep timer flip digits: retain the rolling numeral, remove the flip-card tile and center seam. */
+.sleep-timer-dial-num { font-variant-numeric:tabular-nums lining-nums;font-feature-settings:'tnum' 1,'lnum' 1; }
+.sleep-flip-digit { flex:0 0 .62em;width:.62em;min-width:.62em;height:1.08em;box-sizing:border-box;border:0 !important;border-radius:0 !important;background:transparent !important;box-shadow:none !important; }
+.sleep-flip-digit::after { display:none !important;content:none !important; }
+.sleep-flip-old,.sleep-flip-new { width:100%;height:100%;line-height:1;font-variant-numeric:tabular-nums; }
+
+/* Settings navigation spacing: give each tile a little more breathing room. */
+#sidebar-settings-view:not(.hidden) .settings-nav { row-gap:8px !important; }
+#sidebar-settings-view:not(.hidden) .settings-nav-group-label { margin-top:18px; }
+
+/* Nudge search text and placeholder a few pixels right without moving the icon. */
+#search-container-box #search-input { padding-left:4px !important; }
+
+/* Statistics scroll: native wheel routing only; no clipping or JS wheel interception. */
+.settings-listening-statistics-wrap { overflow:visible !important; }
+#orphira-statistics-modal .ls-modal-body { min-height:0;overflow-y:auto !important;overscroll-behavior-y:contain; }
+#orphira-statistics-modal .ls-modal-view { min-height:0;overflow:visible !important; }
+
+.vw-preset-card.vw-custom-profile { border-style:dashed; border-color:color-mix(in srgb,var(--accent-cyan) 24%,var(--glass-border)); background:linear-gradient(145deg,color-mix(in srgb,var(--glass-card) 86%,transparent),color-mix(in srgb,var(--accent-cyan) 4%,var(--glass-bg))); }
+.vw-preset-card.vw-custom-profile:hover { border-color:color-mix(in srgb,var(--accent-pink) 44%,var(--glass-border)); background:linear-gradient(145deg,color-mix(in srgb,var(--glass-hover) 84%,transparent),color-mix(in srgb,var(--accent-pink) 7%,var(--glass-card))); }
+
+
+/* VOIDWAVE builder: the Customize control expands the actual panel. */
+.vw-builder-section .vw-builder-card {
+  max-height: 1200px;
+  margin-top: 12px;
+  opacity: 1;
+  transform: translateY(0);
+  transform-origin: top center;
+  transition: max-height .34s cubic-bezier(.16,1,.3,1), opacity .22s ease, transform .28s cubic-bezier(.16,1,.3,1), margin-top .28s ease, border-color .2s ease;
+  will-change: max-height, opacity, transform;
+}
+.vw-builder-section:not(.is-open) .vw-builder-card {
+  max-height: 0;
+  margin-top: 0;
+  opacity: 0;
+  transform: translateY(-7px);
+  border-color: transparent;
+  pointer-events: none;
+}
+.vw-builder-section.is-open .vw-builder-card { pointer-events: auto; }
+.vw-builder-section:not(.is-open) .vw-builder-card * { pointer-events: none; }
+.vw-builder-toggle svg { transition: transform .24s cubic-bezier(.16,1,.3,1); }
+.vw-builder-section.is-open .vw-builder-toggle svg { transform: rotate(180deg); }
+
+/* Export format picker follows the same animated glass dropdown language as Settings. */
+.track-export-format-dropdown { position: relative; z-index: 20; width: 100%; min-width: 0; }
+.track-export-format-dropdown .dropdown-selected {
+  width: 100%; height: 42px; padding: 0 13px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  border: 1px solid var(--settings-control-border, var(--glass-border)); border-radius: 11px;
+  background: var(--settings-control-bg, var(--glass-bg)); color: var(--text-primary); font: inherit; font-size: 12px; text-align: left; cursor: pointer;
+  transition: background .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+.track-export-format-dropdown .dropdown-selected:hover,
+.track-export-format-dropdown.open .dropdown-selected { border-color: var(--settings-control-hover-border, var(--accent-pink)); background: var(--settings-control-hover-bg, var(--glass-hover)); }
+.track-export-format-dropdown .dropdown-selected > span { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.track-export-format-dropdown .caret-icon { width: 13px; height: 13px; flex: 0 0 13px; transition: transform .2s ease; }
+.track-export-format-dropdown.open .caret-icon { transform: rotate(180deg); }
+.track-export-format-dropdown .dropdown-options { top: calc(100% + 6px); left: 0; right: 0; width: 100%; min-width: 100%; max-height: 240px; z-index: 30; }
+.track-export-format-dropdown .dropdown-option { display: block; width: 100%; min-height: 35px; padding: 8px 10px; border: 0; border-radius: 7px; background: transparent; color: var(--text-secondary); font: inherit; font-size: 11px; text-align: left; cursor: pointer; transition: background .14s ease, color .14s ease; }
+.track-export-format-dropdown .dropdown-option:hover,
+.track-export-format-dropdown .dropdown-option:focus-visible { background: var(--settings-control-hover-bg, var(--glass-hover)); color: var(--text-primary); outline: none; }
+.track-export-format-dropdown .dropdown-option.active { background: color-mix(in srgb, var(--accent-pink) 12%, var(--glass-bg)); color: var(--accent-pink); font-weight: 700; }
+
+/* Search history dropdown: animate open/close instead of appearing/disappearing abruptly. */
+.search-history-dropdown {
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transform: translateY(-7px) scale(.99); transform-origin: top center;
+  transition: opacity .17s ease, transform .19s cubic-bezier(.16,1,.3,1), visibility 0s linear .19s;
+  will-change: opacity, transform;
+}
+.search-history-dropdown.is-visible {
+  opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0) scale(1);
+  transition: opacity .17s ease, transform .19s cubic-bezier(.16,1,.3,1), visibility 0s;
+}
+.search-history-dropdown.is-closing { opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(-5px) scale(.99); }
+.search-history-dropdown.hidden { display: none !important; }
+
+/* Native, viewport-scoped Grid/List transition. Controls above the viewport are not captured. */
+@keyframes orphira-library-layout-old {
+  from { opacity: 1; transform: translateY(0); filter: blur(0); }
+  to { opacity: 0; transform: translateY(-2px); filter: blur(1px); }
+}
+@keyframes orphira-library-layout-new {
+  from { opacity: 0; transform: translateY(2px); filter: blur(1px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+::view-transition-group(library-layout-content) {
+  animation-duration: 205ms;
+  animation-timing-function: cubic-bezier(.2,.7,.25,1);
+}
+::view-transition-old(library-layout-content) {
+  animation: orphira-library-layout-old 105ms ease-in both;
+}
+::view-transition-new(library-layout-content) {
+  animation: orphira-library-layout-new 205ms cubic-bezier(.16,1,.3,1) both;
+}
+/* Keep the document root visually static; only the named library viewport dissolves. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+/* SETTINGS CLEANUP — separators are removed from every settings category.
+   Card outlines and control borders remain; only horizontal row/group lines go away. */
+.settings-view-container .settings-content-group-header,
+.settings-view-container .settings-row,
+.settings-view-container .settings-stats-note,
+.settings-view-container .orphira-update-notes,
+.settings-view-container .lastfm-intro {
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+}
+.settings-view-container .settings-content-group-header {
+  padding-bottom: 0 !important;
+}
+.settings-view-container .settings-row {
+  box-shadow: none !important;
+}
+
+/* STATISTICS SETTINGS — one surface, no nested glass tiles.
+   This deliberately follows the visual hierarchy of the Appearance category. */
+.ls-statistics-settings {
+  width: 100%;
+  max-width: 960px !important;
+  gap: 16px !important;
+}
+.ls-statistics-settings .ls-settings-heading {
+  padding: 0 2px 2px !important;
+}
+.ls-statistics-settings .ls-settings-heading h2 {
+  margin: 3px 0 2px !important;
+  font-size: 20px !important;
+  line-height: 1.25 !important;
+  letter-spacing: -.3px !important;
+}
+.ls-statistics-settings .ls-settings-heading p {
+  max-width: 760px;
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+}
+.ls-statistics-settings .ls-settings-surface {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 22px 24px !important;
+  border: 1px solid var(--settings-card-border) !important;
+  border-radius: 16px !important;
+  background: var(--settings-card-bg) !important;
+  box-shadow: var(--settings-card-shadow) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.ls-statistics-settings .ls-settings-surface:hover {
+  background: var(--settings-card-bg) !important;
+  border-color: var(--settings-card-border) !important;
+}
+.ls-statistics-settings .ls-settings-storage-row,
+.ls-statistics-settings .ls-settings-backup-section {
+  min-width: 0;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.ls-statistics-settings .ls-settings-storage-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+}
+.ls-statistics-settings .ls-storage-copy {
+  flex: 1 1 310px;
+  min-width: 0;
+  gap: 7px;
+}
+.ls-statistics-settings .ls-storage-copy strong,
+.ls-statistics-settings .ls-backup-preferences-head strong {
+  color: var(--settings-title-text);
+  font-size: 14px !important;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.ls-statistics-settings .ls-storage-copy span,
+.ls-statistics-settings .ls-backup-preferences-head span {
+  max-width: 580px;
+  color: var(--settings-description-text);
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+}
+.ls-statistics-settings .ls-storage-copy code {
+  color: var(--settings-description-text);
+  font-size: 10px;
+  opacity: .8;
+}
+.ls-statistics-settings .ls-storage-copy small {
+  color: var(--settings-muted-text);
+  font-size: 10px;
+}
+.ls-statistics-settings .ls-storage-actions {
+  flex: 0 1 auto;
+  max-width: 100%;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.ls-statistics-settings .ls-storage-actions .custom-btn,
+.ls-statistics-settings .ls-backup-restore-row > .custom-btn {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 11px;
+}
+.ls-statistics-settings .ls-settings-backup-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.ls-statistics-settings .ls-backup-preferences-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 0 !important;
+  border: 0 !important;
+}
+.ls-statistics-settings .ls-backup-preferences-head > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.ls-statistics-settings .ls-backup-count {
+  flex: 0 0 auto;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--accent-pink) 9%, transparent);
+  color: var(--accent-pink) !important;
+  font-size: 10px;
+}
+.ls-statistics-settings .ls-backup-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 34px;
+}
+.ls-statistics-settings .ls-backup-toggle,
+.ls-statistics-settings .ls-backup-field {
+  min-width: 0;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 5px 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--settings-label-text);
+  font-size: 12px !important;
+  line-height: 1.45;
+}
+.ls-statistics-settings .ls-backup-toggle:hover,
+.ls-statistics-settings .ls-backup-field:hover {
+  background: transparent !important;
+  border: 0 !important;
+}
+.ls-statistics-settings .ls-backup-toggle > span:first-child,
+.ls-statistics-settings .ls-backup-field > span:first-child {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.ls-statistics-settings .ls-backup-field .ls-number-stepper {
+  flex: 0 0 104px;
+  width: 104px;
+  min-width: 104px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  padding: 0 5px 0 9px;
+  border: 1px solid var(--settings-control-border) !important;
+  border-radius: 9px;
+  background: var(--settings-control-bg) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+.ls-statistics-settings .ls-number-stepper input {
+  width: 100%;
+  min-width: 0;
+  height: 30px;
+  padding: 0 3px;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--settings-title-text);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+.ls-statistics-settings .ls-stepper-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 0 0 23px;
+}
+.ls-statistics-settings .ls-stepper-button {
+  width: 23px;
+  height: 13px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--settings-control-hover-bg) 65%, transparent) !important;
+  box-shadow: none !important;
+}
+.ls-statistics-settings .ls-backup-restore-row {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) auto auto;
+  align-items: end;
+  gap: 10px;
+  padding: 0 !important;
+  border: 0 !important;
+}
+.ls-statistics-settings .ls-backup-select-field {
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+  padding: 0 !important;
+}
+.ls-statistics-settings .ls-backup-select-field > span {
+  color: var(--settings-description-text);
+  font-size: 11px;
+}
+.ls-statistics-settings .ls-backup-dropdown .dropdown-selected {
+  min-height: 36px;
+  font-size: 11px;
+}
+.ls-statistics-settings .ls-backup-path {
+  display: block;
+  color: var(--settings-muted-text);
+  font-size: 10px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.ls-statistics-settings .ls-note {
+  margin: 0 !important;
+  padding: 0 2px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--settings-muted-text);
+  font-size: 10px;
+  line-height: 1.5;
+}
+@media (max-width: 900px) {
+  .ls-statistics-settings .ls-settings-storage-row { align-items: flex-start; flex-direction: column; }
+  .ls-statistics-settings .ls-storage-actions { justify-content: flex-start; }
+}
+@media (max-width: 680px) {
+  .ls-statistics-settings .ls-settings-surface { padding: 18px !important; }
+  .ls-statistics-settings .ls-backup-settings-grid { grid-template-columns: 1fr; gap: 4px; }
+  .ls-statistics-settings .ls-backup-restore-row { grid-template-columns: 1fr; align-items: stretch; }
+  .ls-statistics-settings .ls-backup-restore-row > .custom-btn { width: 100%; }
+  .ls-statistics-settings .ls-storage-actions { width: 100%; justify-content: flex-start; }
+}
+
+/* SETTINGS: remove only layout separators; keep card outlines and controls intact. */
+.settings-view-container .settings-content-group-header,
+.settings-view-container .settings-row,
+.settings-view-container .settings-stats-note,
+.settings-view-container .orphira-update-notes,
+.settings-view-container .lastfm-intro {
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+}
+.settings-view-container .settings-content-group-header {
+  padding-bottom: 0 !important;
+}
+.settings-view-container .settings-row {
+  box-shadow: none !important;
+}
+
+/* Statistics follows the same single-card hierarchy as Appearance. */
+.ls-statistics-settings {
+  width: 100%;
+  max-width: 960px !important;
+  gap: 16px !important;
+}
+.ls-statistics-settings .ls-settings-heading {
+  padding: 0 2px 2px !important;
+}
+.ls-statistics-settings .ls-settings-heading h2 {
+  margin: 3px 0 2px !important;
+  font-size: 20px !important;
+  line-height: 1.25 !important;
+  letter-spacing: -.3px !important;
+}
+.ls-statistics-settings .ls-settings-heading p {
+  max-width: 760px;
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+}
+.ls-statistics-settings .ls-settings-surface {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 22px 24px !important;
+  border: 1px solid var(--settings-card-border) !important;
+  border-radius: 16px !important;
+  background: var(--settings-card-bg) !important;
+  box-shadow: var(--settings-card-shadow) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.ls-statistics-settings .ls-settings-surface:hover {
+  background: var(--settings-card-bg) !important;
+  border-color: var(--settings-card-border) !important;
+}
+.ls-statistics-settings .ls-settings-storage-row,
+.ls-statistics-settings .ls-settings-backup-section {
+  min-width: 0;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.ls-statistics-settings .ls-settings-storage-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+}
+.ls-statistics-settings .ls-storage-copy {
+  flex: 1 1 310px;
+  min-width: 0;
+  gap: 7px;
+}
+.ls-statistics-settings .ls-storage-copy strong,
+.ls-statistics-settings .ls-backup-preferences-head strong {
+  color: var(--settings-title-text);
+  font-size: 14px !important;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.ls-statistics-settings .ls-storage-copy span,
+.ls-statistics-settings .ls-backup-preferences-head span {
+  max-width: 580px;
+  color: var(--settings-description-text);
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+}
+.ls-statistics-settings .ls-storage-copy code {
+  color: var(--settings-description-text);
+  font-size: 10px;
+  opacity: .8;
+}
+.ls-statistics-settings .ls-storage-copy small {
+  color: var(--settings-muted-text);
+  font-size: 10px;
+}
+.ls-statistics-settings .ls-storage-actions {
+  flex: 0 1 auto;
+  max-width: 100%;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.ls-statistics-settings .ls-storage-actions .custom-btn,
+.ls-statistics-settings .ls-backup-restore-row > .custom-btn {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 11px;
+}
+.ls-statistics-settings .ls-settings-backup-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.ls-statistics-settings .ls-backup-preferences-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 0 !important;
+  border: 0 !important;
+}
+.ls-statistics-settings .ls-backup-preferences-head > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.ls-statistics-settings .ls-backup-count {
+  flex: 0 0 auto;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--accent-pink) 9%, transparent);
+  color: var(--accent-pink) !important;
+  font-size: 10px;
+}
+.ls-statistics-settings .ls-backup-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 34px;
+}
+.ls-statistics-settings .ls-backup-toggle,
+.ls-statistics-settings .ls-backup-field {
+  min-width: 0;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 5px 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--settings-label-text);
+  font-size: 12px !important;
+  line-height: 1.45;
+}
+.ls-statistics-settings .ls-backup-toggle:hover,
+.ls-statistics-settings .ls-backup-field:hover {
+  background: transparent !important;
+  border: 0 !important;
+}
+.ls-statistics-settings .ls-backup-toggle > span:first-child,
+.ls-statistics-settings .ls-backup-field > span:first-child {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.ls-statistics-settings .ls-backup-field .ls-number-stepper {
+  flex: 0 0 104px;
+  width: 104px;
+  min-width: 104px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  padding: 0 5px 0 9px;
+  border: 1px solid var(--settings-control-border) !important;
+  border-radius: 9px;
+  background: var(--settings-control-bg) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+.ls-statistics-settings .ls-number-stepper input {
+  width: 100%;
+  min-width: 0;
+  height: 30px;
+  padding: 0 3px;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--settings-title-text);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+.ls-statistics-settings .ls-stepper-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 0 0 23px;
+}
+.ls-statistics-settings .ls-stepper-button {
+  width: 23px;
+  height: 13px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--settings-control-hover-bg) 65%, transparent) !important;
+  box-shadow: none !important;
+}
+.ls-statistics-settings .ls-backup-restore-row {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) auto auto;
+  align-items: end;
+  gap: 10px;
+  padding: 0 !important;
+  border: 0 !important;
+}
+.ls-statistics-settings .ls-backup-select-field {
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+  padding: 0 !important;
+}
+.ls-statistics-settings .ls-backup-select-field > span {
+  color: var(--settings-description-text);
+  font-size: 11px;
+}
+.ls-statistics-settings .ls-backup-dropdown .dropdown-selected {
+  min-height: 36px;
+  font-size: 11px;
+}
+.ls-statistics-settings .ls-backup-path {
+  display: block;
+  color: var(--settings-muted-text);
+  font-size: 10px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.ls-statistics-settings .ls-note {
+  margin: 0 !important;
+  padding: 0 2px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--settings-muted-text);
+  font-size: 10px;
+  line-height: 1.5;
+}
+@media (max-width: 900px) {
+  .ls-statistics-settings .ls-settings-storage-row { align-items: flex-start; flex-direction: column; }
+  .ls-statistics-settings .ls-storage-actions { justify-content: flex-start; }
+}
+@media (max-width: 680px) {
+  .ls-statistics-settings .ls-settings-surface { padding: 18px !important; }
+  .ls-statistics-settings .ls-backup-settings-grid { grid-template-columns: 1fr; gap: 4px; }
+  .ls-statistics-settings .ls-backup-restore-row { grid-template-columns: 1fr; align-items: stretch; }
+  .ls-statistics-settings .ls-backup-restore-row > .custom-btn { width: 100%; }
+  .ls-statistics-settings .ls-storage-actions { width: 100%; justify-content: flex-start; }
+}
+
+/* Statistics backup controls: plain editable number tiles, no nested steppers. */
+.settings-listening-statistics-wrap .ls-backup-number-input,
+.listening-statistics .ls-backup-number-input {
+  flex: 0 0 112px;
+  width: 112px;
+  min-width: 112px;
+  height: 40px;
+  padding: 0 12px !important;
+  border: 1px solid var(--settings-control-border, var(--glass-border)) !important;
+  border-radius: 11px !important;
+  outline: 0;
+  background: var(--settings-control-bg, var(--glass-bg)) !important;
+  color: var(--settings-title-text, var(--text-primary)) !important;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text-primary) 4%, transparent) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(130%) !important;
+  backdrop-filter: blur(12px) saturate(130%) !important;
+  font: inherit;
+  font-size: 13px !important;
+  font-weight: 650;
+  line-height: 1;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+  -moz-appearance: textfield;
+  transition: border-color .16s ease, background .16s ease, box-shadow .16s ease;
+}
+.settings-listening-statistics-wrap .ls-backup-number-input:focus,
+.listening-statistics .ls-backup-number-input:focus {
+  border-color: var(--accent-pink) !important;
+  background: var(--settings-control-hover-bg, var(--glass-hover)) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-pink) 13%, transparent) !important;
+}
+.settings-listening-statistics-wrap .ls-backup-number-input::-webkit-outer-spin-button,
+.settings-listening-statistics-wrap .ls-backup-number-input::-webkit-inner-spin-button,
+.listening-statistics .ls-backup-number-input::-webkit-outer-spin-button,
+.listening-statistics .ls-backup-number-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* The backup directory is an actual link to the app-owned backup location. */
+.settings-listening-statistics-wrap .ls-backup-path,
+.listening-statistics .ls-backup-path {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent-pink) !important;
+  font-size: 11px !important;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color .16s ease, opacity .16s ease;
+}
+.settings-listening-statistics-wrap .ls-backup-path:hover,
+.listening-statistics .ls-backup-path:hover {
+  color: var(--text-primary) !important;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Frosted-glass surface for the previous-backup picker in every theme. */
+.settings-listening-statistics-wrap #ls-backup-dropdown .dropdown-options,
+.listening-statistics #ls-backup-dropdown .dropdown-options {
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--glass-card, var(--settings-card-bg)) 78%, transparent),
+    color-mix(in srgb, var(--glass-bg, var(--settings-control-bg)) 88%, transparent)) !important;
+  border: 1px solid color-mix(in srgb, var(--glass-border, var(--settings-control-border)) 82%, var(--text-primary) 7%) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 16px 42px rgba(0, 0, 0, .28), inset 0 1px 0 color-mix(in srgb, var(--text-primary) 7%, transparent) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(155%) !important;
+  backdrop-filter: blur(26px) saturate(155%) !important;
+  isolation: isolate;
+}
+.settings-listening-statistics-wrap #ls-backup-dropdown .dropdown-option,
+.listening-statistics #ls-backup-dropdown .dropdown-option {
+  background: transparent !important;
+}
+.settings-listening-statistics-wrap #ls-backup-dropdown .dropdown-option:hover,
+.settings-listening-statistics-wrap #ls-backup-dropdown .dropdown-option[aria-selected="true"],
+.listening-statistics #ls-backup-dropdown .dropdown-option:hover,
+.listening-statistics #ls-backup-dropdown .dropdown-option[aria-selected="true"] {
+  background: color-mix(in srgb, var(--accent-pink) 14%, transparent) !important;
+}
+
+/* Backup management card: restore a true translucent frosted-glass surface. */
+.settings-listening-statistics-wrap .ls-statistics-settings .ls-settings-surface {
+  background: linear-gradient(138deg,
+    color-mix(in srgb, var(--glass-card) 74%, transparent),
+    color-mix(in srgb, var(--glass-bg) 82%, transparent)) !important;
+  border-color: color-mix(in srgb, var(--glass-border) 84%, var(--text-primary) 6%) !important;
+  box-shadow: 0 16px 42px rgba(0, 0, 0, .18),
+    inset 0 1px 0 color-mix(in srgb, var(--text-primary) 7%, transparent) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(160%) !important;
+  backdrop-filter: blur(30px) saturate(160%) !important;
+}
+.settings-listening-statistics-wrap .ls-statistics-settings .ls-settings-surface:hover {
+  background: linear-gradient(138deg,
+    color-mix(in srgb, var(--glass-card) 74%, transparent),
+    color-mix(in srgb, var(--glass-bg) 82%, transparent)) !important;
+}
+
+/* The picker uses its own translucent material. Keep the backdrop blur on the
+   dropdown itself and avoid CSS filter on that same surface, which can flatten
+   the backdrop into plain transparent color in Chromium. */
+.settings-listening-statistics-wrap #ls-backup-dropdown .dropdown-options,
+.listening-statistics #ls-backup-dropdown .dropdown-options {
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--glass-card) 56%, transparent),
+    color-mix(in srgb, var(--glass-bg) 64%, transparent)) !important;
+  border: 1px solid color-mix(in srgb, var(--glass-border) 88%, var(--text-primary) 7%) !important;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, .34),
+    inset 0 1px 0 color-mix(in srgb, var(--text-primary) 8%, transparent) !important;
+  -webkit-backdrop-filter: blur(36px) saturate(175%) !important;
+  backdrop-filter: blur(36px) saturate(175%) !important;
+  filter: none !important;
+  isolation: isolate;
+}
+.settings-listening-statistics-wrap #ls-backup-dropdown .dropdown-options.show,
+.listening-statistics #ls-backup-dropdown .dropdown-options.show {
+  filter: none !important;
+  transition: opacity .17s ease, transform .17s ease, visibility 0s !important;
+}
+.settings-listening-statistics-wrap #ls-backup-dropdown .dropdown-option,
+.listening-statistics #ls-backup-dropdown .dropdown-option {
+  background: transparent !important;
+}
+.settings-listening-statistics-wrap #ls-backup-dropdown .dropdown-option:hover,
+.settings-listening-statistics-wrap #ls-backup-dropdown .dropdown-option[aria-selected="true"],
+.listening-statistics #ls-backup-dropdown .dropdown-option:hover,
+.listening-statistics #ls-backup-dropdown .dropdown-option[aria-selected="true"] {
+  background: color-mix(in srgb, var(--accent-pink) 14%, transparent) !important;
+}
+
+
+/* The backup list is portalled to <body> while open so its backdrop blur samples
+   the actual desktop scene instead of the already-blurred settings card. */
+#ls-backup-restore-options.ls-backup-dropdown-options-portal {
+  position: fixed !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  box-sizing: border-box !important;
+  padding: 7px !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+  border: 1px solid color-mix(in srgb, var(--glass-border, #8273a8) 92%, var(--text-primary, #fff) 8%) !important;
+  border-radius: 13px !important;
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--settings-dropdown-bg, #191824) 94%, transparent),
+    color-mix(in srgb, var(--settings-card-bg, #171622) 91%, transparent)) !important;
+  box-shadow: 0 20px 54px rgba(0, 0, 0, .48),
+    inset 0 1px 0 color-mix(in srgb, var(--text-primary, #fff) 10%, transparent) !important;
+  -webkit-backdrop-filter: blur(38px) saturate(170%) !important;
+  backdrop-filter: blur(38px) saturate(170%) !important;
+  isolation: isolate !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  filter: none !important;
+  transform: translateY(-6px) scale(.995) !important;
+  transform-origin: top center !important;
+  transition: opacity .18s ease, transform .18s ease, visibility 0s linear .18s !important;
+  scrollbar-width: thin !important;
+  scrollbar-color: var(--settings-scrollbar-thumb, var(--accent-pink)) transparent !important;
+}
+
+#ls-backup-restore-options.ls-backup-dropdown-options-portal.show {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  filter: none !important;
+  transform: translateY(0) scale(1) !important;
+  transition: opacity .18s ease, transform .18s ease, visibility 0s !important;
+}
+
+#ls-backup-restore-options.ls-backup-dropdown-options-portal .dropdown-option {
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  min-height: 38px !important;
+  padding: 9px 11px !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: var(--text-secondary) !important;
+  text-align: left !important;
+  white-space: normal !important;
+  box-shadow: none !important;
+}
+
+#ls-backup-restore-options.ls-backup-dropdown-options-portal .dropdown-option:hover,
+#ls-backup-restore-options.ls-backup-dropdown-options-portal .dropdown-option:focus-visible {
+  background: color-mix(in srgb, var(--accent-pink) 13%, transparent) !important;
+  color: var(--text-primary) !important;
+  outline: none !important;
+}
+
+#ls-backup-restore-options.ls-backup-dropdown-options-portal .dropdown-option[aria-selected="true"] {
+  background: color-mix(in srgb, var(--accent-pink) 18%, transparent) !important;
+  color: var(--text-primary) !important;
+}
+
+#ls-backup-restore-options.ls-backup-dropdown-options-portal::-webkit-scrollbar { width: 7px !important; }
+#ls-backup-restore-options.ls-backup-dropdown-options-portal::-webkit-scrollbar-track { background: transparent !important; }
+#ls-backup-restore-options.ls-backup-dropdown-options-portal::-webkit-scrollbar-thumb {
+  border: 2px solid transparent !important;
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--accent-pink) 55%, transparent) !important;
+  background-clip: padding-box !important;
+}
+
+
+/* -------------------------------------------------------------------------
+   FINAL FIX — backup restore menu is rendered in the document layer.
+   This prevents the settings card and its path label from appearing through
+   the open list, and gives the menu an unmistakable frosted-glass surface.
+   ------------------------------------------------------------------------- */
+body > #ls-backup-restore-options.ls-backup-dropdown-options-portal {
+  position: fixed !important;
+  z-index: 2147483000 !important;
+  box-sizing: border-box !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  padding: 8px !important;
+  border: 1px solid color-mix(in srgb, var(--glass-border) 72%, var(--text-primary) 12%) !important;
+  border-radius: 14px !important;
+  background:
+    linear-gradient(145deg,
+      color-mix(in srgb, var(--settings-dropdown-bg) 84%, transparent),
+      color-mix(in srgb, var(--settings-page-bg) 88%, transparent)) !important;
+  box-shadow:
+    0 22px 58px rgba(0, 0, 0, .46),
+    0 4px 16px rgba(0, 0, 0, .24),
+    inset 0 1px 0 color-mix(in srgb, var(--text-primary) 9%, transparent) !important;
+  -webkit-backdrop-filter: blur(44px) saturate(185%) !important;
+  backdrop-filter: blur(44px) saturate(185%) !important;
+  isolation: isolate !important;
+  mix-blend-mode: normal !important;
+}
+
+html[data-theme="light"] body > #ls-backup-restore-options.ls-backup-dropdown-options-portal {
+  border-color: rgba(37, 43, 58, .13) !important;
+  box-shadow:
+    0 22px 58px rgba(31, 39, 57, .20),
+    inset 0 1px 0 rgba(255, 255, 255, .72) !important;
+  -webkit-backdrop-filter: blur(40px) saturate(150%) !important;
+  backdrop-filter: blur(40px) saturate(150%) !important;
+}
+
+html[data-theme="light"] body > #ls-backup-restore-options.ls-backup-dropdown-options-portal .dropdown-option {
+  color: rgba(31, 36, 48, .82) !important;
+}
+
+html[data-theme="light"] body > #ls-backup-restore-options.ls-backup-dropdown-options-portal .dropdown-option:hover,
+html[data-theme="light"] body > #ls-backup-restore-options.ls-backup-dropdown-options-portal .dropdown-option[aria-selected="true"] {
+  color: #242033 !important;
+  background: rgba(112, 83, 232, .11) !important;
+}
+
+body > #ls-backup-restore-options.ls-backup-dropdown-options-portal .dropdown-option {
+  display: flex !important;
+  align-items: center !important;
+  min-height: 39px !important;
+  padding: 9px 12px !important;
+  border: 1px solid transparent !important;
+  border-radius: 9px !important;
+  background: transparent !important;
+  color: rgba(235, 231, 247, .78) !important;
+  font: inherit !important;
+  text-align: left !important;
+  box-shadow: none !important;
+  transition: background .16s ease, color .16s ease, border-color .16s ease !important;
+}
+
+body > #ls-backup-restore-options.ls-backup-dropdown-options-portal .dropdown-option:hover,
+body > #ls-backup-restore-options.ls-backup-dropdown-options-portal .dropdown-option:focus-visible {
+  border-color: rgba(164, 139, 255, .15) !important;
+  background: rgba(137, 108, 236, .17) !important;
+  color: #fff !important;
+  outline: none !important;
+}
+
+body > #ls-backup-restore-options.ls-backup-dropdown-options-portal .dropdown-option[aria-selected="true"] {
+  border-color: rgba(164, 139, 255, .18) !important;
+  background: linear-gradient(100deg, rgba(124, 92, 255, .24), rgba(124, 92, 255, .13)) !important;
+  color: #fff !important;
+}
+
+body > #ls-backup-restore-options.ls-backup-dropdown-options-portal .ls-backup-option-empty {
+  padding: 12px !important;
+  color: rgba(235, 231, 247, .68) !important;
+}
+
+body > #ls-backup-restore-options.ls-backup-dropdown-options-portal::-webkit-scrollbar { width: 7px !important; }
+body > #ls-backup-restore-options.ls-backup-dropdown-options-portal::-webkit-scrollbar-track { background: transparent !important; }
+body > #ls-backup-restore-options.ls-backup-dropdown-options-portal::-webkit-scrollbar-thumb {
+  border: 2px solid transparent !important;
+  border-radius: 999px !important;
+  background: rgba(176, 157, 255, .48) !important;
+  background-clip: padding-box !important;
+}
+
+/* Darker splash backdrop: keep the orbital color, but restore strong contrast. */
+.cosmic-loading {
+  background:
+    linear-gradient(180deg, rgba(2, 2, 7, .38), rgba(2, 2, 8, .48)),
+    radial-gradient(ellipse at 18% 82%, rgba(128, 69, 125, .17), transparent 39%),
+    radial-gradient(ellipse at 82% 18%, rgba(58, 83, 145, .15), transparent 37%),
+    radial-gradient(ellipse at 52% 55%, rgba(73, 52, 119, .10), transparent 55%),
+    linear-gradient(145deg, #030308 0%, #090912 48%, #030308 100%) !important;
+}
+.cosmic-loading::before {
+  border-color: rgba(255, 255, 255, .055) !important;
+  box-shadow:
+    0 0 0 38px rgba(255, 255, 255, .009),
+    0 0 0 88px rgba(255, 255, 255, .006),
+    0 0 180px rgba(112, 82, 171, .09) !important;
+}
+.cosmic-loading::after {
+  border-color: rgba(255, 255, 255, .035) !important;
+  box-shadow:
+    0 0 0 45px rgba(255, 255, 255, .006),
+    0 0 150px rgba(144, 82, 132, .055) !important;
+}

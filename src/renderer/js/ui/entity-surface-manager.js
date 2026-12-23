@@ -22,6 +22,8 @@ class EntitySurfaceManager {
  this.workspaceState = null;
  this.routing = false;
  this.initialized = false;
+  this.workspaceRestoreTimer = null;
+ this.workspaceRestoreFrame = null;
  this.baseEntityZ = 1000100;
  this.zStep = 10;
  }
@@ -316,6 +318,42 @@ class EntitySurfaceManager {
  }
 
  _captureWorkspaceState() {
+ const librarySortConfig =
+ window.LibraryViews?.sortConfig &&
+ typeof window.LibraryViews.sortConfig ===
+ 'object'
+ ? Object.fromEntries(
+ Object.entries(
+ window.LibraryViews.sortConfig
+ ).map(
+ ([view, config]) => [
+ view,
+ {
+ ...config
+ }
+ ]
+ )
+ )
+ : null;
+ const trackSortConfig =
+ window.sortConfig &&
+ typeof window.sortConfig ===
+ 'object'
+ ? {
+ ...window.sortConfig
+ }
+ : null;
+ const settingsContainer =
+ document.getElementById(
+ 'settings-view-container'
+ );
+ const settingsOpen =
+ Boolean(
+ settingsContainer &&
+ !settingsContainer.classList.contains(
+ 'hidden'
+ )
+ );
  return {
  search:
  this._captureSearchState(),
@@ -332,7 +370,15 @@ class EntitySurfaceManager {
  )?.scrollTop || 0,
  activeNav:
  window.state?.activeNav ||
- 'library'
+ 'library',
+ librarySortConfig,
+ trackSortConfig,
+ settingsOpen,
+ settingsCategory:
+ window.SettingsView?.currentCat ||
+ 'all',
+ settingsScrollTop:
+ settingsContainer?.scrollTop || 0
  };
  }
 
@@ -614,22 +660,70 @@ class EntitySurfaceManager {
  );
  }
 
- _restoreWorkspaceState() {
- const saved =
- this.workspaceState;
-
- if (!saved) {
- return;
+ _cancelScheduledWorkspaceRestore() {
+ if (
+ this.workspaceRestoreTimer
+ ) {
+ clearTimeout(
+ this.workspaceRestoreTimer
+ );
+ this.workspaceRestoreTimer =
+ null;
  }
 
  if (
- saved.libraryView &&
- window.LibraryViews &&
- window.state?.activeNav === 'library'
+ this.workspaceRestoreFrame
  ) {
- window.LibraryViews.switchView(
- saved.libraryView
+ cancelAnimationFrame(
+ this.workspaceRestoreFrame
  );
+ this.workspaceRestoreFrame =
+ null;
+ }
+ }
+
+ _scheduleWorkspaceRestore(
+ delay = 190
+ ) {
+ this._cancelScheduledWorkspaceRestore();
+
+ this.workspaceRestoreTimer =
+ setTimeout(
+ () => {
+ this.workspaceRestoreTimer =
+ null;
+
+ this.workspaceRestoreFrame =
+ requestAnimationFrame(
+ () => {
+ this.workspaceRestoreFrame =
+ null;
+
+ if (
+ this.hasOpenSurfaces() ||
+ this.isFullscreenOpen()
+ ) {
+ return;
+ }
+
+ this._restoreWorkspaceState();
+ this.workspaceState =
+ null;
+ }
+ );
+ },
+ Math.max(
+ 0,
+ Number(delay) || 0
+ )
+ );
+ }
+
+ _restoreWorkspaceState() {
+ const saved =
+ this.workspaceState;
+ if (!saved) {
+ return;
  }
 
  const input =
@@ -637,41 +731,221 @@ class EntitySurfaceManager {
  document.getElementById(
  'search-input'
  );
-
- if (input) {
  const query =
  String(
  saved.search?.query ||
  ''
  );
+ const savedLibraryScrollTop =
+ Number(
+ saved.libraryScrollTop
+ ) || 0;
+ const savedTrackScrollTop =
+ Number(
+ saved.trackScrollTop
+ ) || 0;
 
+ // Если Entity View был открыт поверх Settings, возвращаем исходный экран настроек целиком.
+ if (saved.settingsOpen) {
+ const btnSettings =
+ document.getElementById(
+ 'btn-mode-settings'
+ );
+ const settingsView =
+ document.getElementById(
+ 'sidebar-settings-view'
+ );
+ const settingsContainer =
+ document.getElementById(
+ 'settings-view-container'
+ );
+ const musicView =
+ document.getElementById(
+ 'sidebar-music-view'
+ );
+ const mainHeaderBar =
+ document.getElementById(
+ 'main-header-bar'
+ );
+ const libraryTabs =
+ document.getElementById(
+ 'library-tabs'
+ );
+ const tracklistView =
+ document.getElementById(
+ 'tracklist-view'
+ );
+ const gridView =
+ document.getElementById(
+ 'library-grid-view'
+ );
+ const emptyState =
+ document.getElementById(
+ 'empty-state'
+ );
+
+ btnSettings?.classList.add(
+ 'active'
+ );
+ settingsView?.classList.remove(
+ 'hidden'
+ );
+ settingsContainer?.classList.remove(
+ 'hidden'
+ );
+ musicView?.classList.add(
+ 'hidden'
+ );
+ mainHeaderBar?.classList.add(
+ 'hidden'
+ );
+ libraryTabs?.classList.add(
+ 'hidden'
+ );
+ tracklistView?.classList.add(
+ 'hidden'
+ );
+ gridView?.classList.add(
+ 'hidden'
+ );
+ emptyState?.classList.add(
+ 'hidden'
+ );
+
+ const settingsCategory =
+ saved.settingsCategory ||
+ 'all';
+
+ document.querySelectorAll(
+ '#sidebar-settings-view .nav-item[data-settings-cat]'
+ ).forEach(
+ item => {
+ item.classList.toggle(
+ 'active',
+ item.dataset.settingsCat ===
+ settingsCategory
+ );
+ }
+ );
+
+ if (
+ window.SettingsView &&
+ window.SettingsView.currentCat !==
+ settingsCategory
+ ) {
+ window.SettingsView.currentCat =
+ settingsCategory;
+ }
+
+ if (settingsContainer) {
+ settingsContainer.scrollTop =
+ Number(
+ saved.settingsScrollTop
+ ) || 0;
+ }
+
+ window.Search?.syncContext?.();
+ return;
+ }
+
+ // Восстанавливаем снимок сортировки до повторного рендера Workspace.
+ if (
+ saved.librarySortConfig &&
+ window.LibraryViews?.sortConfig
+ ) {
+ Object.entries(
+ saved.librarySortConfig
+ ).forEach(
+ ([view, config]) => {
+ if (
+ !config ||
+ typeof config !==
+ 'object'
+ ) {
+ return;
+ }
+ window.LibraryViews.sortConfig[
+ view
+ ] = {
+ ...config
+ };
+ }
+ );
+ }
+
+ // Сохраняем совместимость со старым состоянием сортировки основной таблицы.
+ if (
+ saved.trackSortConfig &&
+ window.sortConfig &&
+ typeof window.sortConfig ===
+ 'object'
+ ) {
+ Object.assign(
+ window.sortConfig,
+ saved.trackSortConfig
+ );
+ }
+
+ if (input) {
  input.value =
  query;
-
  window.Search
  ?._toggleClearButton(
  query.length > 0
  );
+ window.Search
+ ?.hideHistoryDropdown?.();
+ }
+
+ if (
+ saved.libraryView &&
+ window.LibraryViews &&
+ window.state?.activeNav ===
+ 'library'
+ ) {
+ window.LibraryViews.currentView =
+ saved.libraryView;
+ document
+ .querySelectorAll(
+ '.library-tab'
+ )
+ .forEach(
+ tab => {
+ tab.classList.toggle(
+ 'active',
+ tab.dataset.view ===
+ saved.libraryView
+ );
+ }
+ );
+ }
 
  window.Search
  ?.syncContext();
 
  if (
- typeof window.Search?.executeSearch ===
+ query &&
+ typeof window.Search
+ ?.executeSearch ===
  'function'
  ) {
  window.Search.executeSearch(
  query
  );
- }
+ } else if (
+ window.LibraryViews
+ ) {
+ window.LibraryViews.switchView(
+ saved.libraryView ||
+ window.LibraryViews.currentView ||
+ 'tracks'
+ );
  }
 
- requestAnimationFrame(() => {
  const grid =
  document.getElementById(
  'library-grid-view'
  );
-
  const trackBody =
  document.getElementById(
  'tracklist-body'
@@ -679,18 +953,44 @@ class EntitySurfaceManager {
 
  if (grid) {
  grid.scrollTop =
- Number(
- saved.libraryScrollTop
- ) || 0;
+ savedLibraryScrollTop;
  }
 
  if (trackBody) {
  trackBody.scrollTop =
- Number(
- saved.trackScrollTop
- ) || 0;
+ savedTrackScrollTop;
+
+ if (
+ saved.libraryView ===
+ 'tracks' &&
+ window.Tracklist
+ ) {
+ window.Tracklist.render();
  }
- });
+ }
+
+ requestAnimationFrame(
+ () => {
+ const currentGrid =
+ document.getElementById(
+ 'library-grid-view'
+ );
+ const currentTrackBody =
+ document.getElementById(
+ 'tracklist-body'
+ );
+
+ if (currentGrid) {
+ currentGrid.scrollTop =
+ savedLibraryScrollTop;
+ }
+
+ if (currentTrackBody) {
+ currentTrackBody.scrollTop =
+ savedTrackScrollTop;
+ }
+ }
+ );
  }
 
  _setViewVisible(type) {
@@ -980,6 +1280,8 @@ class EntitySurfaceManager {
  return false;
  }
 
+  this._cancelScheduledWorkspaceRestore();
+
  const view =
  this._getView(type);
 
@@ -1137,6 +1439,8 @@ class EntitySurfaceManager {
  return false;
  }
 
+ this._cancelScheduledWorkspaceRestore();
+
  this._captureSurfaceState(
  topType
  );
@@ -1162,89 +1466,36 @@ class EntitySurfaceManager {
  'fullscreen'
  );
 
- if (fullscreenUnderSurface) {
- this._setViewHidden(
- topType,
- false
- );
-
  const closeDelay =
  topType === 'artist'
  ? 190
  : 170;
 
- setTimeout(() => {
- this._removeSurface(
- topType
- );
-
- const nextTop =
- this.getTopSurfaceType();
-
- if (
- nextTop === 'fullscreen'
- ) {
- window.FullscreenPlayer
- ?.syncAllUI?.();
- return;
- }
-
- if (
- this._isEntityType(
- nextTop
- )
- ) {
- const nextRecord =
- this.surfaceState[
- nextTop
- ];
-
- if (nextRecord) {
- nextRecord.visible = true;
- }
-
- this._setViewVisible(
- nextTop
- );
- this._restoreSurfaceState(
- nextTop
- );
- this._syncLayers();
- return;
- }
-
- if (
- !this.hasOpenSurfaces() &&
- !this.isFullscreenOpen()
- ) {
- this._restoreWorkspaceState();
- this.workspaceState = null;
- }
- }, closeDelay);
-
- return true;
- }
-
- this._removeSurface(
- topType
- );
-
  this._setViewHidden(
  topType,
  false
  );
 
+ if (
+ fullscreenUnderSurface
+ ) {
+ setTimeout(
+ () => {
+ this._removeSurface(
+ topType
+ );
+
  const nextTop =
  this.getTopSurfaceType();
 
- this._syncLayers();
-
  if (
- nextTop === 'fullscreen'
+ nextTop ===
+ 'fullscreen'
  ) {
  window.FullscreenPlayer
  ?.syncAllUI?.();
- return true;
+
+ return;
  }
 
  if (
@@ -1258,32 +1509,97 @@ class EntitySurfaceManager {
  ];
 
  if (nextRecord) {
- nextRecord.visible = true;
+ nextRecord.visible =
+ true;
  }
 
  this._setViewVisible(
  nextTop
  );
+
  this._restoreSurfaceState(
  nextTop
  );
+
  this._syncLayers();
+ }
+ },
+ closeDelay
+ );
 
  return true;
  }
 
+ const remainingEntities =
+ this.surfaceOrder.some(
+ type =>
+ type !== topType &&
+ this._isEntityType(type)
+ );
+
  if (
- !this.hasOpenSurfaces() &&
- !this.isFullscreenOpen()
+ remainingEntities
  ) {
- this._restoreWorkspaceState();
- this.workspaceState = null;
+ setTimeout(
+ () => {
+ this._removeSurface(
+ topType
+ );
+
+ const nextTop =
+ this.getTopSurfaceType();
+
+ if (
+ this._isEntityType(
+ nextTop
+ )
+ ) {
+ const nextRecord =
+ this.surfaceState[
+ nextTop
+ ];
+
+ if (nextRecord) {
+ nextRecord.visible =
+ true;
  }
+
+ this._setViewVisible(
+ nextTop
+ );
+
+ this._restoreSurfaceState(
+ nextTop
+ );
+
+ this._syncLayers();
+ }
+ },
+ closeDelay
+ );
+
+ return true;
+ }
+
+ setTimeout(
+ () => {
+ this._removeSurface(
+ topType
+ );
+ },
+ closeDelay
+ );
+
+ this._scheduleWorkspaceRestore(
+ closeDelay
+ );
 
  return true;
  }
 
  closeToBase() {
+ this._cancelScheduledWorkspaceRestore();
+
  const entityTypes =
  this.surfaceOrder.filter(
  type =>

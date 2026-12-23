@@ -69,7 +69,7 @@
   height: 60px;
   z-index: 1000002; /* Приоритет выше панели текста и масочного градиента */
   -webkit-app-region: drag;
-  pointer-events: auto;
+ pointer-events: auto;
 }
 
 /* Системные кнопки окна Electron в фулскрине (проявление по JS) */
@@ -444,9 +444,157 @@
 /* Принудительная фиксация тонких векторных SVG иконок в полноэкранном режиме */
 #fs-btn-repeat svg,
 #fs-btn-shuffle svg,
-#fs-btn-eq svg {
+#fs-btn-eq svg,
+#fs-btn-lyrics-source svg {
   fill: none !important;
   stroke: currentColor !important;
+}
+
+/* Подсветка кнопки переключателя при выборе локального файла или вшитого текста */
+#fs-btn-lyrics-source.source-custom {
+  color: var(--accent-pink) !important;
+  filter: drop-shadow(0 0 6px var(--accent-glow));
+}
+
+/* ==========================================================================
+ КАРТОЧКА-ПОДСКАЗКА ИСТОЧНИКОВ ТЕКСТА В FULLSCREEN PLAYER
+ ========================================================================== */
+.fs-lyrics-source-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fs-lyrics-source-tooltip {
+  position: absolute;
+  bottom: calc(100% + 14px);
+  left: 50%;
+  transform: translate3d(-50%, 8px, 0);
+  width: 290px;
+  padding: 12px 14px;
+  background: var(--modal-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65), 0 0 24px var(--accent-glow);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+              visibility 0.22s;
+  z-index: 1000;
+  text-align: left;
+}
+
+/* Стрелочка внизу карточки-подсказки */
+.fs-lyrics-source-tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-top-color: var(--glass-border);
+}
+
+/* Появление карточки при наведении мыши с задержкой 300мс */
+.fs-lyrics-source-wrapper:hover .fs-lyrics-source-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translate3d(-50%, 0, 0);
+  transition-delay: 300ms;
+}
+
+.fs-ls-tooltip-header {
+  display: flex;
+  align-items: center;
+  padding-bottom: 7px;
+  margin-bottom: 7px;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.fs-ls-tooltip-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--text-secondary);
+}
+
+.fs-ls-tooltip-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fs-ls-tooltip-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 7px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+/* Простое выделение активного пункта: подсветка рамки и полупрозрачный фон */
+.fs-ls-tooltip-item.active {
+  background: var(--glass-bg);
+  border-color: var(--accent-pink);
+  box-shadow: 0 0 10px var(--accent-glow);
+}
+
+.fs-ls-tooltip-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fs-ls-tooltip-icon svg {
+  width: 16px;
+  height: 16px;
+  fill: none !important;
+  stroke: currentColor !important;
+}
+
+.fs-ls-tooltip-item.active .fs-ls-tooltip-icon {
+  color: var(--accent-pink);
+}
+
+.fs-ls-tooltip-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.fs-ls-tooltip-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.fs-ls-tooltip-item.active .fs-ls-tooltip-name {
+  color: #ffffff;
+}
+
+.fs-ls-tooltip-desc {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  line-height: 1.35;
+  margin-top: 2px;
+}
+
+.fs-ls-tooltip-item.active .fs-ls-tooltip-desc {
+  color: var(--text-secondary);
 }
 
 #fs-btn-repeat.active {
@@ -523,3 +671,262 @@ body:has(.fullscreen-overlay.active:not(.hidden)) #eq-modal:not(.hidden) {
  z-index: 2000100 !important;
 }
 
+/* ==========================================================================
+   ORPHIRA - FULLSCREEN PLAYBACK SPEED
+   Отдельное модальное окно скорости поверх Fullscreen Player.
+   ========================================================================== */
+
+/* Кнопка скорости в панели Fullscreen */
+.fullscreen-sub-controls .fs-speed-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 32px;
+  padding: 0 2px !important;
+  flex-shrink: 0;
+}
+
+.fullscreen-sub-controls .fs-speed-badge {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: inherit;
+}
+
+/* Слой окна располагается выше Fullscreen, но ниже системных окон. */
+#fs-speed-modal:not(.hidden) {
+  z-index: 2000050 !important;
+}
+
+.fs-speed-modal {
+  background: rgba(0, 0, 0, 0.48);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+/* Основная стеклянная карточка */
+.fs-speed-modal-content {
+  width: 340px;
+  max-width: calc(100vw - 40px);
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--modal-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.045);
+}
+
+/* Заголовок */
+.fs-speed-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 22px;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.fs-speed-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+#fs-speed-title {
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.fs-speed-current {
+  padding: 5px 9px;
+  border-radius: var(--radius-sm);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  color: var(--accent-pink);
+  font-size: 12px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.fs-speed-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.fs-speed-close:hover {
+  background: var(--glass-hover);
+  color: var(--text-primary);
+  transform: scale(1.08);
+}
+
+.fs-speed-close:active {
+  transform: scale(0.95);
+}
+
+/* Основное содержимое */
+.fs-speed-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px 22px 22px;
+}
+
+.fs-speed-range-labels {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ползунок скорости */
+input[type="range"].fs-speed-slider {
+  width: 100%;
+  height: 5px;
+  margin: 0;
+  border-radius: var(--radius-full);
+  background: var(--player-range-track);
+  cursor: pointer;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+input[type="range"].fs-speed-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--text-primary);
+  border-radius: 50%;
+  background: var(--accent-pink);
+  box-shadow: 0 0 12px var(--accent-glow);
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+input[type="range"].fs-speed-slider:hover::-webkit-slider-thumb {
+  transform: scale(1.15);
+  box-shadow: 0 0 18px var(--accent-glow);
+}
+
+/* Готовые значения скорости */
+.fs-speed-presets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.fs-speed-preset {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 8px 6px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.fs-speed-preset:hover {
+  background: var(--glass-hover);
+  border-color: var(--accent-pink);
+  color: var(--text-primary);
+  transform: translateY(-1px);
+}
+
+.fs-speed-preset:active {
+  transform: scale(0.97);
+}
+
+.fs-speed-preset.active {
+  background: var(--accent-gradient);
+  border-color: transparent;
+  color: var(--player-active-contrast);
+  box-shadow: 0 4px 14px var(--accent-glow);
+}
+
+/* Сброс скорости */
+.fs-speed-reset {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 38px;
+  padding: 9px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--glass-border);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.fs-speed-reset:hover {
+  background: var(--glass-hover);
+  border-color: var(--accent-pink);
+  color: var(--text-primary);
+}
+
+.fs-speed-reset svg {
+  flex-shrink: 0;
+}
+
+/* Horizon использует ту же систему переменных Fullscreen. */
+.fullscreen-overlay.horizon-theme ~ .fs-speed-modal .fs-speed-modal-content,
+body:has(.fullscreen-overlay.horizon-theme.active) .fs-speed-modal-content {
+  border-color: var(--glass-border);
+}
+
+/* На небольших окнах карточка сохраняет доступные отступы. */
+@media (max-width: 480px) {
+  .fs-speed-modal-content {
+    width: 300px;
+    max-width: calc(100vw - 28px);
+  }
+
+  .fs-speed-header {
+    padding: 16px 18px;
+  }
+
+  .fs-speed-body {
+    padding: 20px 18px;
+  }
+}

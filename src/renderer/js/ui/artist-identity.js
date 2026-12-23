@@ -18,6 +18,10 @@ class ArtistIdentityResolver {
  this.trackCredits = new Map();
  this.aliasByNormalizedName = new Map();
  this.librarySignature = '';
+  this.artworkByArtistId =
+ new Map();
+ this.artworkLoaded = false;
+ this.artworkLoadPromise = null;
  }
 
  normalizeText(value) {
@@ -287,6 +291,189 @@ class ArtistIdentityResolver {
  return bestName;
  }
 
+  async loadArtworkIndex(
+ force = false
+ ) {
+ if (
+ this.artworkLoaded &&
+ !force
+ ) {
+ return this.artworkByArtistId;
+ }
+
+ if (
+ this.artworkLoadPromise &&
+ !force
+ ) {
+ return this.artworkLoadPromise;
+ }
+
+ if (
+ !window.api?.artistArtwork?.getAll
+ ) {
+ this.artworkLoaded = true;
+ return this.artworkByArtistId;
+ }
+
+ this.artworkLoadPromise =
+ window.api.artistArtwork
+ .getAll()
+ .then(
+ entries => {
+ this.artworkByArtistId.clear();
+
+ if (
+ entries &&
+ typeof entries === 'object'
+ ) {
+ Object.entries(
+ entries
+ )
+ .forEach(
+ ([artistId, artwork]) => {
+ if (
+ artwork?.filePath
+ ) {
+ this.artworkByArtistId.set(
+ this.normalizeText(
+ artistId
+ ),
+ artwork
+ );
+ }
+ }
+ );
+ }
+
+ this.artworkLoaded = true;
+ this.artworkLoadPromise =
+ null;
+
+ this._applyArtworkToEntities();
+
+ return this.artworkByArtistId;
+ }
+ )
+ .catch(
+ error => {
+ this.artworkLoadPromise =
+ null;
+
+ if (
+ window.api?.logError
+ ) {
+ window.api.logError(
+ `Artist artwork index load failed: ${error.message}`
+ );
+ }
+
+ return this.artworkByArtistId;
+ }
+ );
+
+ return this.artworkLoadPromise;
+ }
+
+ _getSavedArtwork(
+ artistId
+ ) {
+ if (!artistId) {
+ return null;
+ }
+
+ return (
+ this.artworkByArtistId.get(
+ this.normalizeText(
+ artistId
+ )
+ ) ||
+ null
+ );
+ }
+
+ _applyArtworkToEntity(
+ entity
+ ) {
+ if (!entity) {
+ return entity;
+ }
+ const savedArtwork =
+ this._getSavedArtwork(
+ entity.id
+ );
+ entity.artistArtworkPath =
+ savedArtwork?.filePath ||
+ null;
+ entity.artistArtworkThumbnailPath =
+ savedArtwork?.thumbnailPath ||
+ null;
+ entity.artistArtworkMetadata =
+ savedArtwork ||
+ null;
+ entity.coverPath =
+ entity.artistArtworkPath ||
+ entity.fallbackCoverPath ||
+ null;
+ return entity;
+ }
+
+ _applyArtworkToEntities() {
+ this.entities.forEach(
+ entity => {
+ this._applyArtworkToEntity(
+ entity
+ );
+ }
+ );
+ }
+
+ setArtistArtwork(
+ artistId,
+ artwork
+ ) {
+ const normalizedId =
+ this.normalizeText(
+ artistId
+ );
+
+ if (!normalizedId) {
+ return;
+ }
+
+ if (
+ artwork?.filePath
+ ) {
+ this.artworkByArtistId.set(
+ normalizedId,
+ artwork
+ );
+ } else {
+ this.artworkByArtistId.delete(
+ normalizedId
+ );
+ }
+
+ const entity =
+ this.entityById.get(
+ artistId
+ );
+
+ if (entity) {
+ this._applyArtworkToEntity(
+ entity
+ );
+ }
+ }
+
+ clearArtistArtwork(
+ artistId
+ ) {
+ this.setArtistArtwork(
+ artistId,
+ null
+ );
+ }
+
  _resolveArtistCover(tracks) {
  const coverCounts = new Map();
 
@@ -423,19 +610,42 @@ class ArtistIdentityResolver {
  nameStats
  );
 
+ const fallbackCoverPath =
+ this._resolveArtistCover(
+ artistTracks
+ );
+
+ const artistId =
+ this.createArtistId(
+ canonicalName
+ );
+
  const entity = {
- id: this.createArtistId(canonicalName),
- key: normalizedName,
- name: canonicalName,
+ id:
+ artistId,
+ key:
  normalizedName,
- tracks: [...artistTracks],
- albums: this._buildAlbumsForArtist(
+ name:
+ canonicalName,
+ normalizedName,
+ tracks:
+ [...artistTracks],
+ albums:
+ this._buildAlbumsForArtist(
  artistTracks
  ),
- coverPath: this._resolveArtistCover(
- artistTracks
- )
+ fallbackCoverPath,
+ coverPath:
+ fallbackCoverPath,
+ artistArtworkPath:
+ null,
+ artistArtworkMetadata:
+ null
  };
+
+ this._applyArtworkToEntity(
+ entity
+ );
 
  entities.push(entity);
  }
@@ -644,5 +854,48 @@ class ArtistIdentityResolver {
 
 window.ArtistIdentity =
  new ArtistIdentityResolver();
+
+ window.ArtistIdentity
+ .loadArtworkIndex()
+ .then(
+ () => {
+ if (
+ window.LibraryViews
+ ?.currentView ===
+ 'artists'
+ ) {
+ window.LibraryViews
+ .renderGrid(
+ 'artists'
+ );
+ }
+
+ if (
+ window.ArtistView
+ ?.currentArtist
+ ) {
+ const refreshed =
+ window.ArtistIdentity
+ .findById(
+ window.ArtistView
+ .currentArtist.id
+ );
+
+ if (refreshed) {
+ window.ArtistView
+ .currentArtist =
+ refreshed;
+
+ window.ArtistView
+ .render();
+
+ window.ArtistView
+ ._applyArtistPalette(
+ refreshed
+ );
+ }
+ }
+ }
+ );
 
  

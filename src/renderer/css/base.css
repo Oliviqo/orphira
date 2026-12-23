@@ -1,9 +1,9 @@
 * {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
+ box-sizing: border-box;
+ margin: 0;
+ padding: 0;
+ user-select: none;
+ -webkit-tap-highlight-color: transparent;
 }
 
 /* Полное отключение системной обводки фокуса (Focus Ring) для всех элементов */
@@ -15,116 +15,175 @@ input:focus,
 input:focus-visible,
 [tabindex]:focus,
 [tabindex]:focus-visible {
-  outline: none !important;
-  box-shadow: none !important;
+ outline: none !important;
+ box-shadow: none !important;
 }
 
 html {
-  background: transparent !important;
-  overflow: hidden;
+ background: transparent !important;
+ overflow: hidden;
+ border: none !important;
+ outline: none !important;
 }
-
 body {
-  background: var(--bg-gradient);
-  color: var(--text-primary);
-  font-family: var(--font-primary), -apple-system, sans-serif !important;
-  height: 100vh;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  transition: opacity 0.25s ease, transform 0.25s ease;
+ background: var(--bg-gradient);
+ color: var(--text-primary);
+ font-family: var(--font-primary), -apple-system, sans-serif !important;
+ height: 100vh;
+ margin: 0;
+ padding: 0;
+ border: none !important;
+ outline: none !important;
+ display: flex;
+ flex-direction: column;
+ transition:
+ opacity 0.25s ease,
+ transform 0.25s ease;
 }
 
 body.window-fade {
-  opacity: 0;
-  transform: scale(0.98);
+ opacity: 0;
+ transform: scale(0.98);
 }
 
 /* --------------------------------------------------------------------------
-   ЖИВЫЕ АМБИЕНТНЫЕ ПЯТНА (AMBIENT ORBS)
-   -------------------------------------------------------------------------- */
+ ЖИВЫЕ АМБИЕНТНЫЕ ПЯТНА (AMBIENT ORBS)
+ Cosmic использует мягкий violet ambient. Отдельные темы могут менять
+ только цвет этих слоёв, не создавая собственную геометрию.
+ -------------------------------------------------------------------------- */
 body::before {
-  content: "";
-  position: fixed;
-  top: 4%;
-  left: 20%;
-  width: 52vw;
-  height: 52vh;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    rgba(241, 245, 249, 0.07) 0%,
-    rgba(203, 213, 225, 0.02) 40%,
-    transparent 75%
-  );
-  filter: blur(80px);
-  z-index: 0;
-  pointer-events: none;
-  animation: ambientOrbSmoke 22s ease-in-out infinite alternate;
-  will-change: transform;
+ content: "";
+ position: fixed;
+ top: -18%;
+ left: 34%;
+ width: 66vw;
+ height: 70vh;
+ border-radius: 50%;
+ background: var(--ambient-primary);
+ filter: blur(105px);
+ z-index: 0;
+ pointer-events: none;
+ opacity: 1;
+ animation:
+ ambientOrbSmoke
+ 24s ease-in-out infinite alternate;
+ will-change: transform;
 }
 
 body::after {
-  content: "";
-  position: fixed;
-  bottom: 0%;
-  right: 5%;
-  width: 65vw;
-  height: 65vh;
-  border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
-  background: radial-gradient(
-    circle,
-    rgba(99, 102, 241, 0.15) 0%,
-    rgba(129, 140, 248, 0.07) 45%,
-    transparent 80%
-  );
-  filter: blur(90px);
-  z-index: 0;
-  pointer-events: none;
-  animation: ambientOrbFloat 28s ease-in-out infinite alternate-reverse;
-  will-change: transform, border-radius;
+ content: "";
+ position: fixed;
+ right: 48%;
+ bottom: -38%;
+ width: 72vw;
+ height: 72vh;
+ border-radius: 46% 54% 62% 38% / 44% 48% 52% 56%;
+ background: var(--ambient-secondary);
+ filter: blur(120px);
+ z-index: 0;
+ pointer-events: none;
+ opacity: 1;
+ animation:
+ ambientOrbFloat
+ 30s ease-in-out infinite alternate-reverse;
+ will-change:
+ transform,
+ border-radius;
 }
 
 @keyframes ambientOrbFloat {
-  0% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
-  50% { transform: translate3d(5vw, -3vh, 0) scale(1.08) rotate(12deg); }
-  100% { transform: translate3d(-3vw, 4vh, 0) scale(0.94) rotate(-8deg); }
+ 0% {
+ transform:
+ translate3d(0, 0, 0)
+ scale(1)
+ rotate(0deg);
+ }
+
+ 50% {
+ transform:
+ translate3d(4vw, -3vh, 0)
+ scale(1.06)
+ rotate(10deg);
+ }
+
+ 100% {
+ transform:
+ translate3d(-3vw, 4vh, 0)
+ scale(0.95)
+ rotate(-7deg);
+ }
 }
 
 @keyframes ambientOrbSmoke {
-  0% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(4vw, -2vh, 0) scale(1.1); }
-  100% { transform: translate3d(-3vw, 3vh, 0) scale(0.92); }
+ 0% {
+ transform:
+ translate3d(0, 0, 0)
+ scale(1);
+ }
+
+ 50% {
+ transform:
+ translate3d(4vw, -2vh, 0)
+ scale(1.08);
+ }
+
+ 100% {
+ transform:
+ translate3d(-3vw, 3vh, 0)
+ scale(0.94);
+ }
 }
 
 /* --------------------------------------------------------------------------
-   ЗВЕЗДНОЕ НЕБО (СТАБИЛЬНЫЙ GPU СЛОЙ)
-   -------------------------------------------------------------------------- */
+ ЗВЕЗДНОЕ НЕБО (СТАБИЛЬНЫЙ GPU СЛОЙ)
+ Новая визуальная иерархия использует звёзды как очень слабый фоновый слой.
+ -------------------------------------------------------------------------- */
 .stars-canvas {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0.75;
-  mix-blend-mode: screen;
+ position: fixed;
+ top: 0;
+ left: 0;
+ width: 100vw;
+ height: 100vh;
+ z-index: 0;
+ pointer-events: none;
+ opacity: var(--stars-opacity);
+ mix-blend-mode: var(--stars-blend-mode);
 }
 
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar {
+ width: 6px;
+ height: 6px;
+}
+
+::-webkit-scrollbar-track {
+ background: transparent;
+}
+
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
-  border-radius: var(--radius-full);
+ background: rgba(255, 255, 255, 0.12);
+ border-radius: var(--radius-full);
 }
-::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.25); }
 
-/* Изоляция графических слоев для старых ЦП без GPU */
+::-webkit-scrollbar-thumb:hover {
+ background: rgba(255, 255, 255, 0.25);
+}
+
+/* Изоляция графических слоев для элементов с собственной композицией */
 .sidebar,
-.main-content,
 .control-panel,
 .lyrics-panel {
-  transform: translateZ(0);
-  will-change: transform;
+ transform: translateZ(0);
+ will-change: transform;
+}
+
+/* ==========================================================================
+ ORPHIRA - GLOBAL MIDDLE-BUTTON AUTOSCROLL
+ ========================================================================== */
+.orphira-middle-autoscrolling {
+ scroll-behavior: auto !important;
+ cursor: ns-resize !important;
+}
+
+.orphira-middle-autoscrolling * {
+ cursor: ns-resize !important;
 }

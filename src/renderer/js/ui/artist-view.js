@@ -64,14 +64,24 @@ class ArtistViewManager {
  }
  );
 
- document
- .getElementById('artist-btn-play')
- ?.addEventListener(
- 'click',
- () => {
- this.playAll(false);
- }
- );
+    document
+      .getElementById('artist-btn-play')
+      ?.addEventListener(
+        'click',
+        () => {
+          if (!this.currentArtist) {
+            return;
+          }
+
+          window.AlbumPlaybackState
+            ?.handleArtistButton(
+              this.currentArtist,
+              () => {
+                this.playAll(false);
+              }
+            );
+        }
+      );
 
  document
  .getElementById('artist-btn-shuffle')
@@ -146,21 +156,22 @@ class ArtistViewManager {
  e.preventDefault();
  e.stopPropagation();
 
- const coverPath =
- this.currentArtist?.coverPath;
-
  if (
- !coverPath ||
+ !this.currentArtist ||
  !window.AlbumCoverViewer
  ) {
  return;
  }
 
  window.AlbumCoverViewer.open(
- coverPath,
+ this.currentArtist.coverPath,
  null,
  {
- type: 'artist'
+ type: 'artist',
+ artist:
+ this.currentArtist,
+ allowEmpty:
+ true
  }
  );
  }
@@ -659,7 +670,6 @@ class ArtistViewManager {
  if (!this.initialized) {
  this.init();
  }
-
  if (
  !this.overlayEl ||
  !artist
@@ -667,8 +677,44 @@ class ArtistViewManager {
  return false;
  }
 
+ const previousArtistId =
+ this.currentArtist?.id ||
+ null;
+
+ const nextArtistId =
+ artist?.id ||
+ null;
+
+ if (
+ previousArtistId &&
+ nextArtistId &&
+ previousArtistId !==
+ nextArtistId
+ ) {
+ window.ArtistStory
+ ?.reset();
+ }
+
+ if (
+ window.ArtistIdentity
+ ) {
+ await window.ArtistIdentity
+ .loadArtworkIndex();
+
+ const refreshedArtist =
+ window.ArtistIdentity
+ .findById(
+ artist.id
+ );
+
+ this.currentArtist =
+ refreshedArtist ||
+ artist;
+ } else {
  this.currentArtist =
  artist;
+ }
+
  this.activePage =
  'albums';
 
@@ -695,17 +741,23 @@ class ArtistViewManager {
  tracksPage.scrollTop = 0;
  }
 
- this.show();
+ this.show({
+ restoreStory: false
+ });
  this.render();
+ window.ArtistStory
+ ?.load(
+ this.currentArtist
+ );
 
  await this._applyArtistPalette(
- artist
+ this.currentArtist
  );
 
  return true;
  }
 
- show() {
+ show(options = {}) {
  if (!this.initialized) {
  this.init();
  }
@@ -760,6 +812,33 @@ class ArtistViewManager {
 
  window.Search?.syncContext?.();
 
+ if (
+ options.restoreStory !==
+ false &&
+ this.currentArtist &&
+ window.ArtistStory
+ ) {
+ const storyArtistId =
+ window.ArtistStory
+ .currentArtistId;
+
+ const storyHasInfo =
+ Boolean(
+ window.ArtistStory
+ .currentInfo
+ );
+
+ if (
+ storyArtistId !==
+ this.currentArtist.id ||
+ !storyHasInfo
+ ) {
+ window.ArtistStory.load(
+ this.currentArtist
+ );
+ }
+ }
+
  return true;
  }
 
@@ -784,7 +863,6 @@ class ArtistViewManager {
 
  this.isOpen = false;
  this.paletteRequestToken++;
-
  if (this.closeTimer) {
  clearTimeout(
  this.closeTimer
@@ -976,11 +1054,11 @@ class ArtistViewManager {
  this.switchPage(
  this.activePage
  );
- this.syncPlayingState();
+    if (window.i18n) {
+      window.i18n.updateDOM();
+    }
 
- if (window.i18n) {
- window.i18n.updateDOM();
- }
+    this.syncPlayingState();
  }
 
  renderLeftPanel() {
@@ -1004,7 +1082,8 @@ class ArtistViewManager {
  'Unknown Artist';
  }
  if (artwork) {
- artwork.style.cursor = '';
+ artwork.style.cursor =
+ artist ? 'pointer' : '';
 
  if (artist.coverPath) {
  artwork.style.backgroundImage =
@@ -1013,8 +1092,6 @@ class ArtistViewManager {
  'default-artwork'
  );
  artwork.innerHTML = '';
- artwork.style.cursor =
- 'pointer';
  } else {
  artwork.style.backgroundImage =
  'none';
@@ -1120,6 +1197,9 @@ class ArtistViewManager {
  album.key ||
  ''
  );
+ card._albumEntity =
+album;
+ 
 
  const cover =
  document.createElement('div');
@@ -1165,8 +1245,14 @@ class ArtistViewManager {
  e.preventDefault();
  e.stopPropagation();
 
+ window.AlbumPlaybackState
+ ?.handleButton(
+ album,
+ () => {
  this.playAlbum(
  album
+ );
+ }
  );
  }
  );
@@ -1259,29 +1345,28 @@ class ArtistViewManager {
  }
  );
 
- card.addEventListener(
- 'contextmenu',
- e => {
- e.preventDefault();
- e.stopPropagation();
-
- const tracks =
- this._getAlbumOrderedTracks(
- album
- );
-
- if (
- tracks.length > 0 &&
- window.ContextMenu
- ) {
- window.ContextMenu.showTrackMenu(
- e,
- tracks[0],
- tracks
- );
- }
- }
- );
+        card.addEventListener(
+          'contextmenu',
+          e => {
+            e.preventDefault();
+            e.stopPropagation();
+            const tracks =
+              this._getAlbumOrderedTracks(
+                album
+              );
+            if (
+              tracks.length > 0 &&
+              window.ContextMenu
+            ) {
+              window.ContextMenu.showTrackMenu(
+                e,
+                tracks[0],
+                tracks,
+                { type: 'album', album }
+              );
+            }
+          }
+        );
 
  if (
  album.coverPath &&
@@ -1325,341 +1410,351 @@ class ArtistViewManager {
  );
  }
 
+ window.AlbumPlaybackState
+ ?.syncEntity(
+ card,
+ playButton,
+ album
+ );
+
  return card;
  }
 
- renderTracksPage() {
- const body =
- document.getElementById(
- 'artist-tracklist-body'
- );
+  renderTracksPage() {
+    const body =
+      document.getElementById(
+        'artist-tracklist-body'
+      );
+    if (!body) {
+      return;
+    }
 
- if (!body) {
- return;
- }
+    body.innerHTML = '';
 
- body.innerHTML = '';
+    const albums =
+      this.getSortedAlbums();
+    let displayIndex = 0;
 
- const albums =
- this.getSortedAlbums();
+    albums.forEach(
+      album => {
+        const tracks =
+          this._getAlbumOrderedTracks(
+            album
+          );
 
- let displayIndex = 0;
+        tracks.forEach(
+          track => {
+            displayIndex++;
 
- albums.forEach(
- album => {
- const tracks =
- this._getAlbumOrderedTracks(
- album
- );
+            const row =
+              document.createElement('div');
+            row.className =
+              'artist-track-row';
+            row.dataset.trackId =
+              track.id || '';
+            row.dataset.albumId =
+              String(
+                album.id ||
+                album.key ||
+                ''
+              );
 
- tracks.forEach(
- track => {
- displayIndex++;
+            const index =
+              document.createElement('div');
+            index.className =
+              'artist-track-index';
+            index.textContent =
+              String(displayIndex);
 
- const row =
- document.createElement('div');
+            const title =
+              document.createElement('div');
+            title.className =
+              'artist-track-title';
+            title.textContent =
+              this._getDisplayTrackTitle(
+                track
+              );
 
- row.className =
- 'artist-track-row';
+            const albumCell =
+              document.createElement('div');
+            albumCell.className =
+              'artist-track-album';
+            albumCell.textContent =
+              album.title ||
+              this._getTrackAlbum(track);
 
- row.dataset.trackId =
- track.id || '';
+            if (window.EntityNavigation) {
+              window.EntityNavigation
+                .bindAlbumTarget(
+                  title,
+                  track
+                );
+              window.EntityNavigation
+                .bindAlbumTarget(
+                  albumCell,
+                  track
+                );
+            }
 
- row.dataset.albumId =
- String(
- album.id ||
- album.key ||
- ''
- );
+            const duration =
+              document.createElement('div');
+            duration.className =
+              'artist-track-time';
+            duration.textContent =
+              window.formatTime
+                ? window.formatTime(
+                    track.duration
+                  )
+                : '0:00';
 
- const index =
- document.createElement('div');
+            row.appendChild(index);
+            row.appendChild(title);
+            row.appendChild(albumCell);
+            row.appendChild(duration);
 
- index.className =
- 'artist-track-index';
+            row.addEventListener(
+              'click',
+              () => {
+                this.playTrackFromArtist(
+                  track
+                );
+              }
+            );
 
- index.textContent =
- String(displayIndex);
+            row.addEventListener(
+              'contextmenu',
+              e => {
+                e.preventDefault();
+                e.stopPropagation();
 
- const title =
- document.createElement('div');
+                // Передаём в контекстное меню только один конкретный трек, по которому кликнули ПКМ
+                if (window.ContextMenu) {
+                  window.ContextMenu.showTrackMenu(
+                    e,
+                    track
+                  );
+                }
+              }
+            );
 
- title.className =
- 'artist-track-title';
+            body.appendChild(row);
+          }
+        );
+      }
+    );
 
- title.textContent =
- this._getDisplayTrackTitle(
- track
- );
+    this.syncPlayingState();
+  }
 
- const albumCell =
- document.createElement('div');
+  playTrackFromArtist(track) {
+    if (
+      !track ||
+      !window.State ||
+      !this.currentArtist
+    ) {
+      return;
+    }
 
- albumCell.className =
- 'artist-track-album';
+    const tracks =
+      this.getOrderedArtistTracks();
 
- albumCell.textContent =
- album.title ||
- this._getTrackAlbum(track);
+    const sourceId =
+      window.AlbumPlaybackState?.getArtistSourceId(this.currentArtist) ||
+      `artist:${this.currentArtist.id || this.currentArtist.name}`;
 
-  if (window.EntityNavigation) {
- window.EntityNavigation
- .bindAlbumTarget(
- title,
- track
- );
+    if (window.PlaybackContext) {
+      window.PlaybackContext.beginArtist(
+        sourceId
+      );
+    }
 
- window.EntityNavigation
- .bindAlbumTarget(
- albumCell,
- track
- );
- }
+    window.state.shuffle = false;
 
- const duration =
- document.createElement('div');
+    window.State.playTrack(
+      track,
+      false,
+      sourceId,
+      tracks
+    );
 
- duration.className =
- 'artist-track-time';
+    window.State.updateModeUI();
+  }
 
- duration.textContent =
- window.formatTime
- ? window.formatTime(
- track.duration
- )
- : '0:00';
+  playAll(shuffle = false) {
+    if (
+      !this.currentArtist ||
+      !window.State
+    ) {
+      return;
+    }
 
- row.appendChild(index);
- row.appendChild(title);
- row.appendChild(albumCell);
- row.appendChild(duration);
+    const tracks =
+      this.getOrderedArtistTracks();
 
- row.addEventListener(
- 'click',
- () => {
- this.playTrackFromArtist(
- track
- );
- }
- );
+    if (tracks.length === 0) {
+      return;
+    }
 
- row.addEventListener(
- 'contextmenu',
- e => {
- e.preventDefault();
- e.stopPropagation();
+    const sourceId =
+      window.AlbumPlaybackState?.getArtistSourceId(this.currentArtist) ||
+      `artist:${this.currentArtist.id || this.currentArtist.name}`;
 
- if (window.ContextMenu) {
- window.ContextMenu.showTrackMenu(
- e,
- track,
- this.getOrderedArtistTracks()
- );
- }
- }
- );
+    if (window.PlaybackContext) {
+      window.PlaybackContext.beginArtist(
+        sourceId
+      );
+    }
 
- body.appendChild(row);
- }
- );
- }
- );
+    window.state.shuffle =
+      Boolean(shuffle);
 
- this.syncPlayingState();
- }
+    let startTrack =
+      tracks[0];
 
- playTrackFromArtist(track) {
- if (
- !track ||
- !window.State ||
- !this.currentArtist
- ) {
- return;
- }
+    if (
+      shuffle &&
+      tracks.length > 1
+    ) {
+      startTrack =
+        tracks[
+          Math.floor(
+            Math.random() *
+              tracks.length
+          )
+        ];
+    }
 
- const tracks =
- this.getOrderedArtistTracks();
+    window.State.playTrack(
+      startTrack,
+      false,
+      sourceId,
+      tracks
+    );
 
- const sourceId =
- this.currentArtist.id ||
- `artist:${this.currentArtist.name}`;
+    window.State.updateModeUI();
+  }
 
- if (window.PlaybackContext) {
- window.PlaybackContext.beginArtist(
- sourceId
- );
- }
+  playAlbum(album) {
+    if (
+      !album ||
+      !window.State
+    ) {
+      return;
+    }
 
- window.state.shuffle = false;
+    const tracks =
+      this._getAlbumOrderedTracks(
+        album
+      );
 
- window.State.playTrack(
- track,
- false,
- sourceId,
- tracks
- );
+    if (tracks.length === 0) {
+      return;
+    }
 
- window.State.updateModeUI();
- }
+    const sourceId =
+      window.AlbumPlaybackState?.getAlbumSourceId(album) ||
+      `album:${
+        album.id ||
+        album.key ||
+        album.title ||
+        'artist'
+      }`;
 
- playAll(shuffle = false) {
- if (
- !this.currentArtist ||
- !window.State
- ) {
- return;
- }
+    if (window.PlaybackContext) {
+      window.PlaybackContext.beginAlbum(
+        sourceId
+      );
+    }
 
- const tracks =
- this.getOrderedArtistTracks();
+    window.state.shuffle = false;
 
- if (tracks.length === 0) {
- return;
- }
+    window.State.playTrack(
+      tracks[0],
+      false,
+      sourceId,
+      tracks
+    );
 
- const sourceId =
- this.currentArtist.id ||
- `artist:${this.currentArtist.name}`;
+    window.State.updateModeUI();
+  }
 
- if (window.PlaybackContext) {
- window.PlaybackContext.beginArtist(
- sourceId
- );
- }
+  syncPlayingState() {
+    if (!this.currentArtist) {
+      return;
+    }
 
- window.state.shuffle =
- Boolean(shuffle);
+    const expectedSourceId =
+      window.AlbumPlaybackState?.getArtistSourceId(
+        this.currentArtist
+      ) || '';
 
- let startTrack =
- tracks[0];
+    if (this.overlayEl) {
+      this.overlayEl.dataset.entityKey =
+        expectedSourceId;
+    }
 
- if (
- shuffle &&
- tracks.length > 1
- ) {
- startTrack =
- tracks[
- Math.floor(
- Math.random() *
- tracks.length
- )
- ];
- }
+    const artistPlayButton =
+      document.getElementById(
+        'artist-btn-play'
+      );
 
- window.State.playTrack(
- startTrack,
- false,
- sourceId,
- tracks
- );
+    if (artistPlayButton) {
+      window.AlbumPlaybackState
+        ?.syncArtistButton(
+          artistPlayButton,
+          this.currentArtist
+        );
+    }
 
- window.State.updateModeUI();
- }
+    const currentTrackId =
+      window.state
+        ?.currentTrackId ||
+      null;
 
- playAlbum(album) {
- if (
- !album ||
- !window.State
- ) {
- return;
- }
+    document
+      .querySelectorAll(
+        '#artist-albums-grid .artist-album-card'
+      )
+      .forEach(
+        card => {
+          const album =
+            card._albumEntity;
 
- const tracks =
- this._getAlbumOrderedTracks(
- album
- );
+          if (!album) {
+            return;
+          }
 
- if (tracks.length === 0) {
- return;
- }
+          const button =
+            card.querySelector(
+              '.artist-album-play'
+            );
 
- const sourceId =
- `album:${
- album.id ||
- album.key ||
- album.title ||
- 'artist'
- }`;
+          window.AlbumPlaybackState
+            ?.syncEntity(
+              card,
+              button,
+              album
+            );
+        }
+      );
 
- if (window.PlaybackContext) {
- window.PlaybackContext.beginAlbum(
- sourceId
- );
- }
-
- window.state.shuffle = false;
-
- window.State.playTrack(
- tracks[0],
- false,
- sourceId,
- tracks
- );
-
- window.State.updateModeUI();
- }
-
- syncPlayingState() {
- if (
- !this.isOpen ||
- !this.currentArtist
- ) {
- return;
- }
-
- const currentTrackId =
- window.state
- ?.currentTrackId ||
- null;
-
- const activeAlbum =
- this._getAlbumForTrackId(
- currentTrackId
- );
-
- const activeAlbumId =
- activeAlbum
- ? String(
- activeAlbum.id ||
- activeAlbum.key ||
- ''
- )
- : '';
-
- document
- .querySelectorAll(
- '#artist-albums-grid .artist-album-card'
- )
- .forEach(
- card => {
- card.classList.toggle(
- 'playing',
- Boolean(
- activeAlbumId &&
- card.dataset.albumId ===
- activeAlbumId
- )
- );
- }
- );
-
- document
- .querySelectorAll(
- '#artist-tracklist-body .artist-track-row'
- )
- .forEach(
- row => {
- row.classList.toggle(
- 'playing',
- Boolean(
- currentTrackId &&
- row.dataset.trackId ===
- currentTrackId
- )
- );
- }
- );
- }
+    document
+      .querySelectorAll(
+        '#artist-tracklist-body .artist-track-row'
+      )
+      .forEach(
+        row => {
+          row.classList.toggle(
+            'playing',
+            Boolean(
+              currentTrackId &&
+              row.dataset.trackId ===
+                currentTrackId
+            )
+          );
+        }
+      );
+  }
 
  _bindSortControls() {
  const wrapper =

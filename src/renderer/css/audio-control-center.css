@@ -1,0 +1,297 @@
+/* ==========================================================================
+   ORPHIRA - AUDIO CONTROL CENTER
+   Единая модальная панель управления звуком.
+   ========================================================================== */
+
+#audio-control-center:not(.hidden) {
+  z-index: 2000200 !important;
+}
+
+.audio-center-overlay {
+  background: rgba(0, 0, 0, 0.48);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.audio-center-window {
+  width: 460px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 40px);
+  overflow: hidden;
+  background: var(--modal-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+}
+
+.audio-center-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.audio-center-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-primary);
+  font-size: 17px;
+  font-weight: 750;
+}
+
+.audio-center-beta {
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: var(--glass-bg);
+  color: var(--accent-cyan);
+  border: 1px solid var(--glass-border);
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 1px;
+}
+
+.audio-center-close {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.audio-center-close:hover {
+  background: var(--glass-hover);
+  color: var(--text-primary);
+}
+
+.audio-center-content {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.audio-center-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 22px 24px;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.audio-center-section-last {
+  border-bottom: none;
+}
+
+.audio-center-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.audio-center-reset {
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  background: var(--glass-bg);
+  color: var(--accent-cyan);
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.audio-center-reset:hover {
+  background: var(--glass-hover);
+  border-color: var(--accent-pink);
+}
+
+.audio-center-control-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.audio-center-control-row > input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  height: 5px;
+}
+
+.audio-center-number-box {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 90px;
+  flex-shrink: 0;
+  padding: 6px 9px;
+  border-radius: var(--radius-sm);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.audio-center-number-box input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text-primary);
+  text-align: right;
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.audio-center-number-box input::-webkit-inner-spin-button,
+.audio-center-number-box input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.audio-center-presets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.audio-center-presets button {
+  min-height: 38px;
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.audio-center-presets button:hover {
+  background: var(--glass-hover);
+  color: var(--text-primary);
+}
+
+.audio-center-presets button.active {
+  background: var(--accent-gradient);
+  color: var(--player-active-contrast);
+  border-color: transparent;
+  box-shadow: 0 4px 15px var(--accent-glow);
+}
+
+.audio-center-value {
+  color: var(--accent-cyan);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.audio-center-range-labels {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.audio-center-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.audio-center-switch-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.audio-center-switch-info small {
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.5;
+  font-weight: 400;
+}
+
+@media (max-width: 480px) {
+  .audio-center-header {
+    padding: 16px 18px;
+  }
+
+  .audio-center-section {
+    padding: 18px;
+  }
+
+  .audio-center-heading {
+    font-size: 14px;
+  }
+}
+
+/* Кнопки Audio Control Center в обычном и Fullscreen Player. */
+#btn-speed-toggle,
+#fs-btn-speed {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  padding: 0 !important;
+}
+
+#btn-speed-toggle svg,
+#fs-btn-speed svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+}
+
+/* Preserve Pitch: точное положение кружка внутри переключателя. */
+#audio-control-center .toggle-switch {
+  width: 46px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+#audio-control-center .toggle-slider {
+  border-radius: 24px;
+  overflow: hidden;
+}
+
+#audio-control-center .toggle-slider::before {
+  width: 16px;
+  height: 16px;
+  left: 4px;
+  bottom: 4px;
+  box-sizing: border-box;
+}
+
+#audio-control-center .toggle-switch input:checked + .toggle-slider::before {
+  transform: translateX(22px);
+}
+
+
+.audio-center-header-actions{display:flex;align-items:center;gap:8px}
+.audio-center-reset-all{border:1px solid var(--glass-border);border-radius:8px;background:var(--glass-bg);color:var(--text-secondary);padding:7px 10px;font-size:10px;font-weight:650;cursor:pointer;transition:background .16s,border-color .16s,color .16s}
+.audio-center-reset-all:hover{background:var(--glass-hover);border-color:var(--accent-pink);color:var(--text-primary)}
+
+.audio-center-hint.is-unavailable{color:var(--danger-color,var(--accent-pink));}
+.audio-center-control-row input:disabled{opacity:.42;cursor:not-allowed}

@@ -282,3 +282,381 @@ body.no-transitions *::after {
  overflow-y: auto;
 }
 
+/* ==========================================================================
+ ORPHIRA - LIBRARY VIEW TRANSITIONS
+ Направленное смахивание между Tracks, Albums, Artists и Folders.
+ Старый экран движется поверх уже отрисованного следующего экрана.
+ ========================================================================== */
+.library-view-transition-snapshot {
+ overflow: hidden;
+ contain: paint;
+ will-change: opacity, transform;
+}
+
+.library-view-transition-content-snapshot {
+ background: inherit;
+ border: inherit;
+ border-radius: inherit;
+ box-shadow: inherit;
+}
+
+.library-view-swipe-exit-left,
+.library-view-swipe-exit-right {
+ opacity: 1;
+ transform: translate3d(0, 0, 0);
+}
+
+.library-view-swipe-exit-left.library-view-swipe-active {
+ opacity: 0;
+ transform:
+ translate3d(
+ calc(
+ var(--library-view-transition-distance) * -1
+ ),
+ 0,
+ 0
+ );
+ transition:
+ opacity
+ var(--library-view-transition-exit-duration)
+ cubic-bezier(0.25, 0.1, 0.25, 1),
+ transform
+ var(--library-view-transition-exit-duration)
+ cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.library-view-swipe-exit-right.library-view-swipe-active {
+ opacity: 0;
+ transform:
+ translate3d(
+ var(--library-view-transition-distance),
+ 0,
+ 0
+ );
+ transition:
+ opacity
+ var(--library-view-transition-exit-duration)
+ cubic-bezier(0.25, 0.1, 0.25, 1),
+ transform
+ var(--library-view-transition-exit-duration)
+ cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.library-view-swipe-enter-right {
+ opacity: 0.28;
+ transform:
+ translate3d(
+ calc(
+ var(--library-view-transition-distance) * 0.38
+ ),
+ 0,
+ 0
+ );
+}
+
+.library-view-swipe-enter-left {
+ opacity: 0.28;
+ transform:
+ translate3d(
+ calc(
+ var(--library-view-transition-distance) * -0.38
+ ),
+ 0,
+ 0
+ );
+}
+
+.library-view-swipe-enter-right.library-view-swipe-active,
+.library-view-swipe-enter-left.library-view-swipe-active {
+ opacity: 1;
+ transform: translate3d(0, 0, 0);
+ transition:
+ opacity
+ var(--library-view-transition-enter-duration)
+ cubic-bezier(0.16, 1, 0.3, 1),
+ transform
+ var(--library-view-transition-enter-duration)
+ cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ==========================================================================
+ ORPHIRA - SETTINGS VIEW TRANSITION
+ Library и Settings перекрываются во время направленного перехода.
+ ========================================================================== */
+.settings-transition-snapshot {
+ overflow: hidden;
+ contain: paint;
+ will-change: opacity, transform;
+}
+
+.settings-transition-main-snapshot {
+ z-index: 7;
+}
+
+.settings-transition-enter-from-right {
+ opacity: 0.18;
+ transform:
+ translate3d(
+ var(--settings-view-transition-distance),
+ 0,
+ 0
+ );
+ will-change: opacity, transform;
+}
+
+.settings-transition-enter-from-left {
+ opacity: 0.18;
+ transform:
+ translate3d(
+ calc(
+ var(--settings-view-transition-distance) * -1
+ ),
+ 0,
+ 0
+ );
+ will-change: opacity, transform;
+}
+
+.settings-transition-enter-from-right.settings-transition-active,
+.settings-transition-enter-from-left.settings-transition-active {
+ opacity: 1;
+ transform: translate3d(0, 0, 0);
+ transition:
+ opacity
+ var(--settings-view-transition-duration)
+ cubic-bezier(0.16, 1, 0.3, 1),
+ transform
+ var(--settings-view-transition-duration)
+ cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.settings-transition-exit-to-left,
+.settings-transition-exit-to-right {
+ opacity: 1;
+ transform: translate3d(0, 0, 0);
+}
+
+.settings-transition-exit-to-left.settings-transition-active {
+ opacity: 0;
+ transform:
+ translate3d(
+ calc(
+ var(--settings-view-transition-distance) * -1
+ ),
+ 0,
+ 0
+ );
+ transition:
+ opacity
+ var(--settings-view-transition-duration)
+ cubic-bezier(0.25, 0.1, 0.25, 1),
+ transform
+ var(--settings-view-transition-duration)
+ cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.settings-transition-exit-to-right.settings-transition-active {
+ opacity: 0;
+ transform:
+ translate3d(
+ var(--settings-view-transition-distance),
+ 0,
+ 0
+ );
+ transition:
+ opacity
+ var(--settings-view-transition-duration)
+ cubic-bezier(0.25, 0.1, 0.25, 1),
+ transform
+ var(--settings-view-transition-duration)
+ cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* ==========================================================================
+ ORPHIRA - SETTINGS SIDEBAR CROSSFADE
+ Корпус Sidebar остаётся неподвижным, меняется только внутреннее содержимое.
+ ========================================================================== */
+.sidebar.settings-sidebar-transitioning {
+ position: relative;
+}
+
+.sidebar.settings-sidebar-transitioning
+ .sidebar-view.settings-sidebar-view-source,
+.sidebar.settings-sidebar-transitioning
+ .sidebar-view.settings-sidebar-view-target {
+ position: absolute;
+ top: 16px;
+ left: 12px;
+ right: 12px;
+ bottom: 62px;
+ width: auto;
+ min-height: 0;
+ margin: 0;
+ pointer-events: none;
+ will-change: opacity, transform;
+}
+
+.sidebar.settings-sidebar-transitioning
+ .settings-sidebar-view-source {
+ z-index: 2;
+ opacity: 1;
+ transform: translate3d(0, 0, 0);
+}
+
+.sidebar.settings-sidebar-transitioning
+ .settings-sidebar-view-target {
+ z-index: 1;
+ opacity: 0;
+ transform: translate3d(0, 6px, 0);
+}
+
+.sidebar.settings-sidebar-transitioning
+ .settings-sidebar-view-source.settings-sidebar-view-exit {
+ opacity: 0;
+ transform: translate3d(0, -6px, 0);
+ transition:
+ opacity
+ var(--settings-sidebar-transition-duration)
+ cubic-bezier(0.25, 0.1, 0.25, 1),
+ transform
+ var(--settings-sidebar-transition-duration)
+ cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.sidebar.settings-sidebar-transitioning
+ .settings-sidebar-view-target.settings-sidebar-view-enter {
+ opacity: 1;
+ transform: translate3d(0, 0, 0);
+ transition:
+ opacity
+ var(--settings-sidebar-transition-duration)
+ cubic-bezier(0.16, 1, 0.3, 1),
+ transform
+ var(--settings-sidebar-transition-duration)
+ cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ==========================================================================
+ ORPHIRA - SIMPLE SETTINGS VIEW TRANSITION
+ Простой fade/slide между библиотекой и настройками без клонирования DOM.
+ ========================================================================== */
+.main-viewport.settings-simple-leave-left {
+ opacity: 0;
+ transform:
+ translate3d(
+ calc(
+ var(--settings-view-transition-distance) * -0.45
+ ),
+ 0,
+ 0
+ );
+ transition:
+ opacity
+ var(--settings-view-transition-duration)
+ cubic-bezier(0.4, 0, 0.8, 0.2),
+ transform
+ var(--settings-view-transition-duration)
+ cubic-bezier(0.4, 0, 0.8, 0.2);
+}
+
+.main-viewport.settings-simple-leave-right {
+ opacity: 0;
+ transform:
+ translate3d(
+ calc(
+ var(--settings-view-transition-distance) * 0.45
+ ),
+ 0,
+ 0
+ );
+ transition:
+ opacity
+ var(--settings-view-transition-duration)
+ cubic-bezier(0.4, 0, 0.8, 0.2),
+ transform
+ var(--settings-view-transition-duration)
+ cubic-bezier(0.4, 0, 0.8, 0.2);
+}
+
+.main-viewport.settings-simple-enter-right {
+ opacity: 0;
+ transform:
+ translate3d(
+ calc(
+ var(--settings-view-transition-distance) * 0.45
+ ),
+ 0,
+ 0
+ );
+}
+
+.main-viewport.settings-simple-enter-left {
+ opacity: 0;
+ transform:
+ translate3d(
+ calc(
+ var(--settings-view-transition-distance) * -0.45
+ ),
+ 0,
+ 0
+ );
+}
+
+.main-viewport.settings-simple-enter-right.settings-simple-enter-active,
+.main-viewport.settings-simple-enter-left.settings-simple-enter-active {
+ opacity: 1;
+ transform: translate3d(0, 0, 0);
+ transition:
+ opacity
+ var(--settings-view-transition-duration)
+ cubic-bezier(0.16, 1, 0.3, 1),
+ transform
+ var(--settings-view-transition-duration)
+ cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Sidebar получает лёгкий fade без движения всей панели. */
+.sidebar.settings-sidebar-transitioning
+ .settings-sidebar-view-enter-simple {
+ opacity: 0;
+ transform: translate3d(0, 5px, 0);
+}
+
+.sidebar.settings-sidebar-transitioning
+ .settings-sidebar-view-enter-simple.settings-sidebar-view-enter-simple-active {
+ opacity: 1;
+ transform: translate3d(0, 0, 0);
+ transition:
+ opacity
+ var(--settings-sidebar-transition-duration)
+ cubic-bezier(0.16, 1, 0.3, 1),
+ transform
+ var(--settings-sidebar-transition-duration)
+ cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+
+/* Library navigation transitions use the full header bar, not only its title. */
+.main-header-bar.library-view-swipe-enter-left,
+.main-header-bar.library-view-swipe-enter-right,
+.main-content.library-view-swipe-enter-left,
+.main-content.library-view-swipe-enter-right {
+  will-change:opacity,transform;
+  backface-visibility:hidden;
+}
+.library-view-transition-snapshot {
+  backface-visibility:hidden;
+}
+
+
+/* v4: snapshots are independently animated through Element.animate(). */
+.library-view-transition-snapshot {
+  transform-origin:center center;
+  backface-visibility:hidden;
+  will-change:opacity,transform;
+  pointer-events:none !important;
+}
+.main-header-bar,.main-content {
+  transform-origin:center center;
+  backface-visibility:hidden;
+}

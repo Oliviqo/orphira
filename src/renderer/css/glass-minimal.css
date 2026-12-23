@@ -1,0 +1,385 @@
+/* =====================================================================
+   ORPHIRA — GLASS / MINIMAL VISUAL LAYER
+   Visual-only refresh. Existing DOM order, dimensions and layout rules
+   remain intact; this file changes surfaces, borders, light and depth.
+   All colors are inherited from the currently selected ORPHIRA theme.
+   ===================================================================== */
+
+:root {
+  --or-glass-highlight: color-mix(in srgb, var(--text-primary) 12%, transparent);
+  --or-glass-edge: color-mix(in srgb, var(--text-primary) 10%, transparent);
+  --or-glass-shadow: 0 18px 48px rgba(0, 0, 0, .13);
+  --or-glass-inset: inset 0 1px 0 color-mix(in srgb, var(--text-primary) 8%, transparent);
+}
+
+/* Window chrome and search */
+.titlebar {
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--titlebar-surface) 86%, transparent),
+    color-mix(in srgb, var(--glass-bg) 78%, transparent)) !important;
+  border-bottom: 1px solid var(--or-glass-edge) !important;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, .08), inset 0 1px 0 var(--or-glass-highlight);
+  backdrop-filter: blur(30px) saturate(145%);
+  -webkit-backdrop-filter: blur(30px) saturate(145%);
+}
+
+.titlebar-title {
+  text-shadow: 0 1px 18px color-mix(in srgb, var(--accent-pink) 16%, transparent);
+}
+
+.search-container {
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--search-surface) 76%, transparent),
+    color-mix(in srgb, var(--glass-bg) 90%, transparent)) !important;
+  border: 1px solid color-mix(in srgb, var(--search-border) 84%, transparent) !important;
+  box-shadow: inset 0 1px 0 var(--or-glass-highlight), 0 5px 16px rgba(0, 0, 0, .06);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+}
+
+.search-container:hover {
+  box-shadow: inset 0 1px 0 var(--or-glass-highlight), 0 8px 20px rgba(0, 0, 0, .09);
+}
+
+.search-container:focus-within {
+  box-shadow: inset 0 1px 0 var(--or-glass-highlight), 0 0 0 3px var(--search-focus-ring), 0 8px 22px rgba(0, 0, 0, .09) !important;
+}
+
+.window-btn {
+  background: color-mix(in srgb, var(--glass-bg) 45%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--text-primary) 7%, transparent) !important;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text-primary) 5%, transparent);
+}
+
+.window-btn:hover {
+  background: color-mix(in srgb, var(--glass-hover) 84%, transparent);
+  border-color: color-mix(in srgb, var(--text-primary) 15%, transparent);
+}
+
+/* Main glass shell: no layout or spacing changes */
+.workspace {
+  background: transparent;
+}
+
+.sidebar {
+  background: linear-gradient(155deg,
+    color-mix(in srgb, var(--sidebar-surface) 87%, var(--text-primary) 2%),
+    color-mix(in srgb, var(--sidebar-surface) 92%, transparent)) !important;
+  border-right: 1px solid color-mix(in srgb, var(--sidebar-border) 86%, var(--text-primary) 4%) !important;
+  box-shadow: inset -1px 0 0 color-mix(in srgb, var(--text-primary) 3%, transparent), 10px 0 34px rgba(0, 0, 0, .055) !important;
+  backdrop-filter: blur(34px) saturate(145%);
+  -webkit-backdrop-filter: blur(34px) saturate(145%);
+}
+
+.nav-item,
+.playlist-item {
+  border-color: transparent;
+  box-shadow: inset 0 1px 0 transparent;
+  transition: background .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease;
+}
+
+.nav-item:hover,
+.playlist-item:hover {
+  background: linear-gradient(110deg,
+    color-mix(in srgb, var(--glass-hover) 88%, transparent),
+    color-mix(in srgb, var(--glass-bg) 60%, transparent));
+  border-color: color-mix(in srgb, var(--text-primary) 7%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text-primary) 5%, transparent);
+}
+
+.nav-item.active,
+.playlist-item.active {
+  background: linear-gradient(110deg,
+    color-mix(in srgb, var(--sidebar-active-bg) 92%, var(--text-primary) 2%),
+    color-mix(in srgb, var(--sidebar-active-bg) 70%, transparent)) !important;
+  border-color: color-mix(in srgb, var(--sidebar-active-border) 88%, transparent) !important;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text-primary) 8%, transparent), 0 6px 18px color-mix(in srgb, var(--accent-pink) 7%, transparent);
+}
+
+.sidebar-mode-btn,
+.btn-icon,
+.sort-toggle-btn,
+.library-layout-toggle-btn,
+.artist-back-btn {
+  border-color: color-mix(in srgb, var(--text-primary) 8%, transparent);
+  background: color-mix(in srgb, var(--glass-bg) 60%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text-primary) 7%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.sidebar-mode-btn:hover,
+.btn-icon:hover,
+.sort-toggle-btn:hover,
+.library-layout-toggle-btn:hover,
+.artist-back-btn:hover {
+  border-color: color-mix(in srgb, var(--accent-pink) 28%, var(--glass-border));
+  background: color-mix(in srgb, var(--glass-hover) 88%, transparent);
+}
+
+.playlists-divider {
+  background: color-mix(in srgb, var(--text-primary) 8%, transparent) !important;
+}
+
+/* Content surface and headers */
+.main-content {
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--main-surface) 91%, var(--text-primary) 1.5%),
+    color-mix(in srgb, var(--main-surface) 96%, transparent)) !important;
+  border-color: color-mix(in srgb, var(--main-surface-border) 85%, var(--text-primary) 4%) !important;
+  box-shadow: 0 -8px 32px rgba(0, 0, 0, .08), inset 0 1px 0 color-mix(in srgb, var(--text-primary) 7%, transparent) !important;
+  backdrop-filter: blur(34px) saturate(145%);
+  -webkit-backdrop-filter: blur(34px) saturate(145%);
+}
+
+.main-header-bar {
+  background: transparent;
+}
+
+.main-content:has(#library-grid-view:not(.hidden):not(.library-list-mode)) {
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--main-surface) 91%, var(--text-primary) 1.5%),
+    color-mix(in srgb, var(--main-surface) 96%, transparent)) !important;
+  border: 1px solid color-mix(in srgb, var(--main-surface-border) 85%, var(--text-primary) 4%) !important;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0 !important;
+  box-shadow: 0 -8px 32px rgba(0, 0, 0, .08), inset 0 1px 0 color-mix(in srgb, var(--text-primary) 7%, transparent) !important;
+  backdrop-filter: blur(34px) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(34px) saturate(145%) !important;
+}
+
+.view-title {
+  text-shadow: 0 2px 24px color-mix(in srgb, var(--accent-pink) 8%, transparent);
+}
+
+.playback-source-banner {
+  background: linear-gradient(110deg,
+    color-mix(in srgb, var(--accent-pink) 8%, var(--glass-card)),
+    color-mix(in srgb, var(--glass-bg) 84%, transparent)) !important;
+  border-color: color-mix(in srgb, var(--text-primary) 10%, transparent) !important;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text-primary) 8%, transparent), 0 8px 24px rgba(0, 0, 0, .07);
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+}
+
+/* Tabs and track list */
+.library-tabs {
+  background: color-mix(in srgb, var(--tabs-bg) 76%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--tabs-border) 80%, transparent) !important;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text-primary) 7%, transparent), 0 5px 18px rgba(0, 0, 0, .05);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+}
+
+.library-tab {
+  transition: color .18s ease, background .18s ease, box-shadow .18s ease;
+}
+
+.library-tab.active {
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--tab-active-bg) 82%, white 3%),
+    color-mix(in srgb, var(--accent-pink) 78%, transparent)) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 5px 16px color-mix(in srgb, var(--accent-pink) 16%, transparent) !important;
+}
+
+.tracklist-header {
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--track-header-bg) 90%, var(--glass-bg)),
+    color-mix(in srgb, var(--glass-bg) 62%, transparent)) !important;
+  border-bottom-color: color-mix(in srgb, var(--track-header-border) 80%, transparent) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.track-row {
+  border-bottom-color: color-mix(in srgb, var(--text-primary) 3%, transparent);
+}
+
+.track-row:hover {
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--track-row-hover) 86%, transparent),
+    color-mix(in srgb, var(--glass-bg) 44%, transparent)) !important;
+}
+
+.track-row.playing {
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--accent-pink) 13%, var(--glass-bg)),
+    color-mix(in srgb, var(--accent-pink) 5%, transparent) 72%, transparent) !important;
+}
+
+/* Album, artist and folder cards — skins only */
+.grid-card,
+.grid-card.album-card,
+.grid-card.artist-card {
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--glass-card) 72%, transparent),
+    color-mix(in srgb, var(--glass-bg) 84%, transparent)) !important;
+  border: 1px solid color-mix(in srgb, var(--text-primary) 9%, transparent) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .07), inset 0 1px 0 color-mix(in srgb, var(--text-primary) 7%, transparent);
+  backdrop-filter: blur(20px) saturate(130%);
+  -webkit-backdrop-filter: blur(20px) saturate(130%);
+}
+
+.grid-card:hover,
+.grid-card.album-card:hover,
+.grid-card.artist-card:hover {
+  border-color: color-mix(in srgb, var(--accent-pink) 24%, var(--glass-border)) !important;
+  box-shadow: 0 16px 34px rgba(0, 0, 0, .12), inset 0 1px 0 color-mix(in srgb, var(--text-primary) 10%, transparent) !important;
+}
+
+.grid-card-cover {
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .17);
+}
+
+/* Queue and bottom player */
+.queue-panel {
+  background: linear-gradient(155deg,
+    color-mix(in srgb, var(--queue-surface) 87%, var(--text-primary) 1.5%),
+    color-mix(in srgb, var(--queue-surface) 94%, transparent)) !important;
+  border-left-color: color-mix(in srgb, var(--glass-border) 86%, var(--text-primary) 4%) !important;
+  box-shadow: -12px 0 32px rgba(0, 0, 0, .055), inset 1px 0 0 color-mix(in srgb, var(--text-primary) 4%, transparent) !important;
+  backdrop-filter: blur(32px) saturate(145%);
+  -webkit-backdrop-filter: blur(32px) saturate(145%);
+}
+
+.queue-item:hover,
+.queue-track:hover {
+  background: color-mix(in srgb, var(--glass-hover) 80%, transparent);
+}
+
+.control-panel {
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--player-surface) 84%, var(--text-primary) 1.5%),
+    color-mix(in srgb, var(--player-surface) 95%, transparent)) !important;
+  border-top-color: color-mix(in srgb, var(--glass-border) 85%, var(--text-primary) 5%) !important;
+  box-shadow: 0 -14px 36px rgba(0, 0, 0, .13), inset 0 1px 0 color-mix(in srgb, var(--text-primary) 8%, transparent) !important;
+  backdrop-filter: blur(34px) saturate(150%);
+  -webkit-backdrop-filter: blur(34px) saturate(150%);
+}
+
+.track-cover {
+  border: 1px solid color-mix(in srgb, var(--text-primary) 10%, transparent);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .2), inset 0 1px 0 rgba(255,255,255,.08);
+}
+
+/* Dialogs, contextual menus and settings surfaces */
+.modal-overlay {
+  background: color-mix(in srgb, var(--modal-bg) 76%, transparent) !important;
+  backdrop-filter: blur(16px) saturate(125%);
+  -webkit-backdrop-filter: blur(16px) saturate(125%);
+}
+
+.glass-modal {
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--glass-card) 76%, transparent),
+    color-mix(in srgb, var(--glass-bg) 94%, transparent)) !important;
+  border-color: color-mix(in srgb, var(--text-primary) 12%, transparent) !important;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, .24), inset 0 1px 0 color-mix(in srgb, var(--text-primary) 10%, transparent) !important;
+  backdrop-filter: blur(36px) saturate(145%);
+  -webkit-backdrop-filter: blur(36px) saturate(145%);
+}
+
+.modal-header,
+.modal-footer {
+  border-color: color-mix(in srgb, var(--text-primary) 8%, transparent) !important;
+}
+
+.custom-dropdown,
+.dropdown-selected,
+.sort-popup-menu,
+.sort-popup-menu button,
+.context-menu,
+.context-menu-item {
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+}
+
+.dropdown-selected,
+.custom-btn,
+.settings-view-container .custom-btn,
+.settings-view-container .plugin-setting-input,
+.settings-view-container .plugin-native-select {
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--glass-bg) 84%, transparent),
+    color-mix(in srgb, var(--glass-card) 70%, transparent));
+  border-color: color-mix(in srgb, var(--text-primary) 12%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text-primary) 6%, transparent);
+}
+
+.settings-view-container > .settings-group-block,
+.settings-view-container .settings-group-block,
+.settings-view-container .settings-section,
+.settings-view-container .settings-card,
+.settings-view-container .setting-card,
+.settings-view-container .plugin-card {
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--glass-card) 72%, transparent),
+    color-mix(in srgb, var(--glass-bg) 86%, transparent));
+  border-color: color-mix(in srgb, var(--text-primary) 9%, transparent);
+  box-shadow: 0 10px 28px rgba(0,0,0,.06), inset 0 1px 0 color-mix(in srgb, var(--text-primary) 6%, transparent);
+  backdrop-filter: blur(22px) saturate(135%);
+  -webkit-backdrop-filter: blur(22px) saturate(135%);
+}
+
+/* Listening statistics */
+.ls-kpi,
+.ls-panel {
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--ls-surface) 82%, var(--text-primary) 1.5%),
+    color-mix(in srgb, var(--glass-bg) 86%, transparent)) !important;
+  border-color: color-mix(in srgb, var(--ls-border) 88%, var(--text-primary) 3%) !important;
+  box-shadow: 0 12px 30px rgba(0,0,0,.07), inset 0 1px 0 color-mix(in srgb, var(--text-primary) 7%, transparent) !important;
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+}
+
+.ls-period-trigger,
+.ls-period-options,
+.ls-export-btn,
+.ls-ranking,
+.ls-history {
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+}
+
+/* Entity overlays and fullscreen player panels retain their current geometry. */
+.artist-left-panel,
+.artist-right-panel,
+.artist-right-column,
+.artist-artwork-picker-panel,
+.fullscreen-player-box,
+.fullscreen-lyrics-panel,
+.lyrics-panel {
+  border-color: color-mix(in srgb, var(--text-primary) 10%, transparent);
+  box-shadow: 0 20px 52px rgba(0,0,0,.12), inset 0 1px 0 color-mix(in srgb, var(--text-primary) 6%, transparent);
+  backdrop-filter: blur(26px) saturate(135%);
+  -webkit-backdrop-filter: blur(26px) saturate(135%);
+}
+
+/* Shared focus treatment; it does not change control dimensions. */
+button:focus-visible,
+[role="button"]:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent-pink) 72%, white 8%) !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-pink) 12%, transparent) !important;
+}
+
+/* Keep motion opt-outs respected by the visual layer. */
+@media (prefers-reduced-motion: reduce) {
+  .titlebar,
+  .sidebar,
+  .main-content,
+  .control-panel,
+  .queue-panel,
+  .glass-modal,
+  .grid-card {
+    scroll-behavior: auto;
+  }
+}
+
+
+/* Grid artwork stays on the bare workspace: no added parent glass card. */
+.main-content:has(#library-grid-view:not(.hidden):not(.library-list-mode)),
+.main-content:has(#library-grid-view:not(.hidden):not(.library-list-mode) .folder-browser-grid) { background: transparent !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }

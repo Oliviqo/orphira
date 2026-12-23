@@ -82,21 +82,34 @@ class QueuePanelManager {
  document.querySelectorAll('.queue-toggle-btn').forEach(btn => btn.classList.remove('active'));
  }
 
-  clearQueue(onlyPlayed = false) {
-    if (!window.state.queue) return;
-    if (onlyPlayed) {
-      this.clearPlayed();
-      return;
-    }
-    window.state.queue = [];
-    window.state.currentQueueId = null;
-    if (window.State?.saveQueueToConfig) window.State.saveQueueToConfig();
-    this.update();
-    if (window.Toast) {
-      const msg = window.i18n?.t('toast_queue_cleared') || "Очередь очищена";
-      window.Toast.info(msg);
-    }
-  }
+ clearQueue(onlyPlayed = false) {
+ if (!window.state.queue) return;
+ if (onlyPlayed) {
+ this.clearPlayed();
+ return;
+ }
+
+ window.state.queue = [];
+ window.state.currentQueueId = null;
+
+ if (window.State?.saveQueueToConfig) {
+ window.State.saveQueueToConfig();
+ }
+
+ this.update();
+
+ if (window.Toast) {
+ const msg =
+ window.i18n?.t(
+ 'toast_queue_cleared'
+ ) ||
+ 'Queue cleared';
+
+ window.Toast.info(
+ msg
+ );
+ }
+ }
   clearPlayed() {
     const queue = window.state.queue || [];
     if (queue.length === 0) return;
@@ -122,38 +135,120 @@ class QueuePanelManager {
     if (window.state.queue.length < initialLen) {
       if (window.State?.saveQueueToConfig) window.State.saveQueueToConfig();
       this.update();
-      if (window.Toast) {
-        const msg = window.i18n?.t('toast_played_cleared') || "Сыгранные треки очищены";
-        window.Toast.info(msg);
-      }
+ if (window.Toast) {
+ const msg =
+ window.i18n?.t(
+ 'toast_played_cleared'
+ ) ||
+ 'Played tracks cleared';
+
+ window.Toast.info(
+ msg
+ );
+ }
     }
   }
 
-  saveQueueAsPlaylist() {
-    const queue = window.state.queue || [];
-    if (queue.length === 0) {
-      if (window.Toast) window.Toast.warn(window.i18n?.t('lyrics_empty') || "Очередь пуста");
-      return;
-    }
-    if (typeof showPrompt === 'function') {
-      showPrompt('Save Queue as Playlist', 'Queue Playlist', (name) => {
-        if (name && name.trim()) {
-          const trackIds = queue.map(t => t.id);
-          const newPl = {
-            id: Date.now().toString(),
-            name: name.trim(),
-            tracks: trackIds,
-            pinned: false
-          };
-          if (!window.state.playlists) window.state.playlists = [];
-          window.state.playlists.push(newPl);
-          window.api.db.savePlaylists(window.state.playlists);
-          if (window.Playlists) window.Playlists.render();
-          if (window.Toast) window.Toast.success(`Плейлист "${newPl.name}" сохранен`);
-        }
-      });
-    }
-  }
+ saveQueueAsPlaylist() {
+ const queue =
+ window.state.queue || [];
+
+ if (queue.length === 0) {
+ if (window.Toast) {
+ const message =
+ window.i18n?.t(
+ 'queue_empty_warning'
+ ) ||
+ 'Queue is empty';
+
+ window.Toast.warn(
+ message
+ );
+ }
+ return;
+ }
+
+ if (
+ typeof showPrompt ===
+ 'function'
+ ) {
+ const promptTitle =
+ window.i18n?.t(
+ 'queue_save_playlist_title'
+ ) ||
+ 'Save Queue as Playlist';
+
+ const defaultName =
+ window.i18n?.t(
+ 'queue_save_playlist_default_name'
+ ) ||
+ 'Queue Playlist';
+
+ showPrompt(
+ promptTitle,
+ defaultName,
+ (name) => {
+ if (
+ !name ||
+ !name.trim()
+ ) {
+ return;
+ }
+
+ const trackIds =
+ queue.map(
+ track =>
+ track.id
+ );
+
+ const newPl = {
+ id:
+ Date.now().toString(),
+ name:
+ name.trim(),
+ tracks:
+ trackIds,
+ pinned:
+ false
+ };
+
+ if (
+ !window.state.playlists
+ ) {
+ window.state.playlists =
+ [];
+ }
+
+ window.state.playlists.push(
+ newPl
+ );
+
+ window.api.db.savePlaylists(
+ window.state.playlists
+ );
+
+ if (window.Playlists) {
+ window.Playlists.render();
+ }
+
+ if (window.Toast) {
+ const template =
+ window.i18n?.t(
+ 'toast_queue_playlist_saved'
+ ) ||
+ 'Playlist "{name}" saved';
+
+ window.Toast.success(
+ template.replace(
+ '{name}',
+ newPl.name
+ )
+ );
+ }
+ }
+ );
+ }
+ }
   removeTrack(index) {
     const queue = window.state.queue || [];
     if (index < 0 || index >= queue.length) return;
@@ -202,8 +297,13 @@ class QueuePanelManager {
     if (!this.badgeEl) this.badgeEl = document.getElementById('ui-queue-badge');
     if (!this.durationTagEl) this.durationTagEl = document.getElementById('queue-duration-tag');
     if (this.countTagEl) this.countTagEl.textContent = queueLength;
-    if (this.badgeEl) this.badgeEl.classList.toggle('hidden', queueLength === 0);
-    if (this.durationTagEl) {
+    // Точка отображается только при наличии непрослушанных треков.
+    const hasUnplayedTracks = queue.some(track => !track.played);
+
+    if (this.badgeEl) {
+      this.badgeEl.classList.toggle('hidden', !hasUnplayedTracks);
+    }
+        if (this.durationTagEl) {
       const curQueueId = window.state?.currentQueueId;
       let remainingQueue = [];
 
@@ -473,7 +573,11 @@ class QueuePanelManager {
 
       const removeBtn = document.createElement('button');
       removeBtn.className = 'queue-item-remove';
-      removeBtn.title = 'Удалить из очереди';
+ removeBtn.title =
+ window.i18n?.t(
+ 'queue_remove_track'
+ ) ||
+ 'Remove from Queue';
       removeBtn.innerHTML = `<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>`;
       removeBtn.addEventListener('click', (e) => {
         e.stopPropagation();

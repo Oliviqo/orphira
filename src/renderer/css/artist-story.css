@@ -1,0 +1,1242 @@
+.artist-left-panel {
+ --artist-story-image: none;
+}
+
+.artist-story-teaser {
+ position: relative;
+ z-index: 3;
+ width: 100%;
+ margin-top: auto;
+ padding-top: 18px;
+ box-sizing: border-box;
+ color: var(--text-secondary);
+ font-size: 11.5px;
+ font-weight: 450;
+ line-height: 1.55;
+ text-align: left;
+ opacity: 0;
+ transform: translateY(6px);
+ transition:
+ opacity 0.32s ease,
+ transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.artist-story-teaser.is-ready {
+ opacity: 1;
+ transform: translateY(0);
+}
+
+.artist-story-teaser.hidden {
+ display: none;
+}
+
+.artist-story-teaser-text {
+ color: var(--text-secondary);
+}
+
+.artist-story-more {
+ display: inline;
+ padding: 0;
+ border: 0;
+ background: transparent;
+ color: var(--artist-accent);
+ font: inherit;
+ font-weight: 650;
+ cursor: pointer;
+ transition:
+ color 0.18s ease,
+ opacity 0.18s ease;
+}
+
+.artist-story-more:hover {
+ color: var(--text-primary);
+}
+
+.artist-story-surface {
+ position: absolute;
+ inset: 0;
+ z-index: 20;
+ display: flex;
+ flex-direction: column;
+ min-width: 0;
+ min-height: 0;
+ padding: 20px;
+ box-sizing: border-box;
+ overflow: hidden;
+ border-radius: inherit;
+ background:
+ linear-gradient(
+ 160deg,
+ rgba(var(--artist-color-rgb), 0.14),
+ transparent 38%
+ ),
+ var(--artist-panel);
+ opacity: 0;
+ visibility: hidden;
+ pointer-events: none;
+ clip-path:
+ circle(
+ 0 at
+ var(--story-origin-x, 50%)
+ var(--story-origin-y, 85%)
+ );
+ transition:
+ clip-path 0.52s cubic-bezier(0.16, 1, 0.3, 1),
+ opacity 0.2s ease,
+ visibility 0.52s allow-discrete;
+}
+
+.artist-story-surface::before {
+ content: "";
+ position: absolute;
+ inset: -22px;
+ z-index: 0;
+ background-image:
+ var(--artist-story-image);
+ background-position: center;
+ background-repeat: no-repeat;
+ background-size: cover;
+ filter:
+ blur(18px)
+ saturate(0.82);
+ opacity: 0;
+ transform: scale(1.04);
+ pointer-events: none;
+ transition:
+ opacity 0.28s ease;
+}
+
+.artist-story-has-background
+ .artist-story-surface::before {
+ opacity: 0.48;
+}
+
+.artist-story-surface::after {
+ content: "";
+ position: absolute;
+ inset: 0;
+ z-index: 1;
+ border-radius: inherit;
+ background:
+ linear-gradient(
+ 145deg,
+ rgba(
+ var(--artist-panel-rgb),
+ 0.48
+ ) 0%,
+ rgba(
+ var(--artist-panel-rgb),
+ 0.38
+ ) 48%,
+ rgba(
+ var(--artist-panel-rgb),
+ 0.52
+ ) 100%
+ );
+ backdrop-filter:
+ blur(2px);
+ -webkit-backdrop-filter:
+ blur(2px);
+ pointer-events: none;
+}
+
+.artist-story-has-background
+ .artist-story-surface {
+ background:
+ rgba(
+ var(--artist-panel-rgb),
+ 0.22
+ );
+}
+
+.artist-story-surface
+ > .artist-story-header,
+.artist-story-surface
+ > .artist-story-scroll,
+.artist-story-surface
+ > .artist-story-footer {
+ position: relative;
+ z-index: 2;
+}
+
+.artist-story-has-background
+ .artist-story-surface::before {
+ opacity: 0.23;
+}
+
+.artist-story-surface.is-visible {
+ opacity: 1;
+ visibility: visible;
+ pointer-events: auto;
+ clip-path:
+ circle(
+ 150% at
+ var(--story-origin-x, 50%)
+ var(--story-origin-y, 85%)
+ );
+}
+
+.artist-story-header {
+ position: relative;
+ z-index: 2;
+ display: flex;
+ align-items: center;
+ gap: 12px;
+ min-height: 46px;
+ flex-shrink: 0;
+}
+
+.artist-story-back {
+ width: 34px;
+ height: 34px;
+ flex: 0 0 34px;
+ padding: 8px;
+ border: 1px solid var(--glass-border);
+ border-radius: 50%;
+ background: var(--glass-bg);
+ color: var(--text-secondary);
+ cursor: pointer;
+ transition:
+ color 0.18s ease,
+ background 0.18s ease,
+ transform 0.18s ease;
+}
+
+.artist-story-back:hover {
+ color: var(--artist-accent);
+ background: var(--glass-hover);
+ transform: scale(1.06);
+}
+
+.artist-story-identity {
+ min-width: 0;
+ display: flex;
+ align-items: center;
+ gap: 10px;
+}
+
+.artist-story-thumb {
+ width: 38px;
+ height: 38px;
+ flex: 0 0 38px;
+ border-radius: 50%;
+ border: 1px solid var(--glass-border);
+ background-position: center;
+ background-repeat: no-repeat;
+ background-size: cover;
+ background-color: var(--glass-bg);
+ box-shadow:
+ 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+
+.artist-story-heading {
+ min-width: 0;
+}
+
+.artist-story-eyebrow {
+ color: var(--artist-accent);
+ font-size: 9px;
+ font-weight: 750;
+ letter-spacing: 0.85px;
+ text-transform: uppercase;
+}
+
+.artist-story-name {
+ margin-top: 2px;
+ overflow: hidden;
+ color: var(--text-primary);
+ font-size: 15px;
+ font-weight: 750;
+ white-space: nowrap;
+ text-overflow: ellipsis;
+}
+
+.artist-story-scroll {
+ position: relative;
+ z-index: 2;
+ flex: 1 1 0;
+ min-height: 0;
+ margin:
+ 16px
+ -5px
+ 12px
+ 0;
+ padding-right: 8px;
+ overflow-x: hidden;
+ overflow-y: auto;
+ overscroll-behavior: contain;
+ scrollbar-width: thin;
+  scrollbar-color:
+ rgba(
+ var(--artist-accent-rgb),
+ 0.34
+ )
+ transparent;
+}
+
+.artist-story-scroll::-webkit-scrollbar {
+ width: 6px;
+}
+
+.artist-story-scroll::-webkit-scrollbar-track {
+ background: transparent;
+}
+
+.artist-story-scroll::-webkit-scrollbar-thumb {
+ border: 1px solid transparent;
+ border-radius: var(--radius-full);
+ background:
+ rgba(
+ var(--artist-accent-rgb),
+ 0.30
+ );
+ background-clip: padding-box;
+}
+
+.artist-story-scroll::-webkit-scrollbar-thumb:hover {
+ background:
+ rgba(
+ var(--artist-accent-rgb),
+ 0.52
+ );
+ background-clip: padding-box;
+}
+
+.artist-story-facts {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 6px;
+ margin-bottom: 15px;
+}
+
+.artist-story-facts:empty {
+ display: none;
+}
+
+.artist-story-fact {
+ max-width: 100%;
+ padding: 5px 8px;
+ box-sizing: border-box;
+ border: 1px solid
+ rgba(
+ var(--artist-accent-rgb),
+ 0.18
+ );
+ border-radius: var(--radius-full);
+ background:
+ rgba(
+ var(--artist-accent-rgb),
+ 0.07
+ );
+ color: var(--artist-accent);
+ font-size: 9.5px;
+ font-weight: 650;
+ line-height: 1.2;
+ overflow: hidden;
+ text-overflow: ellipsis;
+ white-space: nowrap;
+}
+
+.artist-story-body {
+ color: var(--text-secondary);
+ font-size: 11.4px;
+ font-weight: 430;
+ line-height: 1.62;
+ letter-spacing: 0.04px;
+}
+
+.artist-story-lead {
+ position: relative;
+ padding-bottom: 7px;
+}
+
+.artist-story-lead-paragraph {
+ margin: 0 0 13px;
+ color: var(--text-primary);
+ font-size: 12.2px;
+ font-weight: 480;
+ line-height: 1.62;
+}
+
+.artist-story-paragraph {
+ margin: 0 0 11px;
+ color: var(--text-secondary);
+}
+
+.artist-story-paragraph:last-child,
+.artist-story-lead-paragraph:last-child {
+ margin-bottom: 0;
+}
+
+.artist-story-section {
+ position: relative;
+ margin-top: 15px;
+ padding-top: 12px;
+ border-top:
+ 1px solid
+ rgba(
+ var(--artist-accent-rgb),
+ 0.10
+ );
+}
+
+.artist-story-section-heading {
+ width: 100%;
+ min-height: 26px;
+ padding: 0;
+ border: 0;
+ background: transparent;
+ color: var(--text-primary);
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 10px;
+ font-family: inherit;
+ text-align: left;
+ cursor: pointer;
+}
+
+.artist-story-section-title {
+ min-width: 0;
+ color: var(--text-primary);
+ font-size: 11.7px;
+ font-weight: 720;
+ line-height: 1.3;
+}
+
+.artist-story-section-chevron {
+ width: 16px;
+ height: 16px;
+ flex: 0 0 16px;
+ color: var(--text-muted);
+ opacity: 0.7;
+ transform: rotate(0deg);
+ transition:
+ transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+ color 0.18s ease,
+ opacity 0.18s ease;
+}
+
+.artist-story-section-heading:hover
+ .artist-story-section-chevron {
+ color: var(--artist-accent);
+ opacity: 1;
+}
+
+.artist-story-section-heading[aria-expanded="true"]
+ .artist-story-section-chevron {
+ transform: rotate(180deg);
+}
+
+.artist-story-section-content {
+ display: grid;
+ grid-template-rows: 0fr;
+ min-height: 0;
+ padding-top: 0;
+ opacity: 0;
+ visibility: hidden;
+ transition:
+ grid-template-rows
+ 0.17s
+ cubic-bezier(0.4, 0, 0.2, 1),
+ padding-top
+ 0.17s
+ cubic-bezier(0.4, 0, 0.2, 1),
+ opacity 0.11s ease,
+ visibility 0.17s allow-discrete;
+}
+
+.artist-story-section-content
+ > * {
+ min-height: 0;
+}
+
+.artist-story-section-content.is-expanded {
+ grid-template-rows: 1fr;
+ padding-top: 7px;
+ opacity: 1;
+ visibility: visible;
+}
+
+.artist-story-section-content.collapsed {
+ grid-template-rows: 0fr;
+ padding-top: 0;
+ opacity: 0;
+ visibility: hidden;
+}
+
+.artist-story-section-content-inner {
+ min-width: 0;
+ min-height: 0;
+ overflow: hidden;
+}
+
+.artist-story-footer {
+ position: relative;
+ z-index: 2;
+ min-height: 24px;
+ display: flex;
+ align-items: center;
+ flex-wrap: wrap;
+ gap: 6px;
+ flex-shrink: 0;
+ color: var(--text-muted);
+ font-size: 9.5px;
+ font-weight: 550;
+}
+
+.artist-story-language {
+ padding-right: 2px;
+ color: var(--text-muted);
+}
+
+.artist-story-source-link,
+.artist-story-license-link {
+ padding: 0;
+ border: 0;
+ background: transparent;
+ color: var(--text-muted);
+ font: inherit;
+ cursor: pointer;
+ transition:
+ color 0.18s ease;
+}
+
+.artist-story-source-link:hover,
+.artist-story-license-link:hover {
+ color: var(--artist-accent);
+}
+
+.artist-story-expanded
+ > .artist-artwork,
+.artist-story-expanded
+ > .artist-meta,
+.artist-story-expanded
+ > .artist-story-teaser {
+ opacity: 0;
+ transform: scale(0.985);
+ pointer-events: none;
+ transition:
+ opacity 0.2s ease,
+ transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@starting-style {
+ .artist-story-surface.is-visible {
+ opacity: 0;
+ clip-path:
+ circle(
+ 0 at
+ var(--story-origin-x, 50%)
+ var(--story-origin-y, 85%)
+ );
+ }
+}
+
+@media (max-height: 680px) {
+ .artist-story-surface {
+ padding: 16px;
+ }
+
+ .artist-story-scroll {
+ margin-top: 11px;
+ margin-bottom: 8px;
+ }
+
+ .artist-story-body {
+ font-size: 10.8px;
+ line-height: 1.52;
+ }
+}
+
+.artist-story-status {
+ position: relative;
+ z-index: 3;
+ width: 100%;
+ min-height: 34px;
+ margin-top: auto;
+ display: flex;
+ align-items: center;
+ box-sizing: border-box;
+ font-size: 10.8px;
+ font-weight: 500;
+ line-height: 1.4;
+ transition:
+ opacity 0.24s ease;
+}
+
+.artist-story-status.hidden {
+ display: none;
+}
+
+.artist-story-status-text {
+ color: var(--text-muted);
+ opacity: 0.52;
+}
+
+.artist-story-status.is-loading
+ .artist-story-status-text {
+ color: transparent;
+ opacity: 0.68;
+ background:
+ linear-gradient(
+ 105deg,
+ var(--text-muted) 18%,
+ var(--text-muted) 38%,
+ var(--artist-accent) 50%,
+ var(--text-muted) 62%,
+ var(--text-muted) 82%
+ );
+ background-size: 240% 100%;
+ background-position: 100% 0;
+ background-clip: text;
+ -webkit-background-clip: text;
+ -webkit-text-fill-color: transparent;
+ animation:
+ artistStoryTextShimmer
+ 1.55s ease-in-out infinite;
+}
+
+.artist-story-status.is-unavailable
+ .artist-story-status-text {
+ color: var(--text-muted);
+ opacity: 0.42;
+}
+
+@keyframes artistStoryTextShimmer {
+ from {
+ background-position: 100% 0;
+ }
+
+ to {
+ background-position: -140% 0;
+ }
+}
+
+/* ==========================================================================
+ ORPHIRA - STRUCTURED ARTIST STORY
+ ========================================================================== */
+.artist-story-lead-extra.hidden,
+.artist-story-section-extra.hidden {
+ display: none;
+}
+
+.artist-story-sections {
+ margin-top: 17px;
+ border-top:
+ 1px solid
+ rgba(
+ var(--artist-accent-rgb),
+ 0.12
+ );
+}
+
+.artist-story-section-heading-end {
+ flex: 0 0 auto;
+ display: inline-flex;
+ align-items: center;
+ gap: 7px;
+}
+
+.artist-story-section-meta {
+ min-width: 19px;
+ height: 19px;
+ padding: 0 6px;
+ box-sizing: border-box;
+ border:
+ 1px solid
+ rgba(
+ var(--artist-accent-rgb),
+ 0.13
+ );
+ border-radius: var(--radius-full);
+ background:
+ rgba(
+ var(--artist-accent-rgb),
+ 0.055
+ );
+ color: var(--text-muted);
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ font-size: 8.5px;
+ font-weight: 650;
+ font-variant-numeric: tabular-nums;
+}
+
+.artist-story-text-toggle {
+ margin-top: 9px;
+ padding: 0;
+ border: 0;
+ background: transparent;
+ color: var(--artist-accent);
+ font-family: inherit;
+ font-size: 10.3px;
+ font-weight: 650;
+ line-height: 1.4;
+ text-align: left;
+ cursor: pointer;
+ opacity: 0.88;
+ transition:
+ color 0.18s ease,
+ opacity 0.18s ease;
+}
+
+.artist-story-text-toggle:hover {
+ color: var(--text-primary);
+ opacity: 1;
+}
+
+.artist-story-section-content
+ .artist-story-text-toggle {
+ margin-top: 2px;
+}
+
+/* ==========================================================================
+ ORPHIRA - WIKIPEDIA RICH CONTENT
+ ========================================================================== */
+.artist-story-lead-extra.hidden {
+ display: none;
+}
+
+.artist-story-text-toggle {
+ margin-top: 7px;
+ padding: 0;
+ border: 0;
+ background: transparent;
+ color: var(--artist-accent);
+ font-family: inherit;
+ font-size: 10.4px;
+ font-weight: 650;
+ cursor: pointer;
+ opacity: 0.88;
+ transition:
+ color 0.18s ease,
+ opacity 0.18s ease;
+}
+
+.artist-story-text-toggle:hover {
+ color: var(--text-primary);
+ opacity: 1;
+}
+
+.artist-story-sections {
+ margin-top: 18px;
+}
+
+.artist-story-subheading {
+ margin: 15px 0 8px;
+ color: var(--text-primary);
+ font-size: 10.8px;
+ font-weight: 720;
+ line-height: 1.35;
+}
+
+.artist-story-list {
+ margin: 8px 0 11px;
+ padding-left: 18px;
+ color: var(--text-secondary);
+}
+
+.artist-story-list li {
+ margin: 0 0 6px;
+ padding-left: 2px;
+ line-height: 1.55;
+}
+
+.artist-story-list li::marker {
+ color:
+ rgba(
+ var(--artist-accent-rgb),
+ 0.62
+ );
+}
+
+.artist-story-inline-link {
+ display: inline;
+ margin: 0;
+ padding: 0;
+ border: 0;
+ background: transparent;
+ color: var(--artist-accent);
+ font: inherit;
+ line-height: inherit;
+ text-align: inherit;
+ cursor: pointer;
+ text-decoration: none;
+ transition:
+ color 0.16s ease,
+ opacity 0.16s ease;
+}
+
+.artist-story-inline-link:hover {
+ color: var(--text-primary);
+ text-decoration: underline;
+ text-decoration-color:
+ rgba(
+ var(--artist-accent-rgb),
+ 0.52
+ );
+ text-underline-offset: 2px;
+}
+
+/* ==========================================================================
+ ORPHIRA - ARTIST STORY TEXT SELECTION & LINK EMPHASIS
+ ========================================================================== */
+.artist-story-body,
+.artist-story-body p,
+.artist-story-body li,
+.artist-story-wiki-table-cell,
+.artist-story-wiki-field-value,
+.artist-story-wiki-field-label,
+.artist-story-wiki-table-caption {
+ user-select: text;
+ -webkit-user-select: text;
+ cursor: text;
+}
+
+.artist-story-body::selection,
+.artist-story-body *::selection {
+ background:
+ rgba(
+ var(--artist-accent-rgb),
+ 0.34
+ );
+ color: var(--text-primary);
+}
+
+.artist-story-inline-link {
+ display: inline;
+ margin: 0;
+ padding: 0;
+ border: 0;
+ background: transparent;
+ color:
+ rgba(
+ var(--artist-accent-rgb),
+ 0.82
+ );
+ font: inherit;
+ font-weight: 580;
+ line-height: inherit;
+ text-align: inherit;
+ cursor: pointer;
+ text-decoration: underline;
+ text-decoration-color:
+ rgba(
+ var(--artist-accent-rgb),
+ 0.38
+ );
+ text-decoration-thickness: 1px;
+ text-underline-offset: 2px;
+ filter: none;
+ transition:
+ color 0.16s ease,
+ text-decoration-color 0.16s ease,
+ opacity 0.16s ease;
+}
+
+.artist-story-inline-link:hover {
+ color: var(--artist-accent);
+ text-decoration-color:
+ rgba(
+ var(--artist-accent-rgb),
+ 0.78
+ );
+ filter: none;
+}
+
+.artist-story-inline-link::selection {
+ background:
+ rgba(
+ var(--artist-accent-rgb),
+ 0.48
+ );
+ color: var(--text-primary);
+}
+
+.artist-story-section-heading,
+.artist-story-text-toggle,
+.artist-story-back {
+ user-select: none;
+ -webkit-user-select: none;
+}
+
+/* ==========================================================================
+ ORPHIRA - WIKIPEDIA RESPONSIVE TABLES
+ ========================================================================== */
+.artist-story-wiki-table {
+ width: 100%;
+ margin: 11px 0 14px;
+ box-sizing: border-box;
+ overflow: hidden;
+ border:
+ 1px solid
+ rgba(
+ var(--artist-accent-rgb),
+ 0.14
+ );
+ border-radius: 9px;
+ background:
+ rgba(
+ var(--artist-accent-rgb),
+ 0.022
+ );
+}
+
+.artist-story-wiki-table-caption {
+ padding: 8px 10px;
+ border-bottom:
+ 1px solid
+ rgba(
+ var(--artist-accent-rgb),
+ 0.11
+ );
+ color: var(--text-primary);
+ font-size: 10px;
+ font-weight: 700;
+ line-height: 1.35;
+}
+
+.artist-story-wiki-table-viewport {
+ width: 100%;
+ max-width: 100%;
+ overflow-x: auto;
+ overflow-y: hidden;
+ scrollbar-width: thin;
+ scrollbar-color:
+ rgba(
+ var(--artist-accent-rgb),
+ 0.38
+ )
+ transparent;
+}
+
+.artist-story-wiki-table.is-long
+ .artist-story-wiki-table-viewport {
+ max-height: 330px;
+ overflow-y: auto;
+}
+
+.artist-story-wiki-table-viewport::-webkit-scrollbar {
+ width: 5px;
+ height: 5px;
+}
+
+.artist-story-wiki-table-viewport::-webkit-scrollbar-track {
+ background: transparent;
+}
+
+.artist-story-wiki-table-viewport::-webkit-scrollbar-thumb {
+ border-radius: var(--radius-full);
+ background:
+ rgba(
+ var(--artist-accent-rgb),
+ 0.34
+ );
+}
+
+.artist-story-wiki-table-element {
+ width: 100%;
+ min-width: 100%;
+ border: 0;
+ border-collapse: collapse;
+ border-spacing: 0;
+ table-layout: auto;
+ color: var(--text-secondary);
+ font-family: inherit;
+ font-size: 9.3px;
+ line-height: 1.38;
+}
+
+.artist-story-wiki-table.is-wide
+ .artist-story-wiki-table-element {
+ width: max-content;
+ min-width: 100%;
+}
+
+.artist-story-wiki-table-element th,
+.artist-story-wiki-table-element td {
+ max-width: 210px;
+ padding: 7px 9px;
+ box-sizing: border-box;
+ border-right:
+ 1px solid
+ rgba(
+ var(--artist-accent-rgb),
+ 0.07
+ );
+ border-bottom:
+ 1px solid
+ rgba(
+ var(--artist-accent-rgb),
+ 0.075
+ );
+ color: var(--text-secondary);
+ text-align: left;
+ vertical-align: top;
+ white-space: normal;
+ overflow-wrap: break-word;
+ user-select: text;
+ -webkit-user-select: text;
+}
+
+.artist-story-wiki-table.is-wide
+ .artist-story-wiki-table-element th,
+.artist-story-wiki-table.is-wide
+ .artist-story-wiki-table-element td {
+ min-width: 74px;
+ max-width: 190px;
+}
+
+.artist-story-wiki-table-element th {
+ color: var(--text-primary);
+ font-weight: 680;
+ background:
+ rgba(
+ var(--artist-accent-rgb),
+ 0.065
+ );
+}
+
+.artist-story-wiki-table-element thead th {
+ position: sticky;
+ top: 0;
+ z-index: 2;
+ background: var(--artist-panel);
+ box-shadow:
+ inset 0 -1px 0
+ rgba(
+ var(--artist-accent-rgb),
+ 0.13
+ );
+}
+
+.artist-story-wiki-table-element tbody
+ tr:last-child
+ > * {
+ border-bottom: 0;
+}
+
+.artist-story-wiki-table-element tr
+ > *:last-child {
+ border-right: 0;
+}
+
+.artist-story-wiki-table-element tbody
+ tr:hover
+ > * {
+ background:
+ rgba(
+ var(--artist-accent-rgb),
+ 0.035
+ );
+}
+
+.artist-story-wiki-table-hint {
+ padding: 5px 9px;
+ border-top:
+ 1px solid
+ rgba(
+ var(--artist-accent-rgb),
+ 0.08
+ );
+ color: var(--text-muted);
+ font-size: 8.4px;
+ font-weight: 550;
+ line-height: 1.3;
+ text-align: right;
+ user-select: none;
+ -webkit-user-select: none;
+}
+
+/* ==========================================================================
+ ORPHIRA - COLLAPSIBLE WIKIPEDIA TABLES
+ ========================================================================== */
+.artist-story-wiki-table-toggle {
+ width: 100%;
+ min-height: 38px;
+ padding: 8px 10px;
+ border: 0;
+ background:
+ rgba(
+ var(--artist-accent-rgb),
+ 0.035
+ );
+ color: var(--text-primary);
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 12px;
+ font-family: inherit;
+ text-align: left;
+ cursor: pointer;
+ user-select: none;
+ -webkit-user-select: none;
+ transition:
+ background 0.16s ease,
+ color 0.16s ease;
+}
+
+.artist-story-wiki-table-toggle:hover {
+ background:
+ rgba(
+ var(--artist-accent-rgb),
+ 0.075
+ );
+}
+
+.artist-story-wiki-table-toggle-title {
+ min-width: 0;
+ overflow: hidden;
+ color: var(--text-primary);
+ font-size: 10.2px;
+ font-weight: 680;
+ line-height: 1.35;
+ text-overflow: ellipsis;
+ white-space: nowrap;
+}
+
+.artist-story-wiki-table-toggle-end {
+ flex: 0 0 auto;
+ display: flex;
+ align-items: center;
+ gap: 7px;
+}
+
+.artist-story-wiki-table-toggle-meta {
+ color: var(--text-muted);
+ font-size: 8.3px;
+ font-weight: 550;
+ white-space: nowrap;
+}
+
+.artist-story-wiki-table-chevron {
+ width: 14px;
+ height: 14px;
+ flex: 0 0 14px;
+ color: var(--text-muted);
+ transform: rotate(0deg);
+ transition:
+ transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+ color 0.16s ease;
+}
+
+.artist-story-wiki-table-toggle:hover
+ .artist-story-wiki-table-chevron {
+ color: var(--artist-accent);
+}
+
+.artist-story-wiki-table-toggle[aria-expanded="true"]
+ .artist-story-wiki-table-chevron {
+ transform: rotate(180deg);
+}
+
+.artist-story-wiki-table-content {
+ display: grid;
+ grid-template-rows: 0fr;
+ opacity: 0;
+ visibility: hidden;
+ transition:
+ grid-template-rows
+ 0.16s
+ cubic-bezier(0.4, 0, 0.2, 1),
+ opacity 0.11s ease,
+ visibility 0.16s allow-discrete;
+}
+
+.artist-story-wiki-table-content
+ > .artist-story-wiki-table-viewport {
+ min-height: 0;
+}
+
+.artist-story-wiki-table-content.is-expanded {
+ grid-template-rows: 1fr;
+ opacity: 1;
+ visibility: visible;
+ border-top:
+ 1px solid
+ rgba(
+ var(--artist-accent-rgb),
+ 0.10
+ );
+}
+
+.artist-story-wiki-table-content.collapsed {
+ grid-template-rows: 0fr;
+ opacity: 0;
+ visibility: hidden;
+}
+
+/* ==========================================================================
+ ORPHIRA - ARTIST STORY LINK URL PREVIEW
+ ========================================================================== */
+.artist-story-link-preview {
+ position: absolute;
+ left: 10px;
+ bottom: 9px;
+ z-index: 30;
+ max-width: min(88%, 430px);
+ padding: 7px 11px;
+ box-sizing: border-box;
+ border:
+ 1px solid
+ rgba(
+ var(--artist-accent-rgb),
+ 0.18
+ );
+ border-radius: 8px;
+ background:
+ linear-gradient(
+ 135deg,
+ rgba(
+ var(--artist-accent-rgb),
+ 0.095
+ ),
+ rgba(
+ var(--artist-panel-rgb),
+ 0.72
+ )
+ );
+ color: var(--text-secondary);
+ box-shadow:
+ 0 8px 24px
+ rgba(0, 0, 0, 0.24),
+ inset 0 1px 0
+ rgba(255, 255, 255, 0.055);
+ backdrop-filter:
+ blur(18px)
+ saturate(1.16);
+ -webkit-backdrop-filter:
+ blur(18px)
+ saturate(1.16);
+ font-family: inherit;
+ font-size: 9px;
+ font-weight: 520;
+ line-height: 1.35;
+ white-space: nowrap;
+ overflow: hidden;
+ text-overflow: ellipsis;
+ opacity: 0;
+ visibility: hidden;
+ pointer-events: none;
+ transform:
+ translateY(5px)
+ scale(0.985);
+ transform-origin:
+ left bottom;
+ transition:
+ opacity 0.11s ease,
+ transform 0.14s
+ cubic-bezier(0.16, 1, 0.3, 1),
+ visibility 0.14s allow-discrete;
+}
+
+.artist-story-link-preview.is-visible {
+ opacity: 1;
+ visibility: visible;
+ transform:
+ translateY(0)
+ scale(1);
+}
+

@@ -153,6 +153,7 @@ class PlaybackContextManager {
 
  this.activeTemporarySource =
  normalizedSource;
+ window.PlaybackSourceBanner?.sync?.();
 
  return true;
  }
@@ -229,6 +230,7 @@ class PlaybackContextManager {
  ) {
  window.Playlists.updatePlayingHighlight();
  }
+ window.PlaybackSourceBanner?.sync?.();
 
  return true;
  }
@@ -395,8 +397,192 @@ class PlaybackContextManager {
 
  this.activeTemporarySource =
  null;
+ window.PlaybackSourceBanner?.sync?.();
 
  return restored;
+ }
+
+ serialize() {
+ const toIds =
+ list => (
+ Array.isArray(list)
+ ? list
+ .map(track => track?.id)
+ .filter(Boolean)
+ : []
+ );
+
+ return {
+ activeTemporaryType:
+ this.activeTemporaryType ||
+ null,
+ activeTemporarySource:
+ this.activeTemporarySource ||
+ null,
+ stack:
+ this.stack.map(
+ snapshot => ({
+ playbackSource:
+ snapshot.playbackSource ||
+ 'library',
+ playbackTrackIds:
+ toIds(
+ snapshot.playbackList
+ ),
+ playbackIndex:
+ Number.isInteger(
+ snapshot.playbackIndex
+ )
+ ? snapshot.playbackIndex
+ : -1,
+ shuffle:
+ Boolean(
+ snapshot.shuffle
+ ),
+ shuffledTrackIds:
+ toIds(
+ snapshot.playbackShuffledList
+ ),
+ playbackShuffledIndex:
+ Number.isInteger(
+ snapshot.playbackShuffledIndex
+ )
+ ? snapshot.playbackShuffledIndex
+ : -1,
+ currentTrackId:
+ snapshot.currentTrackId ||
+ null,
+ temporaryType:
+ snapshot.temporaryType ||
+ null,
+ temporarySource:
+ snapshot.temporarySource ||
+ null
+ })
+ )
+ };
+ }
+
+ restore(serialized) {
+ if (
+ !serialized ||
+ typeof serialized !== 'object' ||
+ !Array.isArray(
+ serialized.stack
+ )
+ ) {
+ this.reset();
+ return false;
+ }
+
+ const library =
+ Array.isArray(
+ window.state?.library
+ )
+ ? window.state.library
+ : [];
+ const byId =
+ new Map(
+ library
+ .filter(track => track?.id)
+ .map(track => [
+ track.id,
+ track
+ ])
+ );
+
+ const resolveIds =
+ ids => (
+ Array.isArray(ids)
+ ? ids
+ .map(id => byId.get(id))
+ .filter(Boolean)
+ : []
+ );
+
+ this.stack =
+ serialized.stack
+ .map(
+ snapshot => {
+ if (
+ !snapshot ||
+ typeof snapshot !==
+ 'object'
+ ) {
+ return null;
+ }
+
+ const playbackList =
+ resolveIds(
+ snapshot.playbackTrackIds
+ );
+ const playbackShuffledList =
+ resolveIds(
+ snapshot.shuffledTrackIds
+ );
+
+ if (
+ playbackList.length === 0
+ ) {
+ return null;
+ }
+
+ return {
+ playbackSource:
+ snapshot.playbackSource ||
+ 'library',
+ playbackList,
+ playbackIndex:
+ Number.isInteger(
+ snapshot.playbackIndex
+ )
+ ? snapshot.playbackIndex
+ : -1,
+ shuffle:
+ Boolean(
+ snapshot.shuffle
+ ),
+ playbackShuffledList,
+ playbackShuffledIndex:
+ Number.isInteger(
+ snapshot.playbackShuffledIndex
+ )
+ ? snapshot.playbackShuffledIndex
+ : -1,
+ currentTrackId:
+ snapshot.currentTrackId &&
+ byId.has(
+ snapshot.currentTrackId
+ )
+ ? snapshot.currentTrackId
+ : null,
+ temporaryType:
+ snapshot.temporaryType ||
+ null,
+ temporarySource:
+ snapshot.temporarySource ||
+ null
+ };
+ }
+ )
+ .filter(Boolean);
+
+ this.activeTemporaryType =
+ this.stack.length > 0
+ ? (
+ serialized.activeTemporaryType ||
+ null
+ )
+ : null;
+ this.activeTemporarySource =
+ this.stack.length > 0
+ ? (
+ serialized.activeTemporarySource ||
+ null
+ )
+ : null;
+
+ return this.stack.length > 0;
  }
 
  reset() {

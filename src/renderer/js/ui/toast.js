@@ -59,8 +59,15 @@ class CosmicToastManager {
     if (activeToasts.length >= this.maxToasts) this.dismiss(activeToasts[0]);
 
     const toast = document.createElement('div');
-    toast.className = `cosmic-toast ${type}`;
-    toast.innerHTML = `<div class="cosmic-toast-message">${message}</div>`;
+    const safeType = ['info', 'success', 'warning', 'error'].includes(type) ? type : 'info';
+    toast.className = `cosmic-toast ${safeType}`;
+
+    // Toast messages can include library metadata (track, artist and playlist
+    // names). Render them as text, never as HTML, to prevent metadata-driven XSS.
+    const messageElement = document.createElement('div');
+    messageElement.className = 'cosmic-toast-message';
+    messageElement.textContent = String(message ?? '');
+    toast.appendChild(messageElement);
     this.container.appendChild(toast);
 
     if (duration > 0) setTimeout(() => this.dismiss(toast), duration);

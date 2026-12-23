@@ -299,7 +299,7 @@
   <div class="log-stream" id="log-stream"></div>
 
   <script>
-    const { ipcRenderer, clipboard } = require('electron');
+    const debugApi = window.debugApi;
     let logs = [];
     let activeCategory = 'ALL';
     let searchQuery = '';
@@ -314,7 +314,7 @@
     const btnClear = document.getElementById('btn-clear');
 
     async function init() {
-      logs = await ipcRenderer.invoke('debug:get-logs');
+      logs = await debugApi.getLogs();
       renderLogs();
     }
 
@@ -352,7 +352,7 @@
       return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
-    ipcRenderer.on('debug:new-log', (e, logEntry) => {
+    debugApi.onNewLog(logEntry => {
       logs.push(logEntry);
       if (logs.length > 1000) logs.shift();
       if (!isPaused) {
@@ -386,14 +386,14 @@
     });
 
     btnClear.addEventListener('click', async () => {
-      await ipcRenderer.invoke('debug:clear-logs');
+      await debugApi.clearLogs();
       logs = [];
       renderLogs();
     });
 
     btnCopy.addEventListener('click', () => {
       const text = logs.map(l => `[${l.timestamp}] [${l.category}] [${l.level.toUpperCase()}]: ${l.message} ${l.details || ''}`).join('\n');
-      clipboard.writeText(text);
+      debugApi.copyText(text);
       btnCopy.textContent = 'Copied!';
       setTimeout(() => btnCopy.textContent = 'Copy All', 1500);
     });

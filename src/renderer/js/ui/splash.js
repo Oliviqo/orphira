@@ -6,7 +6,8 @@
   const startTime = Date.now();
 
   window.hideSplash = function () {
-    const minDuration = 700; // Минимальное время показа
+    if (!window.__ORPHIRA_STARTUP_READY__) return false;
+    const minDuration = 1500; // Keep the glass splash visible while the renderer finishes its first stable paint.
     const elapsed = Date.now() - startTime;
     const remainingTime = Math.max(0, minDuration - elapsed);
 
@@ -19,5 +20,6 @@
         }, 650);
       }
     }, remainingTime);
+    return true;
   };
 })();
