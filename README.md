@@ -6,7 +6,7 @@
 
 **A desktop music player made for your personal music collection.**
 
-Discover your library, shape the sound, dive into artist stories, and make every listening session feel like yours.
+Discover your library, shape the sound, and make every listening session feel like yours.
 
 [![Latest release](https://img.shields.io/github/v/release/Oliviqo/orphira?display_name=tag&label=latest%20release)](https://github.com/Oliviqo/orphira/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/Oliviqo/orphira/total?label=downloads)](https://github.com/Oliviqo/orphira/releases)
@@ -25,85 +25,14 @@ Discover your library, shape the sound, dive into artist stories, and make every
 
 <!-- SCREENSHOT: Add the main Orphira player screenshot here. -->
 
-<div align="center">
-
-**YOUR MUSIC. BEAUTIFULLY IN CONTROL.**
-
-| 🎵 **Your Library** | 🎚️ **Your Sound** | 🌌 **Your Atmosphere** |
-|:--:|:--:|:--:|
-| Local music, albums, artists, playlists and queue — all in one place. | Equalizer, pitch and speed controls, lyrics and immersive playback. | Distinct themes, visual effects and a fullscreen listening experience. |
-
-</div>
-
 ## Made for the way you listen
 
-<table>
-<tr>
-<td width="50%" valign="top">
-
-### 🎵 Your music library
-
-- Scan the music folders you choose.
-- Browse and search tracks, albums and artists.
-- Create playlists and manage your queue.
-- Play local **MP3, FLAC, WAV, OGG, M4A, AAC and OPUS** files.
-
-</td>
-<td width="50%" valign="top">
-
-### 🎚️ Sound, your way
-
-- Built-in equalizer and audio controls.
-- Adjust playback speed and pitch.
-- Keep the original pitch while changing speed.
-- Enjoy a dedicated fullscreen player.
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-### 🎤 Lyrics that follow the music
-
-- Read embedded lyrics and local `.lrc` files.
-- Find lyrics online with LRCLIB.
-- Switch between available lyric sources.
-
-</td>
-<td width="50%" valign="top">
-
-### ✨ Discover the artists
-
-- Explore artist stories and biographies.
-- Find and choose artist artwork.
-- View available image credits and license details.
-- Explore artist information from connected music databases.
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-### 📊 Your listening, your insights
-
-- Track listening statistics locally.
-- Explore library and shuffle insights.
-- Optionally connect Last.fm for scrobbling and Now Playing.
-- Build Smart Radio from similar tracks in your own library.
-
-</td>
-<td width="50%" valign="top">
-
-### 🌙 Little things that make it yours
-
-- Sleep timer with pause, quit or PC sleep actions.
-- Finish the current track or fade the sound out.
-- Custom themes, including **Voidwave** and **Glass Minimal**.
-- Extend the player with plugins.
-
-</td>
-</tr>
-</table>
+- **Your library** — Browse local music, albums, artists and playlists.
+- **Your sound** — Fine-tune playback with the equalizer, pitch and speed controls.
+- **Lyrics** — Follow along with embedded, local and online lyrics.
+- **Artist discovery** — Explore artist stories, biographies and artwork.
+- **Listening insights** — See your stats, build Smart Radio and optionally connect Last.fm.
+- **Your atmosphere** — Make it yours with themes, fullscreen playback and a sleep timer.
 
 ## Make it yours
 
