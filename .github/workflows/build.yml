@@ -77,11 +77,7 @@ jobs:
             const metadataOnlyKeys = new Set([
               'description',
               'keywords',
-              'author',
-              'repository',
-              'bugs',
-              'homepage',
-              'funding'
+
             ]);
             const dependencyKeys = new Set([
               'dependencies',
