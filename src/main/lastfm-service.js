@@ -3,6 +3,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { app, shell, net, safeStorage } = require('electron');
 const log = require('electron-log');
+const { getUserAgent } = require('./app-identity');
 
 const API_URL = 'https://ws.audioscrobbler.com/2.0/';
 const AUTH_URL = 'https://www.last.fm/api/auth/';
@@ -82,7 +83,7 @@ class LastFmService {
     params.api_sig = this._signature(params);
     const url = new URL(API_URL);
     let body;
-    const headers = { 'User-Agent': 'Orphira/1.2' };
+    const headers = { 'User-Agent': getUserAgent() };
     if (post) {
       headers['Content-Type'] = 'application/x-www-form-urlencoded';
       body = new URLSearchParams(params).toString();
