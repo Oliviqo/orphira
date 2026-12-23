@@ -1,7 +1,7 @@
 {
   "name": "orphira",
   "version": "1.3.0",
-  "description": "Orphira - Modern Audio Player with Web Audio API",
+  "description": "Orphira is a modern desktop music player for your local music library, with lyrics, an equalizer, visualizers and Last.fm integration.",
   "author": "Olivia Løvgreen <orphiraplayer@gmail.com>",
   "repository": {
     "type": "git",
@@ -160,5 +160,21 @@
   "devDependencies": {
     "electron": "^44.2.0",
     "electron-builder": "^26.15.3"
-  }
+  },
+  "keywords": [
+    "music-player",
+    "desktop-music-player",
+    "local-music-player",
+    "audio-player",
+    "music-library",
+    "playlist-manager",
+    "electron",
+    "lyrics",
+    "equalizer",
+    "lastfm",
+    "music-visualizer",
+    "windows",
+    "macos",
+    "linux"
+  ]
 }
