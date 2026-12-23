@@ -111,28 +111,48 @@ Orphira invokes fpcalc as a separate command-line process.
 
 The user's audio file is processed locally by fpcalc. Orphira may subsequently transmit the resulting acoustic fingerprint and track duration to AcoustID for identification. The audio file itself is not transmitted to AcoustID by this process.
 
-IMPORTANT DISTRIBUTION NOTICE:
+### Build configuration and FFT licensing
 
-The exact license obligations applicable to a distributed fpcalc binary depend on the particular binary and build that is included with Orphira.
+Chromaprint supports several FFT implementations. The selected implementation matters for licensing:
 
-Before publicly distributing Orphira with fpcalc, the distributor must identify and retain the provenance of the exact fpcalc build being shipped and comply with all license obligations applicable to that build.
+- Builds using FFTW3 (including FFTW3f) are subject to GPL licensing consequences identified by the Chromaprint project.
+- Builds using the FFT implementations supplied through FFmpeg, KissFFT, or Apple Accelerate/vDSP have different licensing considerations; the licenses of the actual linked components still apply.
 
-Where the distributed build is governed by the GNU General Public License or another license requiring provision of corresponding source code, license notices, or additional materials, those requirements must be satisfied independently of the license chosen for Orphira's own source code.
+The upstream Chromaprint 1.6.1 packaging workflow builds platform-specific fpcalc binaries and configures a pinned FFmpeg audio build. Its CMake configuration selects an available FFT implementation; the source tree's Linux test matrix also includes FFTW3, but that test matrix is not evidence that the packaged release binaries use FFTW3.
 
-The distributed package should therefore include, as applicable:
+Upstream references:
 
-- the license text required for the exact fpcalc build;
-    
-- applicable copyright and attribution notices;
-    
-- information identifying the version and source of the distributed build;
-    
-- corresponding source code, or a legally sufficient method of obtaining it, where required by the applicable license;
-    
-- build scripts or other materials where required by the applicable license.
-    
+- Chromaprint 1.6.1 source: https://github.com/acoustid/chromaprint/tree/v1.6.1
+- Chromaprint 1.6.1 build workflow: https://github.com/acoustid/chromaprint/blob/v1.6.1/.github/workflows/build.yml
+- Chromaprint 1.6.1 packaging script: https://github.com/acoustid/chromaprint/blob/v1.6.1/package/build.sh
+- Chromaprint licensing notes: https://github.com/acoustid/chromaprint#license
 
-The presence of this notice alone does not satisfy source-code or other distribution obligations that may apply to the specific fpcalc binary.
+### Distribution obligations
+
+The fpcalc executables included with Orphira identify themselves as Chromaprint 1.6.1. The files are obtained from the official Chromaprint distribution. The following SHA-256 values identify the five fpcalc files currently included in this repository; they are integrity identifiers for these exact files, not independent upstream checksums or proof of their build configuration:
+
+| Orphira platform | SHA-256 |
+| --- | --- |
+| macOS ARM64 | `23046544591f275c6da7b0fa57c1290535eb844df271e186e37af1715040921f` |
+| macOS x64 | `c1c368de7db49541320624d5f7d4ad827cbbaca96ee104ca6d4c4e0c917c575e` |
+| Linux ARM64 | `9b6fb816312af0b3ca6052a973ba42f61b23e7a919dce4e3ee18e57c34bf3103` |
+| Linux x64 | `e7b14fbf9d544f6ba99b7aced3c07786258e09e37cfcb054a41d2a6eeb0887a7` |
+| Windows x64 | `00dcc56d911f2dea84737aa9dc8e2d118c9eb7a037d815d1ed001d8593e8fbee` |
+
+Chromaprint's upstream licensing information describes the project as LGPL 2.1, while also noting that the licenses of included or linked components must be considered. If an fpcalc binary is built with FFTW3, GPL terms may apply instead. The license of the actual distributed build must therefore be established from reliable build records, not inferred solely from the product name or download location.
+
+When distributing fpcalc with Orphira, the distributor must:
+
+- include the license text and copyright notices applicable to the exact build;
+- identify the upstream project and version;
+- provide the corresponding source code and any required build scripts or installation information, or use another distribution method expressly permitted by the applicable license;
+- satisfy any applicable LGPL requirements for a combined work, including the user's ability to modify or replace the LGPL component where required;
+- satisfy GPL source-code and corresponding-material requirements if the particular build is GPL-licensed;
+- retain build and provenance records for each platform and release.
+
+The LGPL 2.1 text included in this repository is provided for the LGPL-covered Chromaprint/FFmpeg components where applicable. It does not declare Orphira itself to be licensed under LGPL.
+
+This notice is informational and does not, by itself, satisfy any source-code, relinking, written-offer, or other distribution obligation. The exact obligations must be checked against the actual binaries and their build configuration before each public release.
 
 ## 6. Transitive Dependencies
 
@@ -198,7 +218,7 @@ Third-party network services are intentionally documented separately from bundle
 
 For information about MusicBrainz, AcoustID, Cover Art Archive, LRCLIB, the data sent to those services, and the storage behavior of Orphira, see:
 
-THIRD_PARTY_SERVICES.md
+Third_party_services.md
 
 ## 9. No Transfer of Third-Party Rights
 

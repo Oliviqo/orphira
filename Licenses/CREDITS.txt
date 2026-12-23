@@ -1,3 +1,7 @@
-Orphira Uses Third-Party Assets:
+Orphira — Credits
 
-Icons provided by Magnific (https://magnific.com)
+## Icons
+
+- One icon provided by Magnific: https://magnific.com
+
+The Magnific attribution applies only to the single icon supplied by Magnific.

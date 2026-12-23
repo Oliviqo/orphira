@@ -79,6 +79,21 @@ content beyond rights that the respective service operator or applicable
 law independently grants to the user.
 
 
+## 4.1 Last.fm
+
+Orphira provides an optional Last.fm integration.
+
+When the user connects and enables the integration, Orphira may send track metadata to Last.fm using its API, including artist, track title, album, duration, and scrobble timestamp. Depending on the selected feature, it may also request artist information and similar-track or similar-artist results.
+
+Last.fm API: https://ws.audioscrobbler.com/2.0/
+Authorization: https://www.last.fm/api/auth/
+
+The integration stores Last.fm credentials using Electron's `safeStorage` encryption when encryption is available. If secure storage is unavailable, the integration does not save credentials and connection setup is rejected. Pending scrobbles are queued locally (up to 500 records) and retried while the integration is enabled and connected.
+
+Disconnecting removes the locally stored credentials and pending-scrobble queue. This does not delete listening history or other data already received or retained by Last.fm; users must manage provider-side data through Last.fm.
+
+Last.fm is an independent service. Its own terms and privacy policy apply to data it receives.
+
 ## 5. Information Sent to Third-Party Services
 
 When an online feature is used, Orphira or an installed plugin may need
@@ -273,7 +288,7 @@ Orphira does not control the privacy practices of independent
 third-party service operators.
 
 Additional information about Orphira's own handling of user data should
-be provided in the project's PRIVACY.md document.
+be provided in the project's [PRIVACY.md](../PRIVACY.md) document.
 
 
 ## 14. Security
