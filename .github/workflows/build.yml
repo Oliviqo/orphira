@@ -53,6 +53,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Restore executable permissions for fpcalc
+        if: runner.os != 'Windows'
+        run: chmod +x src/main/assets/fpcalc/darwin-*/* src/main/assets/fpcalc/linux-*/*
+
       # The repository currently ships a Windows ICO only. Electron Builder
       # cannot use that format for macOS/Linux, so avoid treating it as their
       # application icon until native ICNS/PNG assets are added.
