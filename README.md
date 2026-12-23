@@ -85,6 +85,12 @@ See your listening habits take shape with your personal music statistics.
 - **Listening insights** — See your stats, build Smart Radio and optionally connect Last.fm.
 - **Your atmosphere** — Personalize the experience with themes, fullscreen playback and a sleep timer.
 
+## Project documentation
+
+- [License](LICENSE) — Orphira Personal & Non-Commercial License.
+- [Privacy Notice](PRIVACY.md) — information about local data and optional online services.
+- [Third-Party Software Notices](Licenses/Third-Party%20Software%20Notices.md) — licenses and notices for bundled components.
+
 ## Download
 
 <div align="center">
