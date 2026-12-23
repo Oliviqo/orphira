@@ -13,6 +13,8 @@
 [![Последний релиз](https://img.shields.io/github/v/release/Oliviqo/orphira?display_name=tag&label=latest%20release)](https://github.com/Oliviqo/orphira/releases/latest)
 [![Скачивания](https://img.shields.io/github/downloads/Oliviqo/orphira/total?label=downloads)](https://github.com/Oliviqo/orphira/releases)
 [![Windows](https://img.shields.io/badge/Windows-x64-4776E6?logo=windows&logoColor=white)](https://github.com/Oliviqo/orphira/releases/latest)
+[![macOS](https://img.shields.io/badge/macOS-x64%20%7C%20ARM64-555555?logo=apple&logoColor=white)](https://github.com/Oliviqo/orphira/releases/latest)
+[![Linux](https://img.shields.io/badge/Linux-x64%20%7C%20ARM64-FCC624?logo=linux&logoColor=black)](https://github.com/Oliviqo/orphira/releases/latest)
 
 <br>
 
@@ -93,14 +95,17 @@
 
 ## Скачать
 
-<div align="center">
+Выбери сборку для своей платформы. Все файлы опубликованы в [последнем релизе](https://github.com/Oliviqo/orphira/releases/latest).
 
-### [Скачать Orphira для Windows](https://github.com/Oliviqo/orphira/releases/latest)
+| Платформа | Архитектура | Скачать |
+| --- | --- | --- |
+| Windows | x64 | [Установщик Orphira 1.3.0 (.exe)](https://github.com/Oliviqo/orphira/releases/download/v1.3.0/Orphira-Setup-1.3.0.exe) |
+| macOS | Intel (x64) | [Установщик DMG](https://github.com/Oliviqo/orphira/releases/download/v1.3.0/Orphira-1.3.0.dmg) |
+| macOS | Apple Silicon (ARM64) | [Установщик DMG](https://github.com/Oliviqo/orphira/releases/download/v1.3.0/Orphira-1.3.0-arm64.dmg) |
+| Linux | x64 | [AppImage](https://github.com/Oliviqo/orphira/releases/download/v1.3.0/Orphira-1.3.0.AppImage) |
+| Linux | ARM64 | [AppImage](https://github.com/Oliviqo/orphira/releases/download/v1.3.0/Orphira-1.3.0-arm64.AppImage) |
 
-**Orphira 1.3.0** · Windows x64
-
-</div>
-
+Для macOS также доступны ZIP-сборки на [странице релиза](https://github.com/Oliviqo/orphira/releases/tag/v1.3.0).
 ---
 
 <div align="center">
@@ -111,8 +116,3 @@
 
 </div>
 
-<!-- Suggested GitHub repository topics:
-music-player, audio-player, desktop-music-player, local-music-player,
-music-library, playlist-manager, electron, windows, equalizer,
-lastfm, music-discovery, lyrics, fullscreen-player, javascript
--->
