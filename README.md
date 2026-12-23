@@ -26,29 +26,54 @@ Discover your library, shape the sound, and make every listening session feel li
 
 ## Your music, at a glance
 
-Browse your collection and pick up right where the music feels right.
+Your collection, right where you need it. Browse your tracks and find something for the moment.
 
 <div align="center">
-  <img src="https://github.com/user-attachments/assets/5abd7bb3-bf54-4bfc-82bf-519965423ffe" alt="Orphira main library screen" width="100%">
+  <img src="https://github.com/user-attachments/assets/8c11a69f-816f-449c-aeaa-f3aa2978537e" alt="Orphira main music library" width="100%">
 </div>
 
-## A player that sets the mood
+## Every track has its atmosphere
 
-Fullscreen playback adapts its colors to the artwork. Follow along with lyrics and let the music take center stage.
+A fullscreen player that takes its colors from the artwork. Switch between tracks, settle into the mood, and bring up lyrics whenever you want.
 
 <div align="center">
-  <img src="https://github.com/user-attachments/assets/09094ae1-5848-433a-8fb8-521fad54ab7d" alt="Fullscreen player with a warm artwork-inspired color theme" width="32%">
-  <img src="https://github.com/user-attachments/assets/b3289dde-2864-4098-a351-84c168b87155" alt="Fullscreen player with lyrics open" width="32%">
-  <img src="https://github.com/user-attachments/assets/c19984eb-73a0-4b0b-a5ef-a4115d810fae" alt="Fullscreen player with a different artwork-inspired color theme" width="32%">
+  <img src="https://github.com/user-attachments/assets/91a2a784-3a39-465b-a925-9b075c931f4c" alt="Fullscreen player with album artwork" width="32%">
+  <img src="https://github.com/user-attachments/assets/13a87d44-6ca2-4ee6-be26-b4a6838abffc" alt="Fullscreen player with lyrics displayed" width="32%">
+  <img src="https://github.com/user-attachments/assets/929ae1fb-3efa-40c6-93e0-9249c6d0d615" alt="Fullscreen player with a different track and artwork" width="32%">
 </div>
 
-## Go deeper into your music
+## Get closer to the music
 
-Explore the artists behind your favorite tracks and take a closer look at every album.
+Explore artist pages and album details without leaving your library.
 
 <div align="center">
-  <img src="https://github.com/user-attachments/assets/b48b34c9-3441-4f70-8960-df86aab4d50d" alt="Orphira artist page" width="49%">
-  <img src="https://github.com/user-attachments/assets/499d757a-fd46-4bea-a3bf-4921bef865ac" alt="Orphira album page" width="49%">
+  <img src="https://github.com/user-attachments/assets/1d7b6e35-844e-41a9-91fd-5c7d822fc194" alt="Orphira artist page" width="49%">
+  <img src="https://github.com/user-attachments/assets/6a32bba3-de28-4cc6-9e1f-6415d905c56f" alt="Orphira album page" width="49%">
+</div>
+
+## Shape your sound
+
+Fine-tune the way your music feels with the equalizer, then explore the visual side of listening with Voidwave.
+
+<div align="center">
+  <img src="https://github.com/user-attachments/assets/dc98ffc0-ce09-48ab-ba7d-bb2322efd5b8" alt="Orphira audio equalizer" width="49%">
+  <img src="https://github.com/user-attachments/assets/4ef632cc-50bf-4d07-99b6-5487aa68eae1" alt="Orphira Voidwave visualizer" width="49%">
+</div>
+
+## Let the music wind down with you
+
+Set a sleep timer and let Orphira take care of the rest.
+
+<div align="center">
+  <img src="https://github.com/user-attachments/assets/cc692414-40c1-4cf8-a883-1917761b08f3" alt="Orphira sleep timer" width="85%">
+</div>
+
+## Your listening story
+
+See your listening habits take shape with your personal music statistics.
+
+<div align="center">
+  <img src="https://github.com/user-attachments/assets/17d8ad2e-d899-4844-9390-8928fb546750" alt="Orphira listening statistics" width="100%">
 </div>
 
 ## Made for the way you listen
@@ -59,14 +84,6 @@ Explore the artists behind your favorite tracks and take a closer look at every 
 - **Artist discovery** — Explore artist stories, biographies and artwork.
 - **Listening insights** — See your stats, build Smart Radio and optionally connect Last.fm.
 - **Your atmosphere** — Personalize the experience with themes, fullscreen playback and a sleep timer.
-
-## Your space, your settings
-
-Make the player feel right at home.
-
-<div align="center">
-  <img src="https://github.com/user-attachments/assets/56c96078-ff16-4803-bfb7-72e19d549528" alt="Orphira settings screen" width="85%">
-</div>
 
 ## Download
 
