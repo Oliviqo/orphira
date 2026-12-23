@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, "ci/**"]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -61,23 +61,23 @@ jobs:
         include:
           - name: Windows x64
             os: windows-latest
-            command: npm run dist:win -- --publish never
+            command: npx electron-builder --win nsis --x64 --publish never
             artifact: orphira-windows-x64
           - name: macOS x64
             os: macos-15-intel
-            command: npm run dist:mac:x64 -- --publish never
+            command: npx electron-builder --mac dmg zip --x64 --publish never
             artifact: orphira-macos-x64
           - name: macOS ARM64
             os: macos-15
-            command: npm run dist:mac:arm64 -- --publish never
+            command: npx electron-builder --mac dmg zip --arm64 --publish never
             artifact: orphira-macos-arm64
           - name: Linux x64
             os: ubuntu-24.04
-            command: npm run dist:linux:x64 -- --publish never
+            command: npx electron-builder --linux AppImage --x64 --publish never
             artifact: orphira-linux-x64
           - name: Linux ARM64
             os: ubuntu-24.04-arm
-            command: npm run dist:linux:arm64 -- --publish never
+            command: npx electron-builder --linux AppImage --arm64 --publish never
             artifact: orphira-linux-arm64
 
     runs-on: ${{ matrix.os }}
