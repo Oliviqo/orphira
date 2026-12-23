@@ -3,16 +3,159 @@ name: Cross-platform builds
 on:
   pull_request:
     branches: [main]
+    paths:
+      - '.github/workflows/build.yml'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'icon.ico'
+      - 'src/**'
+      - 'tools/**'
+      - 'Licenses/**'
+      - 'Plugins readme/**'
+      - 'examples/**'
+      - 'plugin-manifest.schema.json'
+      - 'PRIVACY.md'
   push:
     branches: [main]
+    paths:
+      - '.github/workflows/build.yml'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'icon.ico'
+      - 'src/**'
+      - 'tools/**'
+      - 'Licenses/**'
+      - 'Plugins readme/**'
+      - 'examples/**'
+      - 'plugin-manifest.schema.json'
+      - 'PRIVACY.md'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  detect-changes:
+    name: Detect build-relevant changes
+    runs-on: ubuntu-24.04
+    outputs:
+      build_required: ${{ steps.detect.outputs.build_required }}
+      audit_required: ${{ steps.detect.outputs.audit_required }}
+    steps:
+      - name: Check out repository history
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Classify changed files
+        id: detect
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const { execFileSync } = require('node:child_process');
+
+          const eventName = process.env.EVENT_NAME;
+          let buildRequired = false;
+          let auditRequired = false;
+
+          if (eventName === 'workflow_dispatch' || /^0+$/.test(process.env.BASE_SHA || '')) {
+            buildRequired = true;
+            auditRequired = true;
+          } else {
+            const base = process.env.BASE_SHA;
+            const head = process.env.HEAD_SHA;
+            const changedFiles = execFileSync(
+              'git',
+              ['diff', '--name-only', '-z', base, head],
+              { encoding: 'utf8' }
+            ).split('\0').filter(Boolean);
+
+            const metadataOnlyKeys = new Set([
+              'description',
+              'keywords',
+              'author',
+              'repository',
+              'bugs',
+              'homepage',
+              'funding'
+            ]);
+            const dependencyKeys = new Set([
+              'dependencies',
+              'devDependencies',
+              'optionalDependencies',
+              'peerDependencies',
+              'overrides',
+              'resolutions',
+              'bundledDependencies',
+              'packageManager'
+            ]);
+
+            const stable = (value) => {
+              if (Array.isArray(value)) return value.map(stable);
+              if (value && typeof value === 'object') {
+                return Object.fromEntries(
+                  Object.keys(value).sort().map((key) => [key, stable(value[key])])
+                );
+              }
+              return value;
+            };
+            const equal = (left, right) =>
+              JSON.stringify(stable(left)) === JSON.stringify(stable(right));
+
+            for (const file of changedFiles) {
+              if (file === '.github/workflows/build.yml') continue;
+
+              if (file === 'package.json') {
+                const readManifest = (ref) => {
+                  try {
+                    return JSON.parse(execFileSync('git', ['show', `${ref}:package.json`], { encoding: 'utf8' }));
+                  } catch {
+                    return {};
+                  }
+                };
+
+                const before = readManifest(base);
+                const after = readManifest(head);
+                const keys = new Set([...Object.keys(before), ...Object.keys(after)]);
+                const changedKeys = [...keys].filter((key) => !equal(before[key], after[key]));
+
+                if (changedKeys.some((key) => !metadataOnlyKeys.has(key))) {
+                  buildRequired = true;
+                }
+                if (changedKeys.some((key) => dependencyKeys.has(key))) {
+                  auditRequired = true;
+                }
+                continue;
+              }
+
+              if (file === 'package-lock.json') {
+                buildRequired = true;
+                auditRequired = true;
+                continue;
+              }
+
+              // Source, tools, icons, schemas, and packaged resources can affect
+              // application behavior or the generated installers.
+              buildRequired = true;
+            }
+          }
+
+          fs.appendFileSync(
+            process.env.GITHUB_OUTPUT,
+            `build_required=${buildRequired}\naudit_required=${auditRequired}\n`
+          );
+          console.log(`Build matrix required: ${buildRequired}`);
+          console.log(`Dependency audit required: ${auditRequired}`);
+          NODE
+
   audit:
     name: Dependency security audit
+    needs: detect-changes
+    if: needs.detect-changes.outputs.audit_required == 'true'
     runs-on: ubuntu-24.04
     steps:
       - name: Check out repository
@@ -55,6 +198,8 @@ jobs:
 
   build:
     name: Build ${{ matrix.name }}
+    needs: detect-changes
+    if: needs.detect-changes.outputs.build_required == 'true'
     strategy:
       fail-fast: false
       matrix:
