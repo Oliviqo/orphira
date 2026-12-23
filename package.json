@@ -85,6 +85,10 @@
       {
         "from": "plugin-manifest.schema.json",
         "to": "plugin-manifest.schema.json"
+      },
+      {
+        "from": "PRIVACY.md",
+        "to": "PRIVACY.md"
       }
     ],
     "publish": [
