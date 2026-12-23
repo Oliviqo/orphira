@@ -102,8 +102,13 @@ jobs:
             const equal = (left, right) =>
               JSON.stringify(stable(left)) === JSON.stringify(stable(right));
 
+            const documentationFiles = new Set([
+              'README.md',
+              'README.ru.md'
+            ]);
+
             for (const file of changedFiles) {
-              if (file === '.github/workflows/build.yml') continue;
+              if (file === '.github/workflows/build.yml' || documentationFiles.has(file)) continue;
 
               if (file === 'package.json') {
                 const readManifest = (ref) => {
